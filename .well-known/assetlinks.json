@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.netlify.israaflotte.twa",
+      "sha256_cert_fingerprints": [
+        "5D:1B:53:0F:9A:BF:D2:FE:FC:B6:89:B3:D6:1E:04:66:04:71:39:8F:9C:DC:C4:86:1A:98:74:2B:C4:1A:A4:08"
+      ]
+    }
+  }
+]
