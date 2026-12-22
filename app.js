@@ -586,19 +586,33 @@ function teamCard(v,inF){const l=drvL(v),r=rotAt(v,today()),ed=canEdit(v)&&canWr
 function eqRender(){const q=key($('#vhQ').value),all=S.veh.filter(v=>isMine(v.mat)&&drvL(v).length),l=all.filter(v=>!q||key(v.mat).includes(q)||key(v.mod).includes(q)||drvL(v).some(d=>key(d.n).includes(q)||telN(d.t).includes(q)))
     .map(v=>({v,r:rotAt(v,today())})).sort((a,b)=>(a.r?a.r.left:1e6)-(b.r?b.r.left:1e6)||a.v.mat.localeCompare(b.v.mat)),two=all.filter(v=>drvL(v).length>1),no=two.filter(v=>!rotAt(v,today())).length,adm=canEdit(null)&&canWrite()&&(!user||role==='admin');
   $('#vhLs').textContent=`${sum(all,v=>drvL(v).length)} chauffeurs · ${all.length} véhicule${all.length>1?'s':''} · ${relevs(7).length} relève${relevs(7).length>1?'s':''} dans 7 jours`;
-  $('#eqB').innerHTML=(adm&&two.length?`<button class="btn${no?' dark':''}" type="button" id="eqAll" style="margin-bottom:8px">Saisir la date de relève de plusieurs véhicules</button>${no?`<p class="note" style="margin:0 2px 12px">${no} véhicule${no>1?'s':''} sans date de relève : l'appli ne sait pas encore quelle équipe est en service.</p>`:''}`:'')
+  $('#eqB').innerHTML=(adm&&two.length?`<button class="btn${no?' dark':''}" type="button" id="eqAll" style="margin-bottom:8px">Saisie rapide des relèves</button>${no?`<p class="note" style="margin:0 2px 12px">${no} véhicule${no>1?'s':''} sans date de relève : l'appli ne sait pas encore quelle équipe est en service.</p>`:''}`:'')
     +(l.length?l.map(x=>teamCard(x.v)).join(''):`<div class="empty">${all.length?'Aucun résultat.':'Aucun chauffeur. Ouvrez la fiche d\'un véhicule puis « Modifier » pour ajouter ses deux chauffeurs.'}</div>`)}
 async function relDialog(v){if(!canEdit(v)||!canWrite()){toast('Seul le responsable peut modifier les équipes',true);return}const r=rotAt(v,today()),nx=r?1-r.w:0,opt=[0,1].map(i=>`<option value="${i}"${i===nx?' selected':''}>${'AB'[i]} · ${esc(v.drv[i].n)}</option>`).join('');
   const a=await ask('Relève des chauffeurs',v.mat,[['Enregistrer','ok','primary'],['Annuler','no']],`<div class="fld"><label for="rlW">Prend le service</label><select id="rlW">${opt}</select></div><div class="fld"><label for="rlD">À partir du</label><input type="date" id="rlD" value="${today()}"></div>`);
   if(a.v!=='ok'||!a.rlD)return;const sn=snapshot(),x=findVeh(v.mat);if(!x)return;setRel(x,a.rlD,+a.rlW);save();renderAll();toast(`${x.mat} : prochaine relève le ${fd(rotAt(x,a.rlD).next)}`,false,()=>restore(sn))}
-async function relAll(){const l=S.veh.filter(v=>drvL(v).length>1).sort((a,b)=>nm(a.mod).localeCompare(nm(b.mod))||a.mat.localeCompare(b.mat));
-  const a=await ask('Date de relève','Pour les véhicules dont la relève a lieu le même jour. Une date passée convient : l\'appli compte ensuite tous les 28 jours.',[['Enregistrer','ok','primary'],['Annuler','no']],
-   `<div class="row2"><div class="fld"><label for="raD">Date de la relève</label><input type="date" id="raD" value=""></div><div class="fld"><label for="raW">Prend le service</label><select id="raW"><option value="0">Équipe A</option><option value="1">Équipe B</option></select></div></div>
-    <span class="lab">Véhicules</span><div class="ckl">${l.map(v=>`<label><input type="checkbox" data-ck="${esc(key(v.mat))}"${rotAt(v,today())?'':' checked'}><span><b>${esc(v.mat)}</b> <small style="color:var(--mut)">${esc(v.mod||'')}${rotAt(v,today())?' · déjà saisie':''}</small></span></label>`).join('')}</div>`);
-  if(a.v!=='ok')return;const ks=$$('#mdX input[data-ck]').filter(i=>i.checked).map(i=>i.dataset.ck);if(!a.raD){toast('Saisissez la date de la relève',true);return}if(!ks.length){toast('Cochez au moins un véhicule',true);return}
-  const sn=snapshot();for(const v of S.veh)if(ks.includes(key(v.mat)))setRel(v,a.raD,+a.raW);save();renderAll();toast(`${ks.length} véhicule${ks.length>1?'s':''} mis à jour`,false,()=>restore(sn))}
+/* saisie rapide : une date par véhicule */
+let rqD=null;const rqL=()=>S.veh.filter(v=>isMine(v.mat)&&drvL(v).length>1);
+const rqNow=v=>{const r=rotAt(v,today());return r?{w:r.w,d:r.since}:{w:null,d:''}};
+const rqV=v=>({...rqNow(v),...((rqD||{})[key(v.mat)]||{})}),rqCh=v=>{const n=rqNow(v),x=rqV(v);return x.w!==n.w||x.d!==n.d};
+const rqErr=x=>x.d&&x.d>today()?'La date ne peut pas être dans le futur.':'';
+function rqHint(v){const x=rqV(v),e=rqErr(x);if(e)return[e,'bad'];if(x.w==null&&!x.d)return['À remplir',''];if(x.w==null)return['Choisissez le chauffeur','warn'];if(!x.d)return['Saisissez la date','warn'];
+  const r=rotAt({...v,rel:[{d:x.d,w:x.w}]},today()),t=`En service : ${v.drv[r.w].n} · prochaine relève le ${fd(r.next)}`;return[t,dDiff(x.d,today())>=ROT?'warn':'ok']}
+function rqBar(){const l=rqL().filter(rqCh),n=l.filter(v=>{const x=rqV(v);return x.w!=null&&x.d&&!rqErr(x)}).length,b=$('#rqGo');if(b){b.disabled=!n;b.style.opacity=n?1:.55;b.textContent=n?`Enregistrer ${n} véhicule${n>1?'s':''}`:'Rien à enregistrer'}}
+function rqRender(){if(!rqD)rqD=S.rqD&&typeof S.rqD==='object'?S.rqD:{};const q=key($('#vhQ').value),all=rqL().sort((a,b)=>(!!rotAt(a,today()))-(!!rotAt(b,today()))||nm(a.mod).localeCompare(nm(b.mod))||a.mat.localeCompare(b.mat)),l=all.filter(v=>!q||key(v.mat).includes(q)||key(v.mod).includes(q)||drvL(v).some(d=>key(d.n).includes(q)));
+  $('#vhLs').textContent=`Dernière relève de chaque véhicule · ${all.filter(v=>rotAt(v,today())).length} sur ${all.length} saisies`;
+  $('#rqB').innerHTML='<p class="note" style="margin:0 2px 12px">Touchez le chauffeur qui a pris le service à la dernière relève, puis sa date. Remplissez ceux que vous connaissez, le reste peut attendre.</p>'+
+    (l.length?l.map(v=>{const x=rqV(v),h=rqHint(v),k=key(v.mat);return`<div class="veh" data-rq="${esc(k)}"><div class="top"><div><b>${esc(v.mat)}</b><div class="md">${esc(v.mod||'')}</div></div>${rotAt(v,today())&&!rqCh(v)?'<span class="st">Saisie</span>':''}</div>
+      <div class="rqs">${[0,1].map(i=>`<button type="button" data-w="${i}" aria-pressed="${x.w===i}"${x.w===i?' class="on"':''}><bdi>${esc(v.drv[i].n)}</bdi></button>`).join('')}</div>
+      <div class="rqd"><label for="rq_${esc(k)}">A pris le service le</label><input type="date" id="rq_${esc(k)}" max="${today()}" value="${esc(x.d)}"></div><div class="hint ${h[1]}"><bdi>${esc(h[0])}</bdi></div></div>`}).join(''):`<div class="empty">${all.length?'Aucun résultat.':'Aucun véhicule avec deux chauffeurs.'}</div>`)
+    +(all.length?'<div class="rqb"><button class="primary" type="button" id="rqGo"></button></div>':'');rqBar()}
+function rqSet(k,o){const v=findVeh(k);if(!v)return;rqD[k]={...rqV(v),...o};S.rqD=rqD;persist();const c=$(`#rqB [data-rq="${k}"]`),x=rqV(v),h=rqHint(v);c.querySelectorAll('[data-w]').forEach(b=>{const on=x.w===+b.dataset.w;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const e=c.querySelector('.hint');e.className='hint '+h[1];e.innerHTML='<bdi>'+esc(h[0])+'</bdi>';const t=c.querySelector('.st');if(t&&rqCh(v))t.remove();rqBar()}
+$('#rqB').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)rqSet(b.closest('[data-rq]').dataset.rq,{w:+b.dataset.w});
+  if(e.target.closest('#rqGo')){const l=rqL().filter(v=>{const x=rqV(v);return rqCh(v)&&x.w!=null&&x.d&&!rqErr(x)&&canEdit(v)});if(!l.length)return;const sn=snapshot(),d0={...rqD};for(const v of l){const x=rqV(v);setRel(v,x.d,x.w);delete rqD[key(v.mat)]}S.rqD=rqD;save();const inc=rqL().filter(rqCh).length;renderAll();scrollTo(0,0);
+    toast(`${l.length} véhicule${l.length>1?'s':''} enregistré${l.length>1?'s':''}${inc?` · ${inc} incomplet${inc>1?'s':''}`:''}`,false,()=>{rqD=d0;S.rqD=d0;restore(sn)})}});
+$('#rqB').addEventListener('change',e=>{const c=e.target.closest('[data-rq]');if(c&&e.target.type==='date')rqSet(c.dataset.rq,{d:e.target.value})});
 segBind('#vhS',d=>{vhTab=d.s;$('#vhQ').value='';vhList();navSoon()});
-document.addEventListener('click',e=>{const a=e.target.closest('[data-eqe]'),b=e.target.closest('[data-eqr]');if(a)vehDialog(findVeh(a.dataset.eqe));if(b)relDialog(findVeh(b.dataset.eqr));if(e.target.closest('#eqAll'))relAll()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-eqe]'),b=e.target.closest('[data-eqr]');if(a)vehDialog(findVeh(a.dataset.eqe));if(b)relDialog(findVeh(b.dataset.eqr));if(e.target.closest('#eqAll')){vhTab='r';$('#vhQ').value='';vhList();navSoon();scrollTo(0,0)}});
 
 /* =============== FICHES À COMPLÉTER =============== */
 const CPL={mod:'Modèle',km:'Km',huile:'Huile',int:'Intervalle',drv:'Chauffeur'};let cpF='';
@@ -795,7 +809,7 @@ async function qrExport(mats){if(!mats.length){toast('Aucun véhicule',true);ret
 let vhCur=null,vhPrev='home';
 const ICV='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.2-3.5h5.6L16 11"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg>';
 function openVeh(m){if(cur!=='veh')vhPrev=cur;vhCur=m||null;go('veh')}
-function vhList(){{const ad=cpAdm();$('#vhMb').hidden=!ad;if(!ad&&vhTab==='m')vhTab='v';const n=ad?cpAll().length:0;$('#vhMn').hidden=!n;$('#vhMn').textContent=n}$$('#vhS button').forEach(b=>b.classList.toggle('on',b.dataset.s===vhTab));const cp=vhTab==='m',eq=vhTab==='e';$('#cpB').hidden=!cp;$('#eqB').hidden=!eq;$('#vhList').hidden=eq||cp;$('#vhQrAll').hidden=eq||cp;$('#vhQ').placeholder=eq?'Rechercher un chauffeur, un matricule, un téléphone':'Rechercher un matricule, un modèle, un chauffeur';if(eq){eqRender();return}if(cp){cpRender();return}
+function vhList(){{const ad=cpAdm();$('#vhMb').hidden=!ad;if(!ad&&vhTab==='m')vhTab='v';const n=ad?cpAll().length:0;$('#vhMn').hidden=!n;$('#vhMn').textContent=n}$$('#vhS button').forEach(b=>b.classList.toggle('on',b.dataset.s===(vhTab==='r'?'e':vhTab)));if(vhTab==='r'&&!(canEdit(null)&&canWrite()&&(!user||role==='admin')))vhTab='e';const cp=vhTab==='m',rq=vhTab==='r',eq=vhTab==='e';$('#cpB').hidden=!cp;$('#rqB').hidden=!rq;$('#eqB').hidden=!eq;$('#vhList').hidden=eq||cp||rq;$('#vhQrAll').hidden=eq||cp||rq;$('#vhQ').placeholder=eq||rq?'Rechercher un chauffeur, un matricule, un téléphone':'Rechercher un matricule, un modèle, un chauffeur';if(eq){eqRender();return}if(cp){cpRender();return}if(rq){rqRender();return}
   const q=key($('#vhQ').value),ms=allMats().sort((a,b)=>a.localeCompare(b)),l=ms.filter(m=>{if(!q)return true;const v=findVeh(m);return key(m).includes(q)||key(v&&v.mod||'').includes(q)||key(v&&v.cond||'').includes(q)}),dl=new Map(docAlerts().map(x=>[key(x.d.mat),x]));
   $('#vhLs').textContent=`${ms.length} véhicule${ms.length>1?'s':''} · touchez une ligne pour ouvrir la fiche`;
   $('#vhList').innerHTML=l.length?l.map(m=>{const v=findVeh(m),k=kmAct(m),st=state(m),cs=vStat(m),d=dl.get(key(m));
@@ -1319,7 +1333,7 @@ $('#gRe').onclick=async()=>{if(!navigator.onLine){toast('Connexion Internet néc
 $('#gOut').onclick=()=>signOutWipe();
 async function signOutWipe(){if(user)await ntDrop();const u=user;user=null;role=null;pulledOnce=false;myMats=null;clearTimeout(tSync);
   try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null;try{if(sb&&u)await sb.auth.signOut({scope:'local'})}catch(e){}
-  S.fuel=[];S.maint=[];S.veh=[];S.docs=[];S.stock=[];S.base=null;S.myMats=null;S.myNom='';S.role=null;S.roleFor=null;persist();
+  S.fuel=[];S.maint=[];S.veh=[];S.docs=[];S.stock=[];S.rqD=null;rqD=null;S.base=null;S.myMats=null;S.myNom='';S.role=null;S.roleFor=null;persist();
   try{await PH.clear()}catch(e){}phU.clear();usrs=[];usrLoaded=false;
   fReset();mReset();loadSet();renderAll();setPill();go('home');gate('login')}
 
@@ -1332,7 +1346,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v3.3 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v3.4 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -1377,7 +1391,7 @@ function navInit(){try{history.scrollRestoration='manual'}catch(e){}history.repl
 function go(v){navSoon();if(v!=='veh'&&cur!=='veh')vhCur=null;cur=v;$$('main .view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='home')renderHome();if(v==='veh')vhShow();if(v==='rep')renderRep();if(v==='set')loadSet();if(v==='maint'&&mSub==='ech')mRenderEch();if(v==='maint'&&mSub==='docs')mRenderDocs();if(v==='maint'&&mSub==='pan')panRender();if(v==='maint'&&mSub==='stk')skRender();if(v==='fuel'&&fSub==='conso')fRenderConso();if(v==='fuel'&&mSub)fRenderToday();scrollTo(0,0)}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(fId&&b.dataset.v!=='fuel')fReset();if(mId&&b.dataset.v!=='maint')mReset();if(b.dataset.v!==cur)NV.nav=true;go(b.dataset.v)};
-function renderAll(){renderHome();fRenderToday();if(fSub==='att')fRenderAtt();if(fSub==='hist')fRenderHist();if(fSub==='conso')fRenderConso();if(mSub==='ech')mRenderEch();if(mSub==='docs')mRenderDocs();if(mSub==='pan')panRender();if(mSub==='stk')skRender();if(mSub==='hist')mRenderHist();if(cur==='rep')renderRep();if(cur==='veh')vhShow()}
+function renderAll(){renderHome();fRenderToday();if(fSub==='att')fRenderAtt();if(fSub==='hist')fRenderHist();if(fSub==='conso')fRenderConso();if(mSub==='ech')mRenderEch();if(mSub==='docs')mRenderDocs();if(mSub==='pan')panRender();if(mSub==='stk')skRender();if(mSub==='hist')mRenderHist();if(cur==='rep')renderRep();if(cur==='veh'&&!(vhTab==='r'&&!vhCur&&document.activeElement&&document.activeElement.type==='date'))vhShow()}
 function stamp(){const d=new Date();$('#hDate').textContent=pad(d.getDate())+'/'+pad(d.getMonth()+1)}
 const CK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 $$('#mFilt .ck').forEach(c=>c.innerHTML=CK);

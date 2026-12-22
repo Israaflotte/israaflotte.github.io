@@ -302,6 +302,10 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
 .mst small{display:block;color:var(--mut);margin-top:4px}
 .nt label{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-weight:600;font-size:14.5px}
 .sheet textarea{min-height:150px}
+.rqs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}.rqs button{min-height:50px;border:1.5px solid var(--line);background:var(--sf2);border-radius:13px;font-weight:650;font-size:14.5px;padding:6px 8px;color:var(--mut);overflow-wrap:anywhere;line-height:1.25}
+.rqs .on{background:var(--grnS);border-color:color-mix(in srgb,var(--grnB) 60%,transparent);color:var(--grn)}
+.rqd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:14px;color:var(--mut);font-weight:650}.rqd input{min-height:48px}
+.rqb{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:3;margin-top:12px}
 </style>
 </head>
 <body>
@@ -476,7 +480,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
 <section id="v-veh" class="view" hidden>
   <div id="vhL"><h1>Véhicules</h1><div class="seg" id="vhS" style="margin:10px 0 12px"><button type="button" data-s="v" class="on">Fiches</button><button type="button" data-s="e">Équipes 28/28</button><button type="button" data-s="m" id="vhMb">À compléter<span class="n" id="vhMn" hidden></span></button></div><p class="sub" id="vhLs"></p>
     <div class="fld"><input id="vhQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Rechercher un matricule, un modèle, un chauffeur" aria-label="Rechercher un véhicule"></div>
-    <div id="eqB" hidden></div><div id="cpB" hidden></div>
+    <div id="eqB" hidden></div><div id="cpB" hidden></div><div id="rqB" hidden></div>
     <ul class="list" id="vhList"></ul>
     <button class="btn" type="button" id="vhQrAll" style="margin-top:14px">Étiquettes QR de tous les véhicules (PDF)</button></div>
   <div id="vhD" hidden></div>
@@ -556,7 +560,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
   <h2>Données</h2>
   <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
-  <p class="foot">Fleet Control Mobile 3.3 · connexion obligatoire</p>
+  <p class="foot">Fleet Control Mobile 3.4 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>
