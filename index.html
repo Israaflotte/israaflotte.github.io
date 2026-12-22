@@ -363,7 +363,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
         <div class="fld"><span class="lab">Type</span><div class="seg" id="fTyp"><button type="button" data-v="Plein" class="on">Plein</button><button type="button" data-v="Partiel">Partiel</button></div></div>
       </div>
       <div class="row2">
-        <div class="fld"><label for="fBon">N° de bon</label><input id="fBon" inputmode="numeric" spellcheck="false" placeholder="Vide = à couper"></div>
+        <div class="fld"><label for="fBon">N° de bon</label><input id="fBon" inputmode="numeric" spellcheck="false" placeholder="Facultatif"></div>
         <div class="fld"><label for="fSta">Station</label><input id="fSta" spellcheck="false"></div>
       </div>
       <div class="ph" id="fPh"></div>
@@ -380,10 +380,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
     <ul class="list" id="fToday"></ul>
   </div>
   <div id="f-att" hidden>
-    <p class="sub">Pleins à compléter après le passage à la station : n° de bon à couper et/ou montant. Ils sont classés dans l'ordre des pleins.</p>
-    <div class="card fuel" id="fSeq" hidden><span class="lab">Carnet de bons : numéroter à la suite</span>
-      <div class="seq"><input id="fSeqN" inputmode="numeric" spellcheck="false" placeholder="Premier n° de bon" aria-label="Premier numéro de bon"><button class="btn" type="button" id="fSeqGo">Remplir</button></div>
-      <p class="note" style="margin:0">Remplit les cases « N° de bon » vides, du premier au dernier plein, avec des numéros qui se suivent. Vérifiez puis validez.</p></div>
+    <p class="sub">Pleins enregistrés sans montant : complétez-les après le passage à la station. Ils sont classés dans l'ordre des pleins.</p>
     <ul class="list" id="fAtt"></ul>
     <div id="fAttA" hidden style="margin-top:14px"><button class="primary" type="button" id="fAttGo">Valider</button></div>
   </div>
@@ -553,7 +550,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <h2>Carburant</h2>
   <div class="card fuel">
     <div class="row2"><div class="fld"><label for="sCarb">Carburant par défaut</label><select id="sCarb"></select></div><div class="fld"><label for="sSaut">Alerte écart de km</label><div class="unit"><input id="sSaut" inputmode="numeric"><span>km</span></div></div></div>
-    <div class="row2"><div class="fld"><label for="sSeuil">Alerte surconsommation</label><div class="unit"><input id="sSeuil" inputmode="numeric"><span>%</span></div></div><div class="fld"><label for="sBonOb">Bons coupés après le plein</label><select id="sBonOb"><option value="1">Oui, à suivre</option><option value="0">Non</option></select></div></div>
+    <div class="fld"><label for="sSeuil">Alerte surconsommation</label><div class="unit"><input id="sSeuil" inputmode="numeric"><span>%</span></div></div>
     <span class="lab">Prix du litre (DA)</span>
     <div class="row2" id="sPrix" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
     <p class="note">Prix officiels au 01/01/2026. Un changement ne modifie pas les pleins déjà enregistrés.</p>
@@ -572,7 +569,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
   <h2>Données</h2>
   <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
-  <p class="foot">Fleet Control Mobile 3.7 · connexion obligatoire</p>
+  <p class="foot">Fleet Control Mobile 3.8 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>
