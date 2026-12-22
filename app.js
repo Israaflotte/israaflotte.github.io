@@ -809,7 +809,7 @@ async function qrExport(mats){if(!mats.length){toast('Aucun véhicule',true);ret
 let vhCur=null,vhPrev='home';
 const ICV='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.2-3.5h5.6L16 11"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg>';
 function openVeh(m){if(cur!=='veh')vhPrev=cur;vhCur=m||null;go('veh')}
-function vhList(){{const ad=cpAdm();$('#vhMb').hidden=!ad;if(!ad&&vhTab==='m')vhTab='v';const n=ad?cpAll().length:0;$('#vhMn').hidden=!n;$('#vhMn').textContent=n}$$('#vhS button').forEach(b=>b.classList.toggle('on',b.dataset.s===(vhTab==='r'?'e':vhTab)));if(vhTab==='r'&&!(canEdit(null)&&canWrite()&&(!user||role==='admin')))vhTab='e';const cp=vhTab==='m',rq=vhTab==='r',eq=vhTab==='e';$('#cpB').hidden=!cp;$('#rqB').hidden=!rq;$('#eqB').hidden=!eq;$('#vhList').hidden=eq||cp||rq;$('#vhQrAll').hidden=eq||cp||rq;$('#vhQ').placeholder=eq||rq?'Rechercher un chauffeur, un matricule, un téléphone':'Rechercher un matricule, un modèle, un chauffeur';if(eq){eqRender();return}if(cp){cpRender();return}if(rq){rqRender();return}
+function vhList(){{const ad=cpAdm();$('#vhMb').hidden=!ad;if(!ad&&vhTab==='m')vhTab='v';const n=ad?cpAll().length:0;$('#vhMn').hidden=!n;$('#vhMn').textContent=n}$$('#vhS button').forEach(b=>b.classList.toggle('on',b.dataset.s===(vhTab==='r'?'e':vhTab)));if(vhTab==='r'&&!(canEdit(null)&&canWrite()&&(!user||role==='admin')))vhTab='e';const cp=vhTab==='m',rq=vhTab==='r',eq=vhTab==='e';$('#cpB').hidden=!cp;$('#rqB').hidden=!rq;$('#eqB').hidden=!eq;$('#vhNew').hidden=eq||cp||rq||!!myMats||!canWrite();$('#vhList').hidden=eq||cp||rq;$('#vhQrAll').hidden=eq||cp||rq;$('#vhQ').placeholder=eq||rq?'Rechercher un chauffeur, un matricule, un téléphone':'Rechercher un matricule, un modèle, un chauffeur';if(eq){eqRender();return}if(cp){cpRender();return}if(rq){rqRender();return}
   const q=key($('#vhQ').value),ms=allMats().sort((a,b)=>a.localeCompare(b)),l=ms.filter(m=>{if(!q)return true;const v=findVeh(m);return key(m).includes(q)||key(v&&v.mod||'').includes(q)||key(v&&v.cond||'').includes(q)}),dl=new Map(docAlerts().map(x=>[key(x.d.mat),x]));
   $('#vhLs').textContent=`${ms.length} véhicule${ms.length>1?'s':''} · touchez une ligne pour ouvrir la fiche`;
   $('#vhList').innerHTML=l.length?l.map(m=>{const v=findVeh(m),k=kmAct(m),st=state(m),cs=vStat(m),d=dl.get(key(m));
@@ -1179,7 +1179,7 @@ async function vehDialog(v){const isNew=!v,un=v&&v._new;if(un)delete v._new;if(!
     const d=[{n:(a.vdNA||'').trim(),t:telN(a.vdTA)},{n:(a.vdNB||'').trim(),t:telN(a.vdTB)}],nn=d.filter(x=>x.n);if(nn.length)v.drv=d;else delete v.drv;v.cond=nn.map(x=>x.n).join(' / ');
     if(!a.vdRot)delete v.rel;else if(a.vdRot!==a0)setRel(v,a.vdRot,0)}
   save();loadSet();renderAll();toast(isNew?'Véhicule ajouté':'Fiche mise à jour')}
-$('#vAdd').onclick=()=>vehDialog(null);$('#vList').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(b)vehDialog(findVeh(b.dataset.ev))});
+$('#vAdd').onclick=$('#vhNew').onclick=()=>vehDialog(null);$('#vList').addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(b)vehDialog(findVeh(b.dataset.ev))});
 const lst=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
 $('#v-set').addEventListener('change',e=>{const t=e.target,s=S.set;
   if(t.id==='sSoc')s.soc=t.value.trim();else if(t.id==='sSta')s.sta=t.value.trim();else if(t.id==='sPrest')s.prest=t.value.trim();else if(t.id==='sCarb')s.carb=t.value;
@@ -1346,7 +1346,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v3.4 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v3.5 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
