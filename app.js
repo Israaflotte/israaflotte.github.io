@@ -2,7 +2,7 @@
 const LOGO='data:image/png;base64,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';
 const KEY='fleetMobile.v1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const DEF={fuel:[],maint:[],veh:[],docs:[],bk:null,set:{soc:'SARL M S EL ISRAA',sta:'',prest:'',carb:'Gasoil',saut:1500,bonOb:true,seuilC:15,dj:30,du:7,prix:{'Gasoil':31,'Essence':47,'GPL-c':12},
+const DEF={fuel:[],maint:[],veh:[],docs:[],stock:[],bk:null,set:{soc:'SARL M S EL ISRAA',sta:'',prest:'',carb:'Gasoil',saut:1500,bonOb:true,seuilC:15,dj:30,du:7,prix:{'Gasoil':31,'Essence':47,'GPL-c':12},
   int:8000,tol:300,t1:1000,t2:500,huiles:['5W30','5W40','10W40','15W40','20W50'],types:['Vidange','Filtre à huile','Filtre à carburant','Filtre à air','Pneus','Batterie','Freins','Autre']}};
 let S=JSON.parse(JSON.stringify(DEF)),memOnly=false,anC=null,myMats=null;
 const isMine=m=>!myMats||myMats.has(key(m));
@@ -41,7 +41,7 @@ const carbs=()=>Object.keys(S.set.prix);
 function load(){
   try{const t=localStorage.getItem(KEY);if(t){const o=JSON.parse(t);
     S={...DEF,...o,set:{...DEF.set,...(o.set||{}),prix:{...DEF.set.prix,...((o.set||{}).prix||{})}}};
-    for(const k of['fuel','maint','veh','docs'])if(!Array.isArray(S[k]))S[k]=[]}}
+    for(const k of['fuel','maint','veh','docs','stock'])if(!Array.isArray(S[k]))S[k]=[]}}
   catch(e){memOnly=true}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
@@ -58,8 +58,8 @@ function ask(title,msg,btns,extra){return new Promise(res=>{
 let tT=null;
 function toast(msg,bad,undo){const t=$('#toast');$('#tM').textContent=msg;t.className='toast'+(bad?' bad':'');t.hidden=false;
   const u=$('#tU');u.hidden=!undo;u.onclick=()=>{t.hidden=true;undo&&undo()};clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,undo?6000:3200)}
-const snapshot=()=>JSON.stringify({fuel:S.fuel,maint:S.maint,veh:S.veh,docs:S.docs});
-const restore=s=>{const o=JSON.parse(s);S.fuel=o.fuel;S.maint=o.maint;S.veh=o.veh;S.docs=o.docs||[];save();renderAll()};
+const snapshot=()=>JSON.stringify({fuel:S.fuel,maint:S.maint,veh:S.veh,docs:S.docs,stock:S.stock});
+const restore=s=>{const o=JSON.parse(s);S.fuel=o.fuel;S.maint=o.maint;S.veh=o.veh;S.docs=o.docs||[];S.stock=o.stock||[];save();renderAll()};
 
 
 /* ---------- photos justificatives ---------- */
@@ -349,8 +349,8 @@ function mRenderHuis(){$('#mHuis').innerHTML=S.set.huiles.map(h=>`<button type="
 function mSetTyp(t){mTyp=t;$$('#mTyp button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('#mVid').hidden=!isVid(t);$('#mOpW').hidden=t!=='Autre';
   if(t==='Autre'){$('#mOpL').innerHTML=[...new Set(S.maint.filter(r=>r.op).map(r=>r.op))].slice(-40).map(o=>`<option value="${esc(o)}">`).join('');if(!mId&&!MF.op.value)setTimeout(()=>MF.op.focus(),50)}
   if(!mId){if(t==='Filtre à huile')mSetF('fh',true);if(t==='Filtre à carburant')mSetF('fc',true);if(t==='Filtre à air')mSetF('fa',true)}mHints()}
-function mSetHui(h){mHui=h;$$('#mHuis button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));if(S.set.huiles.includes(h))MF.hui.value=''}
-function mSetF(k,v){mFl[k]=v;$(`#mFilt [data-k=${k}]`).classList.toggle('on',v)}
+function mSetHui(h){setTimeout(mStkUp,0);mHui=h;$$('#mHuis button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));if(S.set.huiles.includes(h))MF.hui.value=''}
+function mSetF(k,v){setTimeout(mStkUp,0);mFl[k]=v;$(`#mFilt [data-k=${k}]`).classList.toggle('on',v)}
 $('#mTyp').onclick=e=>{const b=e.target.closest('button');b&&mSetTyp(b.dataset.v)};
 $('#mHuis').onclick=e=>{const b=e.target.closest('button');b&&mSetHui(mHui===b.dataset.v?'':b.dataset.v)};
 MF.hui.addEventListener('input',()=>{mHui=MF.hui.value.trim().toUpperCase();$$('#mHuis button').forEach(b=>b.classList.toggle('on',b.dataset.v===mHui))});
@@ -368,10 +368,10 @@ function mRefHint(R){if(!R)return hint('#mRefH','');const c=l=>l.map(([x,n])=>`$
   else if(R.huile.s==='m')hint('#mRefH',`Proposé d'après ${mr.n} autre${mr.n>1?'s':''} ${mr.mod} : à vérifier${R.qte.s==='?'?' · quantités : '+c(mr.qte):''}`,'warn');
   else if(R.huile.s==='?')hint('#mRefH',`Huile variable chez les ${mr.mod} : ${c(mr.huile)}. Choisissez celle de ce véhicule.`,'warn');
   else hint('#mRefH','Aucune huile connue pour ce véhicule')}
-function mReset(){navSoon();mId=null;mIntT=false;mAuto={};hint('#mRefH','');$('#mEdit').hidden=true;$('#mGo').textContent="Enregistrer l'intervention";
+function mReset(){navSoon();mId=null;mIntT=false;mAuto={};$('#mNst').checked=true;hint('#mRefH','');$('#mEdit').hidden=true;$('#mGo').textContent="Enregistrer l'intervention";
   for(const k of['mat','km','qte','hui','cout','op','ref','pkm','pdate','desc'])MF[k].value='';MF.date.value=today();MF.prest.value=S.set.prest||'';MF.int.value=S.set.int||'';
   mHui='';mRenderHuis();for(const[k]of FL)mSetF(k,false);mSetTyp('Vidange');if(myMats&&myMats.size===1){MF.mat.value=allMats()[0]||'';mPrefill()}$('#mMore').open=false;$('#mErr').hidden=true;phDiscard($('#mPh'));phSet($('#mPh'),'mm',null,[]);mHints()}
-function mHints(){const m=nm(MF.mat.value),km=pn(MF.km.value);
+function mHints(){mStkUp();const m=nm(MF.mat.value),km=pn(MF.km.value);
   if(!m){hint('#mMatH','');hint('#mKmH','')}else{const v=findVeh(m),s=state(m);
     if(s.lv)hint('#mMatH',`${v&&v.mod?v.mod+' · ':''}dernière intervention le ${fd(s.lv.date)} à ${fmt(s.lv.km)} km`);
     else if(v||allMats().some(x=>key(x)===key(m)))hint('#mMatH',`${v&&v.mod?v.mod+' · ':''}aucune vidange enregistrée`);
@@ -389,7 +389,7 @@ for(const k of['km','pkm','date'])MF[k].addEventListener('input',mHints);
 $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidden=true;$('#mAc').hidden=true;
   const old=mId?S.maint.find(x=>x.id===mId):null,huile=(MF.hui.value.trim()||mHui||'').toUpperCase();
   const r={id:mId||uid(),date:MF.date.value||today(),mat:nm(MF.mat.value),type:mTyp,km:pn(MF.km.value),int:isVid(mTyp)?pn(MF.int.value):null,pkm:pn(MF.pkm.value),pdate:MF.pdate.value||'',
-    huile:isVid(mTyp)?huile:'',qte:isVid(mTyp)?pn(MF.qte.value):null,fh:mFl.fh,fc:mFl.fc,fa:mFl.fa,fx:mFl.fx,cout:pn(MF.cout.value),prest:MF.prest.value.trim(),ref:MF.ref.value.trim(),desc:MF.desc.value.trim(),op:mTyp==='Autre'?MF.op.value.trim():''};if(!r.op)delete r.op;
+    huile:isVid(mTyp)?huile:'',qte:isVid(mTyp)?pn(MF.qte.value):null,fh:mFl.fh,fc:mFl.fc,fa:mFl.fa,fx:mFl.fx,cout:pn(MF.cout.value),prest:MF.prest.value.trim(),ref:MF.ref.value.trim(),desc:MF.desc.value.trim(),op:mTyp==='Autre'?MF.op.value.trim():''};if(!r.op)delete r.op;if(!$('#mStk').hidden?!$('#mNst').checked:old&&old.nst)r.nst=true;
   if(!canWrite())return err('#mErr','Votre compte est en lecture seule.');
   if(old&&!canEdit(old))return err('#mErr','Cette intervention a été saisie par un autre utilisateur : seul le responsable peut la modifier.');
   if(!r.mat)return err('#mErr','Saisissez le matricule.',MF.mat);
@@ -413,7 +413,7 @@ $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidde
   r.ts=old?old.ts:Date.now();if(r.km==null&&(old?old.kmAtt:true))r.kmAtt=true;r.ph=phTake($('#mPh'));if(old)S.maint[S.maint.indexOf(old)]=r;else S.maint.push(r);
   save();const wasEdit=!!old;mReset();renderAll();scrollTo(0,0);const n=nextKm(r);
   toast(wasEdit?'Modification enregistrée':`Enregistré · ${r.mat}${kmA(r)?' · km en attente':n?' · prochaine à '+fmt(n)+' km':''}`,false,()=>restore(snap));if(wasEdit)mShow('hist')});
-function editM(id){const r=S.maint.find(x=>x.id===id);if(!r)return;if(isPan(r)){panDialog(r);return}hint('#mRefH','');go('maint');mShow('saisie');mId=id;
+function editM(id){const r=S.maint.find(x=>x.id===id);if(!r)return;if(isPan(r)){panDialog(r);return}hint('#mRefH','');$('#mNst').checked=!r.nst;go('maint');mShow('saisie');mId=id;
   MF.mat.value=r.mat;MF.km.value=r.km??'';MF.date.value=r.date;MF.int.value=r.int??'';MF.qte.value=r.qte!=null?String(r.qte).replace('.',','):'';MF.cout.value=r.cout??'';MF.ref.value=r.ref||'';
   MF.prest.value=r.prest||'';MF.op.value=r.op||'';MF.pkm.value=r.pkm??'';MF.pdate.value=r.pdate||'';MF.desc.value=r.desc||'';
   if(!S.set.types.includes(r.type)){S.set.types.push(r.type);mRenderTypes()}mSetTyp(r.type);mHui=r.huile||'';mRenderHuis();MF.hui.value=S.set.huiles.includes(mHui)?'':mHui;
@@ -423,7 +423,7 @@ $('#mCancel').onclick=()=>{mReset();mShow('hist')};
 $('#mDel').onclick=async()=>{const r=S.maint.find(x=>x.id===mId);if(!r)return;if(!canEdit(r)){toast('Seul le responsable peut supprimer cette intervention',true);return}
   if((await ask('Supprimer cette intervention ?',`${r.mat} · ${mLabT(r)} · ${fd(r.date)}`,[['Supprimer','yes','red'],['Garder','no']])).v!=='yes')return;
   const snap=snapshot();S.maint=S.maint.filter(x=>x.id!==r.id);save();mReset();renderAll();mShow('hist');toast('Intervention supprimée',false,()=>restore(snap))};
-function mShow(s){navSoon();mSub=s;$$('#mSub button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));for(const k of['saisie','ech','docs','pan','hist'])$('#m-'+k).hidden=k!==s;if(s==='ech')mRenderEch();if(s==='docs')mRenderDocs();if(s==='pan')panRender();if(s==='hist')mRenderHist();scrollTo(0,0)}
+function mShow(s){navSoon();mSub=s;$$('#mSub button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));for(const k of['saisie','ech','docs','pan','stk','hist'])$('#m-'+k).hidden=k!==s;if(s==='ech')mRenderEch();if(s==='docs')mRenderDocs();if(s==='pan')panRender();if(s==='stk')skRender();{const b=$('#mSub .on');if(b)$('#mSub').scrollLeft=b.offsetLeft-$('#mSub').offsetLeft-60}if(s==='hist')mRenderHist();scrollTo(0,0)}
 segBind('#mSub',d=>{if(mId&&d.s!=='saisie')mReset();mShow(d.s)});
 function vehCard(m,s,v){const lv=s.lv,int=lv&&lv.km!=null&&s.next!=null?s.next-lv.km:null,done=int&&s.ka.km!=null?Math.max(0,Math.min(100,(s.ka.km-lv.km)/int*100)):0;
   const rt=s.kmw?`Saisissez le km de la vidange du ${fd(lv.date)}`:s.rest==null?(lv?'Kilométrage actuel inconnu':'Aucune vidange enregistrée'):s.rest>=0?`Reste ${fmt(s.rest)} km`:`Dépassée de ${fmt(-s.rest)} km`;
@@ -431,7 +431,7 @@ function vehCard(m,s,v){const lv=s.lv,int=lv&&lv.km!=null&&s.next!=null?s.next-l
    ${s.next!=null?`<div class="gauge"><i style="width:${done.toFixed(0)}%"></i></div>`:''}
    <div class="vm"><span><strong>${esc(rt)}</strong></span><span>${s.next!=null?'Prochaine à <strong>'+fmt(s.next)+' km</strong>':''}</span></div>
    <div class="vm" style="margin-top:4px"><span>Compteur : ${s.ka.km!=null?fmt(s.ka.km)+' km ('+fd(s.ka.date)+')':'—'}</span><span>${lv&&lv.pdate?'Échéance '+fd(lv.pdate):''}</span></div>
-   <div class="va"><button type="button" data-ukm="${esc(m)}">Mettre à jour le km</button><button type="button" class="g" data-vid="${esc(m)}">Vidange faite</button></div></div>`}
+   <div class="va"><button type="button" data-ukm="${esc(m)}">Mettre à jour le km</button><button type="button" class="g" data-vid="${esc(m)}">Vidange faite</button>${(()=>{if(!s.lvl||!v)return'';const l=drvL(v),r=rotAt(v,today()),d=l.length<2?l[0]:r?l.find(x=>x.i===r.w):null;return d&&telN(d.t)?`<button type="button" class="wab" style="flex:none" data-wa="${esc(m)}|${d.i}" aria-label="Prévenir ${esc(d.n)} par WhatsApp">${ICWA}</button>`:''})()}</div></div>`}
 
 /* ---------- kilométrages en attente (entretien) ---------- */
 function mRenderKmA(){const box=$('#mKmA'),keep={};$$('#mKmA input').forEach(i=>{if(i.value)keep[i.dataset.id]=i.value});
@@ -578,7 +578,7 @@ let vhTab='v';
 const relT=r=>r.left<=0?"relève aujourd'hui":r.left===1?'relève demain':`relève dans ${r.left} jours`;
 function relevs(max){return S.veh.filter(v=>isMine(v.mat)).map(v=>({v,r:rotAt(v,today())})).filter(x=>x.r&&x.r.left<=max).sort((a,b)=>a.r.left-b.r.left)}
 function drvRows(v){const l=drvL(v),r=rotAt(v,today());return l.map(d=>{const on=l.length<2||(r&&r.w===d.i),t=telN(d.t);
-  return`<div class="dr${on?' on':''}"><em>${l.length<2?'●':'AB'[d.i]}</em><span><b><bdi>${esc(d.n)}</bdi></b><small>${[l.length<2?'':on?'en service jusqu\'au '+fd(r.next&&addD(r.next,-1)):r?'au repos, reprend le '+fd(r.next):'équipe '+'AB'[d.i],].filter(Boolean).join(' · ')}${l.length<2?'':'<br>'}<s>${t?telF(t):'sans téléphone'}</s></small></span>${t?`<a href="tel:${esc(t)}">${ICT}Appeler</a>`:''}</div>`}).join('')}
+  return`<div class="dr${on?' on':''}"><em>${l.length<2?'●':'AB'[d.i]}</em><span><b><bdi>${esc(d.n)}</bdi></b><small>${[l.length<2?'':on?'en service jusqu\'au '+fd(r.next&&addD(r.next,-1)):r?'au repos, reprend le '+fd(r.next):'équipe '+'AB'[d.i],].filter(Boolean).join(' · ')}${l.length<2?'':'<br>'}<s>${t?telF(t):'sans téléphone'}</s></small></span>${t?`<button type="button" class="wab" data-wa="${esc(v.mat)}|${d.i}" aria-label="WhatsApp à ${esc(d.n)}">${ICWA}</button><a href="tel:${esc(t)}" aria-label="Appeler ${esc(d.n)}">${ICT}</a>`:''}</div>`}).join('')}
 function teamCard(v,inF){const l=drvL(v),r=rotAt(v,today()),ed=canEdit(v)&&canWrite();
   return`<div class="veh${r&&r.left<=1?' l3':r&&r.left<=3?' l1':''}"><div class="top"><div><b>${inF?'Chauffeurs':esc(v.mat)}</b><div class="md">${esc(inF?'Rotation 28 jours / 28 jours':v.mod||'')}</div></div>${l.length>1?`<span class="st ${!r?'l1':r.left<=1?'l3':r.left<=3?'l1':''}">${r?relT(r):'date à saisir'}</span>`:''}</div>
    ${l.length?drvRows(v):'<p class="sub" style="margin:10px 0 0">Aucun chauffeur affecté.</p>'}
@@ -599,6 +599,126 @@ async function relAll(){const l=S.veh.filter(v=>drvL(v).length>1).sort((a,b)=>nm
   const sn=snapshot();for(const v of S.veh)if(ks.includes(key(v.mat)))setRel(v,a.raD,+a.raW);save();renderAll();toast(`${ks.length} véhicule${ks.length>1?'s':''} mis à jour`,false,()=>restore(sn))}
 segBind('#vhS',d=>{vhTab=d.s;$('#vhQ').value='';vhList();navSoon()});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-eqe]'),b=e.target.closest('[data-eqr]');if(a)vehDialog(findVeh(a.dataset.eqe));if(b)relDialog(findVeh(b.dataset.eqr));if(e.target.closest('#eqAll'))relAll()});
+
+/* =============== FICHES À COMPLÉTER =============== */
+const CPL={mod:'Modèle',km:'Km',huile:'Huile',int:'Intervalle',drv:'Chauffeur'};let cpF='';
+const cpAdm=()=>canWrite()&&(!user||role==='admin')||(!user);
+function cpMiss(m){const v=findVeh(m),R=vRef(m),o=[];if(!nm(v&&v.mod))o.push('mod');if(kmAct(m).km==null)o.push('km');if(!['v','l'].includes(R.huile.s))o.push('huile');if(!['v','l'].includes(R.int.s))o.push('int');if(!drvL(v).length)o.push('drv');return{m,v,R,o}}
+const cpAll=()=>allMats().map(cpMiss).filter(x=>x.o.length).sort((a,b)=>b.o.length-a.o.length||a.m.localeCompare(b.m));
+function cpRender(){const keep={};$$('#cpB [data-cp]').forEach(i=>{if(i.value)keep[i.dataset.m+'|'+i.dataset.cp]=i.value});const q=key($('#vhQ').value),all=cpAll(),l=all.filter(x=>(!cpF||x.o.includes(cpF))&&(!q||key(x.m).includes(q)||key(x.v&&x.v.mod).includes(q))),tot=allMats().length,mods=[...new Set(S.veh.map(v=>nm(v.mod)).filter(Boolean))].sort();
+  $('#vhLs').textContent=all.length?`${tot-all.length} fiches complètes sur ${tot}`:`Les ${tot} fiches sont complètes`;
+  const F=(x,k,ph,ex)=>`<div class="fld"><label for="cp_${k}_${key(x.m)}">${{mod:'Marque et modèle',km:'Kilométrage actuel',huile:'Huile',int:'Intervalle (km)'}[k]}</label><input id="cp_${k}_${key(x.m)}" data-cp="${k}" data-m="${esc(key(x.m))}" value="${esc(keep[key(x.m)+'|'+k]||'')}" placeholder="${esc(ph)}" ${ex||''}></div>`;
+  $('#cpB').innerHTML=`<div class="chips sc" id="cpC" style="margin-bottom:12px"><button type="button" data-k=""${cpF?'':' class="on"'}>Tout (${all.length})</button>${Object.entries(CPL).map(([k,t])=>`<button type="button" data-k="${k}"${cpF===k?' class="on"':''}>${t} (${all.filter(x=>x.o.includes(k)).length})</button>`).join('')}</div>
+   <datalist id="cpMl">${mods.map(m=>`<option value="${esc(m)}">`).join('')}</datalist><datalist id="cpHl">${S.set.huiles.map(h=>`<option value="${esc(h)}">`).join('')}</datalist>`+
+   (l.length?l.map(x=>{const mr=x.R.mr,sg=x.o.includes('huile')&&mr?mr.huile.slice(0,3):[],si=x.o.includes('int')&&mr?mr.int.slice(0,2):[],f=x.o.filter(k=>k!=='drv');
+    return`<div class="veh"><div class="top"><div><b>${esc(x.m)}</b><div class="md">${esc(x.v&&x.v.mod||'Modèle inconnu')}</div></div><span class="st l1">${x.o.length} à compléter</span></div>
+     ${f.length?`<div class="cpg">${f.map(k=>k==='mod'?F(x,k,'ex. TOYOTA HILUX','list="cpMl" autocapitalize="characters"'):k==='km'?F(x,k,'Compteur','inputmode="numeric"'):k==='huile'?F(x,k,'ex. 10W40','list="cpHl" autocapitalize="characters"'):F(x,k,String(S.set.int),'inputmode="numeric"')).join('')}</div>`:''}
+     ${sg.length||si.length?`<div>${sg.map(h=>`<button type="button" class="sg" data-sg="huile" data-m="${esc(key(x.m))}" data-x="${esc(h[0])}">${esc(h[0])} (${h[1]} véh.)</button>`).join('')}${si.map(h=>`<button type="button" class="sg" data-sg="int" data-m="${esc(key(x.m))}" data-x="${h[0]}">${fmt(h[0])} km (${h[1]} véh.)</button>`).join('')}</div>`:''}
+     <div class="va">${x.o.includes('drv')?`<button type="button" data-cpd="${esc(x.m)}">Ajouter les chauffeurs</button>`:''}${f.length?`<button type="button" class="g" data-cps="${esc(x.m)}">Enregistrer</button>`:''}</div></div>`}).join(''):`<div class="empty">${all.length?'Aucun véhicule pour ce filtre.':'Toutes les fiches sont complètes.'}</div>`)}
+$('#cpB').addEventListener('click',e=>{const c=e.target.closest('#cpC button'),g=e.target.closest('[data-sg]'),d=e.target.closest('[data-cpd]'),sv=e.target.closest('[data-cps]');
+  if(c){cpF=c.dataset.k;cpRender()}if(g)$(`#cp_${g.dataset.sg}_${g.dataset.m}`).value=g.dataset.x;
+  const vOf=m=>{let v=findVeh(m);if(!v){v={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(v)}return v};
+  if(d)vehDialog(findVeh(d.dataset.cpd)||{mat:d.dataset.cpd,mod:'',carb:carbOf(d.dataset.cpd),int:null,_new:1});
+  if(sv){const m=sv.dataset.cps,k=key(m),g=x=>{const i=$(`#cp_${x}_${k}`);return i?i.value.trim():''},mo=nm(g('mod')),h=nOil(g('huile')),km=pn(g('km')),it=pn(g('int'));
+    if(!mo&&!h&&km==null&&it==null){toast('Remplissez au moins une case',true);return}if(km!=null&&(isNaN(km)||km<0)){toast('Kilométrage invalide',true);return}if(it!=null&&(isNaN(it)||it<500||it>60000)){toast('Intervalle invalide (500 à 60 000 km)',true);return}
+    const sn=snapshot(),v=vOf(m);if(mo)v.mod=mo;if(h)v.huile=h;if(km!=null){v.km=km;v.kmDate=today()}if(it!=null)v.int=it;$$(`#cpB [data-m="${k}"]`).forEach(i=>{if(i.dataset.cp)i.value=''});save();renderAll();toast(`${m} : fiche mise à jour`,false,()=>restore(sn))}});
+
+/* =============== WHATSAPP =============== */
+const ICWA='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1.3-4A8 8 0 1 1 8.2 18.8z"/><path d="M9 9.5c.3 3 2.5 5.2 5.5 5.5l1-1.6-2-1-1 .8c-.9-.4-1.5-1-1.9-1.9l.8-1-1-2z"/></svg>',ICS='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/></svg>',ICB='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>';
+function waMsg(t,L,n,v){const m=v.mat,s=state(m),r=rotAt(v,today()),ar=L==='ar',d=[...docCur().values()].filter(x=>key(x.mat)===key(m)&&dLvl(x)>0).sort((a,b)=>(a.dexp||'').localeCompare(b.dexp||''))[0];
+  const H=ar?`السلام عليكم ${n}،\n`:`Bonjour ${n},\n`,E=ar?'\nشكراً.':'\nMerci.';
+  if(t==='rel'&&r)return H+(ar?`نذكّرك بأنك تستلم المركبة ${m} يوم ${fd(r.next)}.`:`rappel : vous prenez le service du véhicule ${m} le ${fd(r.next)}.`)+E;
+  if(t==='vid'&&s.next!=null)return H+(ar?`المركبة ${m} ${s.rest!=null&&s.rest<0?`تجاوزت موعد تغيير الزيت بـ ${fmt(-s.rest)} كم`:`تحتاج إلى تغيير الزيت عند ${fmt(s.next)} كم${s.rest!=null?`، وبقي ${fmt(s.rest)} كم`:''}`}. من فضلك أحضرها إلى الورشة.`:`le véhicule ${m} ${s.rest!=null&&s.rest<0?`a dépassé sa vidange de ${fmt(-s.rest)} km`:`doit faire sa vidange à ${fmt(s.next)} km${s.rest!=null?` (reste ${fmt(s.rest)} km)`:''}`}. Merci de l'amener à l'atelier.`)+(ar?E:'');
+  if(t==='doc'&&d)return H+(ar?`وثيقة «${dLab(d)}» للمركبة ${m} تنتهي يوم ${fd(d.dexp)}.`:`le document « ${dLab(d)} » du véhicule ${m} expire le ${fd(d.dexp)}.`)+E;
+  if(t==='km')return H+(ar?`من فضلك أرسل لي صورة عدّاد الكيلومترات للمركبة ${m}.`:`merci de m'envoyer une photo du compteur du véhicule ${m}.`)+(ar?E:'');
+  return H}
+async function waDialog(m,i){const v=findVeh(m),d=v&&drvL(v).find(x=>x.i===i);if(!d)return;const t=telN(d.t).replace(/^\+|^00/,'').replace(/^0/,'213');if(t.length<11){toast('Numéro de téléphone invalide',true);return}
+  const s=state(m),r=rotAt(v,today()),o={};if(r&&r.w!==i)o.rel='Relève du '+fd(r.next);if(s.next!=null)o.vid='Vidange';if([...docCur().values()].some(x=>key(x.mat)===key(m)&&dLvl(x)>0))o.doc='Document à renouveler';o.km='Demander le kilométrage';o.lib='Message libre';
+  const t0=o.rel&&r.left<=7?'rel':s.lvl&&o.vid?'vid':o.doc?'doc':'km',p=ask('Message WhatsApp',`${m} · ${telF(telN(d.t))}`,[['Ouvrir WhatsApp','ok','primary'],['Annuler','no']],`<div class="row2"><div class="fld"><label for="waK">Sujet</label><select id="waK">${Object.entries(o).map(([k,l])=>`<option value="${k}"${k===t0?' selected':''}>${l}</option>`).join('')}</select></div><div class="fld"><label for="waL">Langue</label><select id="waL"><option value="ar">العربية</option><option value="fr"${S.waL==='fr'?' selected':''}>Français</option></select></div></div><div class="fld"><label for="waT">Message (modifiable)</label><textarea id="waT" dir="auto"></textarea></div>`);
+  const up=()=>{$('#waT').value=waMsg($('#waK').value,$('#waL').value,d.n,v)};$('#waK').onchange=up;$('#waL').onchange=()=>{S.waL=$('#waL').value;persist();up()};up();
+  const a=await p,x=$('#waT').value;if(a.v!=='ok')return;const w=window.open(`https://wa.me/${t}?text=${encodeURIComponent(x)}`,'_blank','noopener')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wa]');if(b){const[m,i]=b.dataset.wa.split('|');waDialog(m,+i)}});
+
+/* =============== STOCK (huiles et filtres) =============== */
+const skAdm=()=>!user||role==='admin',skCat={huile:'Huile',filtre:'Filtre',autre:'Autre'};
+const skQ=x=>`${fmt(x.q,x.q%1?1:0)} ${esc(x.a.u)}`;
+function stkCalc(mk,mm){const arts=mk.filter(x=>x.t==='a');
+  return arts.map(a=>{const mv=mk.filter(x=>x.t==='m'&&x.art===a.id).sort((p,q)=>p.date<q.date?-1:p.date>q.date?1:(p.ts||0)-(q.ts||0)),b=mv.filter(x=>x.inv).pop(),af=r=>b&&(r.date>b.date||(r.date===b.date&&(r.ts||0)>(b.ts||0)));
+    let q=b?+b.q:0,u=[];for(const x of mv)if(!x.inv&&(!b||af(x)))q+=+x.q;
+    for(const r of mm){if(r.nst||isPan(r)||!af(r))continue;const n=skUse(a,arts,r);if(n){q-=n;u.push({r,n})}}
+    q=Math.round(q*100)/100;return{a,q,b,mv,u,lvl:!b?0:q<=0?2:a.min!=null&&q<=a.min?1:0}})}
+function skUse(a,arts,r){if(a.cat==='huile')return isVid(r.type)&&r.qte&&nOil(r.huile)===nOil(a.hu)?+r.qte:0;
+  if(a.cat!=='filtre'||!r[a.ft])return 0;const c=arts.filter(x=>x.cat==='filtre'&&x.ft===a.ft),m=modOf(r.mat),p=c.find(x=>x.mod&&nm(x.mod)===m)||c.find(x=>!x.mod);return p&&p.id===a.id?1:0}
+const stkAll=()=>stkCalc(S.stock,S.maint),stkAl=()=>myMats?[]:stkAll().filter(x=>x.lvl).sort((a,b)=>b.lvl-a.lvl);
+function skRender(){const l=stkAll().sort((a,b)=>b.lvl-a.lvl||a.a.cat.localeCompare(b.a.cat)*-1||a.a.nom.localeCompare(b.a.nom)),lim=addD(today(),-30);
+  $('#skB').innerHTML=skAdm()?`<button class="btn" type="button" data-ska="1">Nouvel article</button>${l.length?'<button class="btn dark" type="button" data-skm="">Entrée de stock</button>':'<button class="btn dark" type="button" data-skq="1">Mes huiles</button>'}`:l.length&&canWrite()?'<button class="btn dark" type="button" data-skm="">Entrée de stock</button>':'';
+  $('#skL').innerHTML=l.length?l.map(x=>{const c=sum(x.u.filter(z=>z.r.date>=lim),z=>z.n),mx=Math.max(x.q,(x.a.min||0)*3,1);
+    return`<div class="veh l${x.lvl===2?4:x.lvl}"><div class="top"><div><b>${esc(x.a.nom)}</b><div class="md">${skCat[x.a.cat]}${x.a.mod?' · '+esc(x.a.mod):''}</div></div><span class="st l${x.lvl===2?4:x.lvl}">${!x.b?'Inventaire à faire':x.lvl===2?(x.q<0?'À vérifier':'Épuisé'):x.lvl?'Stock bas':'Suffisant'}</span></div>
+     <div class="stq" style="margin-top:8px">${fmt(x.q,x.q%1?1:0)} <small>${esc(x.a.u)}</small></div><div class="gauge"><i style="width:${Math.max(0,Math.min(100,x.q/mx*100)).toFixed(0)}%"></i></div>
+     <div class="vm"><span>${x.a.min!=null?'Minimum : <strong>'+fmt(x.a.min)+' '+esc(x.a.u)+'</strong>':'Sans minimum'}</span><span>30 jours : <strong>${c?'−'+fmt(c,c%1?1:0):'0'}</strong></span></div>
+     ${x.q<0?'<p class="note" style="color:var(--red)">Quantité négative : une entrée manque. Faites un inventaire.</p>':''}
+     <div class="va"><button type="button" data-skd="${esc(x.a.id)}">Détail</button>${skAdm()?`<button type="button" data-skm="${esc(x.a.id)}|inv">Inventaire</button>`:''}${canWrite()?`<button type="button" class="g" data-skm="${esc(x.a.id)}">Entrée</button>`:''}</div></div>`}).join('')+'<p class="note">Chaque vidange retire automatiquement son huile et ses filtres, à partir du dernier inventaire.</p>'
+   :`<div class="empty">Aucun article en stock.${skAdm()?' Touchez « Mes huiles » pour démarrer avec les huiles que vous utilisez déjà : il suffit de saisir la quantité présente.':''}</div>`}
+function skArt(a,e){return`${e?`<p class="err">${esc(e)}</p>`:''}<div class="row2"><div class="fld"><label for="saC">Catégorie</label><select id="saC">${Object.entries(skCat).map(([k,l])=>`<option value="${k}"${a.cat===k?' selected':''}>${l}</option>`).join('')}</select></div><div class="fld" data-c="huile"><label for="saH">Huile</label><input id="saH" list="saHl" autocapitalize="characters" value="${esc(a.hu||'')}" placeholder="ex. 10W40"><datalist id="saHl">${S.set.huiles.map(h=>`<option value="${esc(h)}">`).join('')}</datalist></div><div class="fld" data-c="filtre"><label for="saF">Type de filtre</label><select id="saF">${FL.map(([k,l])=>`<option value="${k}"${a.ft===k?' selected':''}>${l}</option>`).join('')}</select></div></div>
+   <div class="fld" data-c="filtre"><label for="saM">Pour le modèle (vide = tous)</label><input id="saM" list="saMl" autocapitalize="characters" value="${esc(a.mod||'')}"><datalist id="saMl">${[...new Set(S.veh.map(v=>nm(v.mod)).filter(Boolean))].sort().map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
+   <div class="fld"><label for="saN">Nom (vide = automatique)</label><input id="saN" dir="auto" value="${esc(a.nom||'')}"></div>
+   <div class="row2"><div class="fld"><label for="saMin">Alerte sous</label><input id="saMin" inputmode="decimal" value="${esc(a.min??'')}" placeholder="ex. 20"></div>${a.id?'<div></div>':`<div class="fld"><label for="saQ">Quantité présente</label><input id="saQ" inputmode="decimal" value="${esc(a.q0??'')}"></div>`}</div>`}
+async function skArtD(a){let v=a?{...a}:{t:'a',cat:'huile',hu:'',ft:'fh',mod:'',nom:'',min:null},e='';
+  for(;;){const p=ask(a?a.nom:'Nouvel article',a?'':'Le stock baisse tout seul à chaque vidange.',a?[['Enregistrer','ok','primary'],['Supprimer','del','red'],['Annuler','no']]:[['Ajouter','ok','primary'],['Annuler','no']],skArt(v,e)),sh=()=>$$('#mdX [data-c]').forEach(x=>x.hidden=x.dataset.c!==$('#saC').value);$('#saC').onchange=sh;sh();
+    const r=await p;if(r.v==='no')return;
+    if(r.v==='del'){if((await ask('Supprimer cet article ?',`${a.nom}\nSes mouvements seront aussi supprimés. Les vidanges ne changent pas.`,[['Supprimer','yes','red'],['Garder','no']])).v!=='yes')return;const sn=snapshot();S.stock=S.stock.filter(x=>x.id!==a.id&&x.art!==a.id);save();renderAll();toast('Article supprimé',false,()=>restore(sn));return}
+    const c=r.saC,hu=nOil(r.saH),mo=nm(r.saM),q=pn(r.saQ),mi=pn(r.saMin);v={...v,cat:c,hu:c==='huile'?hu:'',ft:c==='filtre'?r.saF:'',mod:c==='filtre'?mo:'',u:c==='huile'?'L':'pièce(s)',min:mi,q0:q,nom:(r.saN||'').trim()||(c==='huile'&&hu?'Huile '+hu:c==='filtre'?FL.find(f=>f[0]===r.saF)[1]+(mo?' '+mo:''):'')};
+    e=c==='huile'&&!hu?'Précisez l\'huile (ex. 10W40).':!v.nom?'Saisissez le nom de l\'article.':mi!=null&&(isNaN(mi)||mi<0)?'Seuil d\'alerte invalide.':!a&&(q==null||isNaN(q)||q<0)?'Saisissez la quantité présente (0 si vide).':S.stock.some(x=>x.t==='a'&&x.id!==v.id&&(c==='huile'?x.cat==='huile'&&nOil(x.hu)===hu:c==='filtre'?x.cat==='filtre'&&x.ft===v.ft&&nm(x.mod)===mo:nm(x.nom)===nm(v.nom)))?'Cet article existe déjà.':'';if(e)continue;
+    const sn=snapshot(),q0=v.q0;delete v.q0;if(a){const i=S.stock.findIndex(x=>x.id===a.id);if(i>=0)S.stock[i]=v}else{v.id=uid();S.stock.push(v,{id:uid(),t:'m',art:v.id,date:today(),ts:Date.now(),q:q0,inv:true})}
+    save();renderAll();toast(a?'Article modifié':`${v.nom} ajouté`,false,()=>restore(sn));return}}
+async function skQuick(){const c=new Map();for(const r of S.maint)if(isVid(r.type)&&r.huile){const h=nOil(r.huile),o=c.get(h)||{n:0,q:0};o.n++;o.q+=+r.qte||0;c.set(h,o)}const l=[...c].filter(([h])=>!S.stock.some(x=>x.cat==='huile'&&nOil(x.hu)===h)).sort((a,b)=>b[1].n-a[1].n);if(!l.length){skArtD();return}
+  const a=await ask('Mes huiles','Saisissez la quantité présente aujourd\'hui. Laissez vide pour ne pas suivre une huile.',[['Démarrer le stock','ok','primary'],['Annuler','no']],l.map(([h,o],i)=>`<div class="row2"><div class="fld"><label for="sq${i}">${esc(h)} · ${o.n} vidange${o.n>1?'s':''}</label><div class="unit"><input id="sq${i}" inputmode="decimal" placeholder="Quantité"><span>L</span></div></div><div class="fld"><label for="sm${i}">Alerte sous</label><div class="unit"><input id="sm${i}" inputmode="decimal" placeholder="ex. 20"><span>L</span></div></div></div>`).join(''));
+  if(a.v!=='ok')return;const sn=snapshot();let n=0;for(let i=0;i<l.length;i++){const q=pn(a['sq'+i]),m=pn(a['sm'+i]);if(q==null)continue;if(isNaN(q)||q<0||(m!=null&&(isNaN(m)||m<0))){restoreQ(sn);toast(l[i][0]+' : quantité invalide',true);return}const id=uid();S.stock.push({id,t:'a',cat:'huile',hu:l[i][0],ft:'',mod:'',u:'L',min:m,nom:'Huile '+l[i][0]},{id:uid(),t:'m',art:id,date:today(),ts:Date.now(),q,inv:true});n++}
+  if(!n)return;save();renderAll();toast(`${n} huile${n>1?'s':''} en stock`,false,()=>restore(sn))}
+const restoreQ=x=>{S.stock=JSON.parse(x).stock};
+async function skMv(id,inv){const as=S.stock.filter(x=>x.t==='a').sort((a,b)=>b.cat.localeCompare(a.cat)||a.nom.localeCompare(b.nom));if(!as.length)return;let v={art:id||as[0].id,k:inv?'inv':'in',q:'',date:today(),cout:'',note:''},e='';
+  for(;;){const a=await ask(inv?'Inventaire':'Mouvement de stock',inv?'Quantité réellement comptée aujourd\'hui : elle remplace le calcul.':'',[['Enregistrer','ok','primary'],['Annuler','no']],`${e?`<p class="err">${esc(e)}</p>`:''}<div class="fld"><label for="smA">Article</label><select id="smA">${as.map(x=>`<option value="${esc(x.id)}"${x.id===v.art?' selected':''}>${esc(x.nom)} (${esc(x.u)})</option>`).join('')}</select></div>
+     <div class="row2">${inv?'':`<div class="fld"><label for="smK">Mouvement</label><select id="smK"><option value="in">Entrée (achat)</option><option value="out"${v.k==='out'?' selected':''}>Sortie (perte, prêt)</option></select></div>`}<div class="fld"><label for="smQ">${inv?'Quantité comptée':'Quantité'}</label><input id="smQ" inputmode="decimal" value="${esc(v.q)}"></div>${inv?'<div></div>':''}</div>
+     ${inv?'':`<div class="row2"><div class="fld"><label for="smD">Date</label><input type="date" id="smD" value="${esc(v.date)}"></div><div class="fld"><label for="smC">Coût (facultatif)</label><div class="unit"><input id="smC" inputmode="decimal" value="${esc(v.cout)}"><span>DA</span></div></div></div>`}<div class="fld"><label for="smN">Note</label><input id="smN" dir="auto" value="${esc(v.note)}" placeholder="${inv?'':'Fournisseur, n° de facture…'}"></div>`);
+    if(a.v!=='ok')return;v={art:a.smA,k:inv?'inv':a.smK,q:a.smQ,date:inv?today():a.smD||today(),cout:a.smC||'',note:(a.smN||'').trim()};const q=pn(v.q),c=pn(v.cout);
+    e=q==null||isNaN(q)||q<0||(!inv&&q===0)?'Quantité invalide.':c!=null&&(isNaN(c)||c<0)?'Coût invalide.':v.date>today()?'La date ne peut pas être dans le futur.':'';if(e)continue;
+    {const b=stkAll().find(x=>x.a.id===v.art);if(!inv&&b&&b.b&&v.date<b.b.date&&(await ask('À vérifier',`Cette date est avant le dernier inventaire (${fd(b.b.date)}) : le stock actuel ne changera pas.`,[['Enregistrer quand même','yes','primary'],['Corriger','no']])).v!=='yes')continue}
+    const sn=snapshot(),r={id:uid(),t:'m',art:v.art,date:v.date,ts:Date.now(),q:v.k==='out'?-q:q};if(inv)r.inv=true;if(c!=null)r.cout=c;if(v.note)r.note=v.note;S.stock.push(r);save();renderAll();const x=stkAll().find(x=>x.a.id===v.art);toast(`${x.a.nom} : ${fmt(x.q,x.q%1?1:0)} ${x.a.u}`,false,()=>restore(sn));return}}
+async function skDet(id){const x=stkAll().find(z=>z.a.id===id);if(!x)return;const l=[...x.mv.map(m=>({d:m.date,ts:m.ts||0,t:m.inv?'Inventaire':m.q<0?'Sortie':'Entrée',q:(m.inv?'= ':m.q>0?'+':'−')+fmt(Math.abs(m.q),m.q%1?1:0),n:[m.note,m.cout!=null?fmt(m.cout)+' DA':''].filter(Boolean).join(' · '),id:m.id})),...x.u.map(z=>({d:z.r.date,ts:z.r.ts||0,t:z.r.mat,q:'−'+fmt(z.n,z.n%1?1:0),n:mLabT(z.r)}))].sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts).slice(0,60);
+  const p=ask(x.a.nom,`Stock actuel : ${fmt(x.q,x.q%1?1:0)} ${x.a.u}`,skAdm()?[['Modifier l\'article','ed'],['Fermer','no','primary']]:[['Fermer','no','primary']],l.map(m=>`<div class="vrow"><span><b>${esc(m.t)}</b><small>${fd(m.d)}${m.n?' · <bdi>'+esc(m.n)+'</bdi>':''}</small></span><span style="font-weight:700">${m.q}${m.id&&skAdm()?` <button type="button" class="sg" data-skx="${esc(m.id)}" aria-label="Supprimer ce mouvement">×</button>`:''}</span></div>`).join('')+'<div style="height:14px"></div>');
+  $('#mdX').onclick=e=>{const b=e.target.closest('[data-skx]');if(!b)return;const sn=snapshot();S.stock=S.stock.filter(m=>m.id!==b.dataset.skx);save();b.closest('.vrow').remove();renderAll();toast('Mouvement supprimé',false,()=>restore(sn))};
+  const a=await p;$('#mdX').onclick=null;if(a.v==='ed')skArtD(x.a)}
+$('#m-stk').addEventListener('click',e=>{const m=e.target.closest('[data-skm]'),d=e.target.closest('[data-skd]');if(e.target.closest('[data-ska]'))skArtD();if(e.target.closest('[data-skq]'))skQuick();if(m){const[i,k]=m.dataset.skm.split('|');skMv(i,k==='inv')}if(d)skDet(d.dataset.skd)});
+/* effet de l'intervention en cours de saisie */
+function mStkUp(){const w=$('#mStk');if(!S.stock.length||myMats){w.hidden=true;return}const r={id:'_',mat:nm(MF.mat.value),type:mTyp,huile:(MF.hui.value.trim()||mHui||''),qte:pn(MF.qte.value)||0,...mFl},arts=S.stock.filter(x=>x.t==='a'),cur=stkCalc(S.stock,S.maint.filter(x=>x.id!==mId)),l=cur.filter(x=>x.b).map(x=>({x,n:skUse(x.a,arts,r)})).filter(z=>z.n);
+  w.hidden=!l.length;if(!l.length)return;$('#mStkT').innerHTML=$('#mNst').checked?l.map(({x,n})=>`${esc(x.a.nom)} : ${skQ(x)} → <strong style="color:${x.q-n<0?'var(--red)':'var(--ink)'}">${fmt(x.q-n,(x.q-n)%1?1:0)} ${esc(x.a.u)}</strong>`).join('<br>'):'Fourni par le garage : le stock ne change pas.'}
+$('#mNst').onchange=mStkUp;MF.qte.addEventListener('input',mStkUp);MF.hui.addEventListener('input',mStkUp);
+
+/* =============== NOTIFICATIONS =============== */
+const NTC={vid:'Vidanges à prévoir',doc:'Documents à renouveler',rel:'Relèves des chauffeurs',pan:'Pannes en cours',stk:'Stock bas'};
+const ntOk=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;let ntS;
+const ntSub=async()=>{const r=await Promise.race([navigator.serviceWorker.ready,new Promise((o,n)=>setTimeout(()=>n(new Error('Service non prêt : fermez et rouvrez l\'application')),6000))]);return{r,s:await r.pushManager.getSubscription()}};
+async function ntCall(body){const{data,error}=await sb.functions.invoke('alertes',{body});if(error){let m='';try{m=(await error.context.json()).error}catch(e){}throw new Error(m||'Service de notification injoignable')}if(data&&data.error)throw new Error(data.error);return data}
+const ntPr=()=>({vid:true,doc:true,rel:true,pan:true,stk:true,...(S.npf||{})});
+async function ntRender(chk){const c=$('#ntf');if(!user){c.innerHTML='<p class="sub" style="margin:0">Connectez-vous pour recevoir les alertes.</p>';return}
+  if(!ntOk()){c.innerHTML='<p class="sub" style="margin:0">Ce navigateur ne permet pas les notifications. Utilisez Chrome ou Samsung Internet, avec l\'application installée.</p>';return}
+  if(chk||ntS===undefined){if(Notification.permission==='granted')try{ntS=(await ntSub()).s}catch(e){ntS=null}else ntS=null}
+  if(Notification.permission==='denied'){c.innerHTML='<p class="sub" style="margin:0">Les notifications sont bloquées. Ouvrez les réglages du téléphone › Applications › Fleet Mobile (ou votre navigateur) › Notifications, et autorisez-les.</p>';return}
+  if(!ntS){c.innerHTML='<p class="sub" style="margin:0 0 12px">Un résumé des alertes, vers 7 h 30, même si l\'application est fermée. Rien n\'est envoyé s\'il n\'y a rien de nouveau.</p><button class="primary" type="button" id="ntOn">Activer les notifications</button>';$('#ntOn').onclick=ntOn;return}
+  const p=ntPr();c.innerHTML=`<p class="sub" style="margin:0 0 6px;color:var(--grn);font-weight:650">Activées · vers 7 h 30</p>${Object.entries(NTC).filter(([k])=>!(myMats&&k==='stk')).map(([k,l])=>`<label><input type="checkbox" data-np="${k}"${p[k]?' checked':''}>${l}</label>`).join('')}<div class="btns"><button class="btn" type="button" id="ntT">Envoyer un test</button><button class="btn red" type="button" id="ntOff">Désactiver</button></div>`;
+  c.onchange=async e=>{const k=e.target.dataset.np;if(!k)return;S.npf={...ntPr(),[k]:e.target.checked};persist();try{await ntCall({a:'sub',sub:ntS.toJSON(),prefs:ntPr()});toast('Réglage enregistré')}catch(x){toast(x.message,true)}};
+  $('#ntT').onclick=async()=>{const b=$('#ntT');b.disabled=true;try{const r=await ntCall({a:'test',endpoint:ntS.endpoint});toast(r.ok?'Test envoyé : la notification arrive dans quelques secondes':'Envoi refusé ('+r.status+')',!r.ok)}catch(x){toast(x.message,true)}b.disabled=false};
+  $('#ntOff').onclick=async()=>{await ntDrop();ntRender();toast('Notifications désactivées')}}
+async function ntOn(){const b=$('#ntOn');if(!navigator.onLine){toast('Connexion Internet nécessaire',true);return}b.disabled=true;b.textContent='Activation…';
+  try{const p=await Notification.requestPermission();if(p!=='granted'){toast('Autorisation refusée',true);ntRender();return}
+    const{r,s}=await ntSub();const{key:k}=await ntCall({a:'key'}),raw=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),u=Uint8Array.from(raw,c=>c.charCodeAt(0));
+    if(s)try{await s.unsubscribe()}catch(e){}const n=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u});await ntCall({a:'sub',sub:n.toJSON(),prefs:ntPr()});ntS=n;S.ntT=Date.now();persist();ntRender();toast('Notifications activées')}
+  catch(e){toast('Activation impossible : '+(e.message||e),true);ntRender()}}
+async function ntDrop(){try{const s=ntS||(ntOk()&&Notification.permission==='granted'?(await ntSub()).s:null);if(s){try{await Promise.race([ntCall({a:'unsub',endpoint:s.endpoint}),new Promise(r=>setTimeout(r,2500))])}catch(e){}await s.unsubscribe()}}catch(e){}ntS=null}
+/* garde l'abonnement à jour (le navigateur peut le renouveler) */
+async function ntKeep(){try{if(!user||!ntOk()||Notification.permission!=='granted'||!navigator.onLine||Date.now()-(S.ntT||0)<2*864e5)return;const{s}=await ntSub();ntS=s;if(!s)return;await ntCall({a:'sub',sub:s.toJSON(),prefs:ntPr()});S.ntT=Date.now();persist()}catch(e){}}
+function goTo(k){if(!user&&sb)return;if(k==='vid'){go('maint');mShow('ech')}else if(k==='doc'){go('maint');mShow('docs')}else if(k==='pan'){go('maint');mShow('pan')}else if(k==='stk'){go('maint');mShow('stk')}else if(k==='rel'){vhTab='e';openVeh(null)}else go('home')}
+if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)goTo(e.data.go)});
 
 /* =============== COMPTES / CHAUFFEURS =============== */
 let usrs=[],usrLoaded=false;
@@ -675,7 +795,7 @@ async function qrExport(mats){if(!mats.length){toast('Aucun véhicule',true);ret
 let vhCur=null,vhPrev='home';
 const ICV='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.2-3.5h5.6L16 11"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg>';
 function openVeh(m){if(cur!=='veh')vhPrev=cur;vhCur=m||null;go('veh')}
-function vhList(){$$('#vhS button').forEach(b=>b.classList.toggle('on',b.dataset.s===vhTab));const eq=vhTab==='e';$('#eqB').hidden=!eq;$('#vhList').hidden=eq;$('#vhQrAll').hidden=eq;$('#vhQ').placeholder=eq?'Rechercher un chauffeur, un matricule, un téléphone':'Rechercher un matricule, un modèle, un chauffeur';if(eq){eqRender();return}
+function vhList(){{const ad=cpAdm();$('#vhMb').hidden=!ad;if(!ad&&vhTab==='m')vhTab='v';const n=ad?cpAll().length:0;$('#vhMn').hidden=!n;$('#vhMn').textContent=n}$$('#vhS button').forEach(b=>b.classList.toggle('on',b.dataset.s===vhTab));const cp=vhTab==='m',eq=vhTab==='e';$('#cpB').hidden=!cp;$('#eqB').hidden=!eq;$('#vhList').hidden=eq||cp;$('#vhQrAll').hidden=eq||cp;$('#vhQ').placeholder=eq?'Rechercher un chauffeur, un matricule, un téléphone':'Rechercher un matricule, un modèle, un chauffeur';if(eq){eqRender();return}if(cp){cpRender();return}
   const q=key($('#vhQ').value),ms=allMats().sort((a,b)=>a.localeCompare(b)),l=ms.filter(m=>{if(!q)return true;const v=findVeh(m);return key(m).includes(q)||key(v&&v.mod||'').includes(q)||key(v&&v.cond||'').includes(q)}),dl=new Map(docAlerts().map(x=>[key(x.d.mat),x]));
   $('#vhLs').textContent=`${ms.length} véhicule${ms.length>1?'s':''} · touchez une ligne pour ouvrir la fiche`;
   $('#vhList').innerHTML=l.length?l.map(m=>{const v=findVeh(m),k=kmAct(m),st=state(m),cs=vStat(m),d=dl.get(key(m));
@@ -749,6 +869,7 @@ function renderHome(){renderSpark();{const n=allMats().length;$('#hVehS').textCo
   const tf=sum(f,r=>r.mnt),tm=sum(m,r=>r.cout);
   $('#hMon').textContent=`Dépenses de ${MOIS[new Date().getMonth()]}`;$('#hTot').innerHTML=`${fmt(tf+tm)} <span>DA</span>`;
   $('#hSub').textContent=`${f.length} plein${f.length>1?'s':''} · ${m.length} intervention${m.length>1?'s':''}`;
+  {const R=blR(today().slice(0,7)),p=blA(R.p);if(p.tot>0)$('#hSub').textContent+=` · ${blS(tf+tm,p.tot,true)} / ${R.sp}`}
   $('#hK').innerHTML=`<div><b>${fmt(tf)}</b><small>Carburant DA</small></div><div><b>${fmt(sum(f,lit))} L</b><small>Litres</small></div><div><b>${fmt(tm)}</b><small>Entretien DA</small></div>`;
   const att=aComp(),rows=ech().filter(r=>r.s.lvl>0&&!r.s.kmw),mx=Math.max(0,...rows.map(r=>r.s.lvl));
   let w='';
@@ -765,13 +886,16 @@ function renderHome(){renderSpark();{const n=allMats().length;$('#hVehS').textCo
   if(an.length>2)w+=`<button type="button" class="wi w" data-gocons="1"><i>${ICF}</i><span><b>+ ${an.length-2} autre${an.length>3?'s':''} anomalie${an.length>3?'s':''}</b><small>Voir le suivi de consommation</small></span></button>`;
   {const ka=S.maint.filter(kmA);if(ka.length)w+=`<button type="button" class="wi w" data-goech="1"><i>${ICM}</i><span><b>${ka.length} intervention${ka.length>1?'s':''} sans kilométrage</b><small>${esc(ka.slice(0,3).map(r=>r.mat).join(', '))}${ka.length>3?'…':''} · à compléter dans Échéances</small></span></button>`}
   if(att.length)w+=`<button type="button" class="wi w" data-goatt="1"><i>${ICF}</i><span><b>${att.length} plein${att.length>1?'s':''} à compléter</b><small>${[att.filter(bonA).length?att.filter(bonA).length+' sans n° de bon':'',att.filter(r=>r.mnt==null).length?att.filter(r=>r.mnt==null).length+' sans montant':''].filter(Boolean).join(' · ')}</small></span></button>`;
+  for(const x of stkAl().slice(0,3))w+=`<button type="button" class="wi ${x.lvl>1?'r':'w'}" data-gostk="1"><i>${ICS}</i><span><b>Stock · ${esc(x.a.nom)}</b><small>${x.q<=0?'Épuisé':'Reste '+skQ(x)}${x.a.min?' · minimum '+fmt(x.a.min)+' '+esc(x.a.u):''}</small></span></button>`;
+  {const g=S.bkr??7,ag=S.bk?-daysTo(S.bk):null;if(g&&(!user||role==='admin')&&S.fuel.length+S.maint.length>0&&(ag==null||ag>=g))w+=`<button type="button" class="wi w" data-dobk="1"><i>${ICB}</i><span><b>Sauvegarde à faire</b><small>${ag==null?'Aucune sauvegarde sur ce téléphone':'Dernière il y a '+ag+' jours'} · touchez pour l'enregistrer</small></span></button>`}
   if(!w)w=`<div class="wi ok"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>Tout est à jour</b><small>Aucune échéance, document à renouveler, anomalie ni montant en attente</small></span></div>`;
   $('#watch').innerHTML=w;
   const rec=[...S.fuel.map(r=>({r,k:r.date+' '+(r.heure||'')+' '+(r.ts||0),f:1})),...S.maint.map(r=>({r,k:r.date+' 99:99 '+(r.ts||0),f:0}))].sort((x,y)=>y.k.localeCompare(x.k)).slice(0,6);
   $('#recent').innerHTML=rec.length?rec.map(x=>x.f?itF(x.r,true):itM(x.r,true)).join(''):'<li class="empty">Aucune activité. Commencez par un plein ou une intervention.</li>';
-  const bad=(el,n)=>{el.hidden=!n;el.textContent=n};bad($('#bF'),att.length+an.length);const nka=S.maint.filter(kmA).length;bad($('#mPn'),po.length);bad($('#bM'),rows.length+da.length+nka+po.length);bad($('#fN'),att.length);bad($('#fC'),an.length);bad($('#mN'),rows.length+nka);bad($('#mD'),da.length)}
+  const bad=(el,n)=>{el.hidden=!n;el.textContent=n};bad($('#bF'),att.length+an.length);const nka=S.maint.filter(kmA).length;bad($('#mPn'),po.length);bad($('#mSn'),stkAl().length);$('#mSkB').hidden=!!myMats;bad($('#bM'),rows.length+da.length+nka+po.length+stkAl().length);bad($('#fN'),att.length);bad($('#fC'),an.length);bad($('#mN'),rows.length+nka);bad($('#mD'),da.length)}
 document.addEventListener('click',e=>{const q=e.target.closest('[data-go]');if(q){go(q.dataset.go);(q.dataset.go==='fuel'?FF:MF).mat.focus()}
   if(e.target.closest('[data-goech]')){go('maint');mShow('ech')}if(e.target.closest('[data-goatt]')){go('fuel');fShow('att')}
+  if(e.target.closest('[data-gostk]')){go('maint');mShow('stk')}if(e.target.closest('[data-dobk]'))$('#bkS').click();
   if(e.target.closest('[data-godoc]')){go('maint');dF='todo';$$('#dF button').forEach(b=>b.classList.toggle('on',b.dataset.f==='todo'));mShow('docs')}if(e.target.closest('[data-gocons]')){go('fuel');fShow('conso')}});
 
 /* =============== RAPPORTS =============== */
@@ -818,10 +942,38 @@ async function rfDialog(){const ms=allMats().sort((a,b)=>a.localeCompare(b)),mod
   const g=k=>new Set($$('#mdX input[data-'+k+']').filter(i=>i.checked).map(i=>i.dataset[k]));rF.mods=g('mod');rF.mats=g('mt');if(rM==='maint')rF.ops=g('op');if(rM==='fuel')rF.bon=a.rfBon;if(rM==='pan')rF.st=a.rfSt;renderRep()}
 $('#rFb').onclick=rfDialog;$('#rWho').addEventListener('change',e=>{rF.who=e.target.value;renderRep()});$('#rFl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;typeof rF[k]==='string'?rF[k]='':rF[k].clear();renderRep()};
 for(const id of['#rGrp','#rDet','#rPh'])$(id).addEventListener('change',()=>renderRep());
+/* ---------- bilan : comparaison de deux mois ---------- */
+const blY=k=>{const[y,m]=k.split('-').map(Number);return new Date(y,m-2,1)},blK=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+function blR(k){const cur=k===today().slice(0,7),p=blK(blY(k)),L=x=>new Date(+x.slice(0,4),+x.slice(5,7),0).getDate(),dd=cur?+today().slice(8,10):L(k),de=cur?Math.min(dd,L(p)):L(p),n=x=>MOIS[+x.slice(5)-1]+' '+x.slice(0,4);
+  return{cur,c:[k+'-01',k+'-'+pad(dd)],p:[p+'-01',p+'-'+pad(de)],nc:cur?`1 au ${dd} ${n(k)}`:n(k),np:cur?`1 au ${de} ${n(p)}`:n(p),sc:MC[+k.slice(5)-1],sp:MC[+p.slice(5)-1]}}
+function blA([a,b]){const f=S.fuel.filter(r=>r.date>=a&&r.date<=b),m=S.maint.filter(r=>r.date>=a&&r.date<=b),c=gConso(f),pa=m.filter(isPan),V=new Map(),add=(r,x)=>{const k=nm(r.mat);V.set(k,(V.get(k)||0)+(x||0))};for(const r of f)add(r,r.mnt);for(const r of m)add(r,r.cout);
+  const tf=sum(f,r=>r.mnt),tm=sum(m.filter(r=>!isPan(r)),r=>r.cout),tp=sum(pa,r=>r.cout);return{n:f.length+m.length,tot:tf+tm+tp,tf,tm,tp,np:f.length,L:sum(f,lit),K:c.K,c:c.c,nv:m.filter(r=>isVid(r.type)).length,pan:pa.length,V}}
+const blD=(c,p)=>p?Math.round((c/p-1)*100):null,blS=(c,p,has)=>{const d=has?blD(c,p):null;return d==null?'—':d>=1000?'×'+Math.round(c/p):d===0?'=':(d>0?'+':'−')+Math.abs(d)+' %'};
+function blData(){const k=$('#blM').value||today().slice(0,7),R=blR(k),c=blA(R.c),p=blA(R.p),h=p.n>0,u=x=>x==null?'—':fmt(x,1);
+  const rows=[['Dépenses totales (DA)',fmt(c.tot),h?fmt(p.tot):'—',c.tot,p.tot,1],['Carburant (DA)',fmt(c.tf),h?fmt(p.tf):'—',c.tf,p.tf,1],['Entretien (DA)',fmt(c.tm),h?fmt(p.tm):'—',c.tm,p.tm,1],['Pannes (DA)',fmt(c.tp),h?fmt(p.tp):'—',c.tp,p.tp,1],['Litres',fmt(c.L),h?fmt(p.L):'—',c.L,p.L,0],['Pleins',fmt(c.np),h?fmt(p.np):'—',c.np,p.np,0],['Km mesurés',fmt(c.K),h?fmt(p.K):'—',c.K,p.K,0],['Conso (L/100 km)',u(c.c),h?u(p.c):'—',c.c||0,p.c||0,c.c&&p.c?1:0],['Vidanges',fmt(c.nv),h?fmt(p.nv):'—',c.nv,p.nv,0]];
+  const top=[...c.V].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([m,x])=>({m,x,y:p.V.get(m)||0,mod:modOf(m)}));return{k,R,c,p,h,rows,top}}
+function blRender(){const s=$('#blM'),v=s.value,d=new Date(),o=[];for(let i=0;i<12;i++)o.push(blK(new Date(d.getFullYear(),d.getMonth()-i,1)));s.innerHTML=o.map(k=>`<option value="${k}">${MOIS[+k.slice(5)-1]} ${k.slice(0,4)}${k===today().slice(0,7)?' (en cours)':''}</option>`).join('');s.value=o.includes(v)?v:o[0];
+  const B=blData(),cl=(r)=>!B.h||!r[4]||!r[5]?'':r[3]>r[4]?' class="up"':r[3]<r[4]?' class="dn"':'';
+  $('#blB').innerHTML=`<p class="sub" style="margin-bottom:8px">${esc(B.R.nc)} comparé à ${esc(B.R.np)}${B.R.cur?' (mêmes jours)':''}.</p>${B.h?'':`<p class="note" style="margin:0 0 10px;color:var(--warn)">Aucune donnée enregistrée en ${esc(B.R.np.replace(/^1 au \d+ /,''))}.${B.R.cur?' La comparaison sera complète le mois prochain.':''}</p>`}
+   <table class="cmp"><thead><tr><th></th><th>${esc(B.R.sc)}</th><th>${esc(B.R.sp)}</th><th>Écart</th></tr></thead><tbody>${B.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="old">${r[2]}</td><td${cl(r)}>${blS(r[3],r[4],B.h)}</td></tr>`).join('')}</tbody></table>
+   <div class="rfh">Les 5 véhicules les plus coûteux</div>${B.top.length?B.top.map((x,i)=>`<div class="rk" data-vh="${esc(x.m)}" style="cursor:pointer"><b>${i+1}</b><span><strong>${esc(x.m)}</strong><small>${esc(x.mod||'')} · ${B.c.tot?Math.round(x.x/B.c.tot*100):0} % des dépenses</small></span><span class="r">${fmt(x.x)} DA<small style="color:var(--mut)">${B.h?blS(x.x,x.y,x.y>0):''}</small></span></div>`).join(''):'<p class="sub">Aucune dépense ce mois.</p>'}<div style="height:12px"></div>`}
+$('#blM').onchange=blRender;
+function blExp(k){const B=blData(),t=[`${S.set.soc} — Bilan ${MOIS[+B.k.slice(5)-1]} ${B.k.slice(0,4)}`,`${B.R.nc} comparé à ${B.R.np} · édité le ${fd(today())}`];
+  if(k==='x'){if(!window.XLSX)throw new Error('Module Excel non chargé');const wb=XLSX.utils.book_new(),nz=x=>Math.round(x*10)/10;XLSX.utils.book_append_sheet(wb,sheet(t,['Indicateur',B.R.nc,B.R.np,'Écart (%)'],B.rows.map(r=>[r[0],nz(r[3]),B.h?nz(r[4]):'',B.h?blD(r[3],r[4])??'':'']),null,[26,24,24,12],[[1,'#,##0.##'],[2,'#,##0.##']],'D'),'Bilan');
+    XLSX.utils.book_append_sheet(wb,sheet(t,['Matricule','Modèle',B.R.nc+' (DA)',B.R.np+' (DA)'],[...B.c.V].filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([m,x])=>[m,modOf(m),x,B.p.V.get(m)||'']),null,[18,22,26,26],[[2,'#,##0'],[3,'#,##0']],'D'),'Par véhicule');
+    return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+  if(!window.jspdf)throw new Error('Module PDF non chargé');const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),W=210,H=297;doc.setFillColor(11,37,69);doc.rect(0,0,W,28,'F');doc.setFillColor(27,98,196);doc.rect(0,28,W,1.4,'F');
+  try{const ip=doc.getImageProperties(LOGO);doc.addImage(LOGO,'PNG',12,5,18*ip.width/ip.height,18)}catch(e){}doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(S.set.soc||'',36,13);doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.text(`Bilan : ${B.R.nc} comparé à ${B.R.np}`,36,20);doc.setFontSize(8.5);doc.text('Édité le '+fd(today()),W-12,13,{align:'right'});
+  const b={margin:{left:12,right:12},styles:{font:'helvetica',fontSize:10,cellPadding:3,textColor:[31,41,55],lineColor:[226,231,239],lineWidth:{bottom:.2}},headStyles:{fillColor:[11,37,69],textColor:255,fontStyle:'bold',fontSize:9.5},alternateRowStyles:{fillColor:[247,249,252]}},ra={halign:'right'},pl=x=>String(x).replace('−','-');
+  aT(doc,{...b,startY:38,head:[['',B.R.nc,B.R.np,'Écart']],body:B.rows.map(r=>[r[0],r[1],r[2],pl(blS(r[3],r[4],B.h))]),columnStyles:{0:{fontStyle:'bold'},1:ra,2:ra,3:ra}});
+  let y=doc.lastAutoTable.finalY+12;doc.setTextColor(11,37,69);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Les 5 véhicules les plus coûteux',12,y);aT(doc,{...b,startY:y+4,head:[['Matricule','Modèle','Dépenses (DA)','Mois précédent (DA)','Part']],body:B.top.map(x=>[x.m,x.mod||'—',fmt(x.x),x.y?fmt(x.y):'—',(B.c.tot?Math.round(x.x/B.c.tot*100):0)+' %']),columnStyles:{0:{fontStyle:'bold'},2:ra,3:ra,4:ra}});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(140,150,165);doc.text('Fleet Control Mobile · '+(S.set.soc||''),12,H-7);return doc.output('blob')}
 function rSetP(p){const[a,b]=range(p);$('#rFrom').value=p==='all'?'':a;$('#rTo').value=p==='all'?'':b;$$('#rPer button').forEach(x=>x.classList.toggle('on',x.dataset.p===p));renderRep()}
 function kD(l){const cs=new Set(docCur().values()),n=l.filter(d=>cs.has(d)&&dLvl(d)>0).length;return`<div class="kpi g"><small>Documents</small><b>${l.length}</b></div><div class="kpi"><small>À renouveler</small><b>${n}</b></div><div class="kpi"><small>Coût total</small><b>${fmt(sum(l,d=>d.cout))} DA</b></div>`}
 function kV(l){const k=fleetK(l),ms=new Set(l.map(s=>key(s.m))),n=anom().filter(a=>ms.has(key(a.m))).length;return`<div class="kpi g"><small>Conso moyenne</small><b>${k.avg!=null?fmt(k.avg,1)+' L/100':'—'}</b></div><div class="kpi"><small>Véhicules</small><b>${l.length}</b></div><div class="kpi"><small>Anomalies 60 j</small><b>${n}</b></div>`}
-function renderRep(){const l=rList(),dv=rM==='docs'||rM==='veh';$('#rCard').className='card '+(rM==='fuel'||rM==='veh'?'fuel':'maint');$('#rK').innerHTML=rM==='fuel'?kF(l):rM==='maint'?kM(l):rM==='pan'?kP(l):rM==='docs'?kD(l):kV(l);
+function renderRep(){const bi=rM==='bil';$('#blW').hidden=!bi;for(const i of['#rMatW','#rFb','#rK'])$(i).hidden=bi;{const b=$('#rMod .on');if(b)$('#rMod').scrollLeft=b.offsetLeft-$('#rMod').offsetLeft-60}
+  if(bi){$('#rCard').className='card fuel';for(const i of['#rDt','#rInfo','#rGW','#rPhW','#rWhW','#rFl','#rPv'])$(i).hidden=true;blRender();rBk();return}
+  const l=rList(),dv=rM==='docs'||rM==='veh';$('#rCard').className='card '+(rM==='fuel'||rM==='veh'?'fuel':'maint');$('#rK').innerHTML=rM==='fuel'?kF(l):rM==='maint'?kM(l):rM==='pan'?kP(l):rM==='docs'?kD(l):kV(l);
   {const ft=rFT().filter(x=>x[1]!=='who');
    {const src=rM==='fuel'?S.fuel:rM==='docs'?S.docs:rM==='pan'?pans():S.maint,ids=[...new Set([...src.map(r=>r.by).filter(Boolean),...(user?[user.id]:[]),...Object.keys(S.nms||{})])];if(rF.who&&!ids.includes(rF.who))rF.who='';
     $('#rWhW').hidden=rM==='veh'||ids.length<2;$('#rWho').innerHTML='<option value="">Tout le monde</option>'+ids.sort((a,b)=>(user&&b===user.id)-(user&&a===user.id)).map(i=>`<option value="${esc(i)}"${i===rF.who?' selected':''}>${user&&i===user.id?'Moi · ':''}${esc(whoN(i))}</option>`).join('')}
@@ -829,6 +981,8 @@ function renderRep(){const l=rList(),dv=rM==='docs'||rM==='veh';$('#rCard').clas
   $('#rGW').hidden=dv;$('#rPhW').hidden=rM!=='docs';if(rM==='docs'){const n=sum(l,d=>(d.ph||[]).length);hint('#rPhH',$('#rPh').value==='1'?(n?`${n} photo${n>1?'s':''} ajoutée${n>1?'s':''} après le tableau. Le fichier Excel ne contient pas les photos.`:'Aucune photo enregistrée pour ces documents.'):'',n?'':'warn')}
   {const g=rGrp(),pv=$('#rPv');pv.hidden=!g||!l.length;if(!pv.hidden){const T=sumTab(l),i=T.head.findIndex(h=>/Montant|Coût/.test(h));pv.innerHTML=T.rows.slice(0,40).map(r=>`<div><b><bdi>${esc(r[0])}</bdi></b><strong>${fmt(r[i])} DA</strong><small>${T.head.map((h,j)=>j&&j!==i&&r[j]!==''&&!(T.F&&j===1)?esc(h)+' : '+cT(r[j],h):T.F&&j===1&&r[1]?esc(r[1]):'').filter(Boolean).join(' · ')}</small></div>`).join('')+(T.rows.length>40?`<div><small>+ ${T.rows.length-40} autres dans le fichier</small></div>`:'')}}
   $('#rDt').hidden=dv;$('#rInfo').hidden=!dv&&rM!=='pan';$('#rInfo').textContent=rM==='docs'?'Tous les documents (en cours et remplacés). Le fichier Excel s\'importe dans la feuille Documents.':rM==='veh'?'Fiches véhicules et consommation des 60 derniers jours. Le fichier Excel s\'importe dans la feuille Parc (nouveaux véhicules, cases vides complétées), les chauffeurs dans la feuille Conducteurs.':rM==='pan'?'Pannes ayant immobilisé un véhicule pendant la période, même commencées avant.':'';
+  rBk()}
+function rBk(){$('#bkR').value=String(S.bkr??7);
   $('#bkI').textContent=(S.bk?`Dernière sauvegarde : ${fd(S.bk)}. `:'Aucune sauvegarde pour l\'instant. ')+'Le fichier permet de retrouver toutes vos données sur un autre téléphone.'}
 segBind('#rMod',d=>{rM=d.m;renderRep()});$('#rPer').onclick=e=>{const b=e.target.closest('button');b&&rSetP(b.dataset.p)};
 for(const id of['#rFrom','#rTo','#rMat'])$(id).addEventListener('input',()=>{$$('#rPer button').forEach(x=>x.classList.remove('on'));renderRep()});
@@ -960,24 +1114,24 @@ async function docsPdfPh(l){const doc=makePdf2(l,true),W=297,H=210,cs=new Set(do
 
 function download(b,n){const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function share(b,n){const f=new File([b],n,{type:b.type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(e){if(e&&e.name==='AbortError')return}download(b,n)}
-async function doExp(k,sh){const l=rList();if(!l.length){toast('Rien à exporter sur cette période',true);return}const inc=rM==='fuel'?l.filter(r=>r.mnt==null||bonA(r)).length:0,inm=rM==='maint'?l.filter(kmA).length:0;
+async function doExp(k,sh){if(rM==='bil'){try{const b=blExp(k),n=`bilan_${$('#blM').value}.${k==='x'?'xlsx':'pdf'}`;sh?share(b,n):(download(b,n),toast('Fichier créé : '+n))}catch(e){toast(e.message||'Export impossible',true)}return}const l=rList();if(!l.length){toast('Rien à exporter sur cette période',true);return}const inc=rM==='fuel'?l.filter(r=>r.mnt==null||bonA(r)).length:0,inm=rM==='maint'?l.filter(kmA).length:0;
   if(k==='p'&&rM==='docs'&&$('#rPh').value==='1'){if(doExp.on)return;doExp.on=1;toast('Préparation du PDF avec les photos…');
     try{const r=await docsPdfPh(l),n=fname('pdf').replace('.pdf','_photos.pdf');sh?await share(r.b,n):download(r.b,n);toast(r.ko?`Fichier créé · ${r.ko} photo${r.ko>1?'s':''} indisponible${r.ko>1?'s':''} (connexion ?)`:`Fichier créé · ${r.n} photo${r.n>1?'s':''}`,!!r.ko)}catch(e){toast(e.message||'Export impossible',true)}finally{doExp.on=0}return}
   try{const b=k==='x'?makeXlsx(l):makePdf(l),n=fname(k==='x'?'xlsx':'pdf');sh?share(b,n):(download(b,n),toast(inc?`Fichier créé · ${inc} plein${inc>1?'s':''} sans n° de bon ou montant : complétez-les avant l'import dans Excel`:inm?`Fichier créé · ${inm} intervention${inm>1?'s':''} sans kilométrage : complétez-les avant l'import dans Excel`:'Fichier créé : '+n,!!(inc||inm)))}catch(e){toast(e.message||'Export impossible',true)}}
 $('#xX').onclick=()=>doExp('x');$('#xP').onclick=()=>doExp('p');$('#sX').onclick=()=>doExp('x',1);$('#sP').onclick=()=>doExp('p',1);
 try{$('#rShare').hidden=!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'t.pdf',{type:'application/pdf'})]}))}catch(e){}
-$('#bkS').onclick=()=>{download(new Blob([JSON.stringify({app:'fleet-mobile',version:1,date:today(),data:{fuel:S.fuel,maint:S.maint,veh:S.veh,docs:S.docs,set:S.set}},null,1)],{type:'application/json'}),`fleet-mobile-sauvegarde-${today()}.json`);S.bk=today();save();renderRep();toast('Sauvegarde créée')};
-$('#bkL').onclick=()=>$('#bkF').click();
+$('#bkS').onclick=()=>{download(new Blob([JSON.stringify({app:'fleet-mobile',version:1,date:today(),data:{fuel:S.fuel,maint:S.maint,veh:S.veh,docs:S.docs,stock:S.stock,set:S.set}},null,1)],{type:'application/json'}),`fleet-mobile-sauvegarde-${today()}.json`);S.bk=today();save();renderRep();renderHome();toast('Sauvegarde créée')};
+$('#bkL').onclick=()=>$('#bkF').click();$('#bkR').onchange=e=>{S.bkr=+e.target.value;persist();renderHome();toast('Rappel enregistré')};
 $('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(x){toast('Fichier de sauvegarde invalide',true);return}
-  let fuel=[],maint=[],veh=[],docs=[],set=null,lbl='';
-  if(o&&o.app==='fleet-mobile'&&o.data){fuel=o.data.fuel||[];maint=o.data.maint||[];veh=o.data.veh||[];docs=o.data.docs||[];set=o.data.set;lbl=`${fuel.length} plein(s), ${maint.length} intervention(s) et ${docs.length} document(s)`}
+  let fuel=[],maint=[],veh=[],docs=[],stk=[],set=null,lbl='';
+  if(o&&o.app==='fleet-mobile'&&o.data){fuel=o.data.fuel||[];maint=o.data.maint||[];veh=o.data.veh||[];docs=o.data.docs||[];stk=o.data.stock||[];set=o.data.set;lbl=`${fuel.length} plein(s), ${maint.length} intervention(s) et ${docs.length} document(s)`}
   else if(o&&o.app==='plein-rapide'&&o.data){fuel=o.data.recs||[];veh=(o.data.veh||[]).map(v=>({mat:v.mat,mod:'',carb:v.carb,int:null}));lbl=`${fuel.length} plein(s) de Plein Rapide`}
   else if(o&&o.app==='entretien-rapide'&&o.data){maint=o.data.recs||[];veh=(o.data.veh||[]).map(v=>({mat:v.mat,mod:v.mod||'',carb:null,int:v.int||null,km:v.km,kmDate:v.kmDate}));lbl=`${maint.length} intervention(s) d'Entretien Rapide`}
   else{toast('Fichier de sauvegarde non reconnu',true);return}
   const a=(await ask('Restaurer la sauvegarde',`${lbl} du ${fd(o.date)}.\nFusionner avec les données actuelles ou tout remplacer ?`,user?[['Fusionner','merge','primary'],['Annuler','cancel']]:[['Fusionner','merge','primary'],['Tout remplacer','replace','red'],['Annuler','cancel']])).v;if(a==='cancel')return;
   const snap=snapshot();
-  if(a==='replace'){S.fuel=fuel;S.maint=maint;S.docs=docs;S.veh=[]}
-  else{const fi=new Set(S.fuel.map(r=>r.id)),mi=new Set(S.maint.map(r=>r.id)),di=new Set(S.docs.map(r=>r.id));for(const r of fuel)if(!fi.has(r.id))S.fuel.push(r);for(const r of maint)if(!mi.has(r.id))S.maint.push(r);for(const r of docs)if(!di.has(r.id))S.docs.push(r)}
+  if(a==='replace'){S.fuel=fuel;S.maint=maint;S.docs=docs;S.stock=stk;S.veh=[]}
+  else{const fi=new Set(S.fuel.map(r=>r.id)),mi=new Set(S.maint.map(r=>r.id)),di=new Set(S.docs.map(r=>r.id));for(const r of fuel)if(!fi.has(r.id))S.fuel.push(r);for(const r of maint)if(!mi.has(r.id))S.maint.push(r);for(const r of docs)if(!di.has(r.id))S.docs.push(r);const si=new Set(S.stock.map(r=>r.id));for(const r of stk)if(!si.has(r.id))S.stock.push(r)}
   for(const v of veh){const e=findVeh(v.mat);if(!e)S.veh.push(v);else{if(!e.mod&&v.mod)e.mod=v.mod;for(const k of['cap','cons','seuil'])if(e[k]==null&&v[k]!=null)e[k]=v[k];if(!e.carb&&v.carb)e.carb=v.carb;if(!e.int&&v.int)e.int=v.int;if(v.km!=null&&(e.km==null||v.km>e.km)){e.km=v.km;e.kmDate=v.kmDate}}}
   if(set&&a==='replace')S.set={...S.set,...set};
   save();fillSel();mRenderTypes();fReset();mReset();loadSet();renderAll();toast('Sauvegarde restaurée',false,()=>restore(snap))};
@@ -987,13 +1141,13 @@ function fillSel(){const o=carbs().map(c=>`<option>${esc(c)}</option>`).join('')
 function loadSet(){const s=S.set;$('#sSoc').value=s.soc;$('#sSta').value=s.sta;$('#sPrest').value=s.prest;$('#sCarb').value=s.carb;$('#sSaut').value=s.saut;$('#sSeuil').value=s.seuilC;$('#sBonOb').value=s.bonOb===false?'0':'1';$('#sDj').value=s.dj;$('#sDu').value=s.du;
   $('#sInt').value=s.int;$('#sTol').value=s.tol;$('#sT1').value=s.t1;$('#sT2').value=s.t2;$('#sHui').value=s.huiles.join(', ');$('#sTyp').value=s.types.join(', ');
   $('#sPrix').innerHTML=carbs().map(c=>`<div class="fld"><label for="p_${esc(c)}">${esc(c)}</label><input id="p_${esc(c)}" data-c="${esc(c)}" inputmode="decimal" value="${esc(s.prix[c])}"></div>`).join('');
-  $('#hSoc').textContent=s.soc||'Gestion de flotte';renderVeh();renderAcct();
+  $('#hSoc').textContent=s.soc||'Gestion de flotte';renderVeh();renderAcct();ntRender();$('#trB').hidden=!user||!(role==='admin'||role==='saisie');
   const lock=!!user&&role!=='admin';$('#setFs').disabled=lock;$('#setNote').hidden=!lock;$('#usrW').hidden=!(user&&role==='admin');if(user&&role==='admin'&&!usrLoaded)usrLoad();
   $('#dI').textContent=`${S.fuel.length} plein(s), ${S.maint.length} intervention(s), ${S.docs.length} document(s) et ${S.veh.length} véhicule(s) sur ce téléphone.${memOnly?' Attention : stockage indisponible, exportez vos données.':''}`}
 function renderVeh(){const v=[...S.veh].sort((a,b)=>a.mat.localeCompare(b.mat));$('#vCnt').textContent=v.length||'';
   $('#vList').innerHTML=v.length?v.map(x=>`<div class="vrow"><span data-vh="${esc(x.mat)}" role="button" tabindex="0" style="cursor:pointer"><b>${esc(x.mat)}</b><small>${esc([x.mod,x.cond,x.carb,(x.int?fmt(x.int)+' km':''),(x.cap?fmt(x.cap)+' L':''),(x.cons?fmt(x.cons,1)+' L/100':'')].filter(Boolean).join(' · ')||'à compléter')}</small></span><button class="ib" type="button" data-ev="${esc(x.mat)}" aria-label="Modifier ${esc(x.mat)}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`).join('')
     :'<p class="sub" style="margin:0">Aucun véhicule. Ils s\'ajoutent aussi lors de la saisie.</p>'}
-async function vehDialog(v){const isNew=!v;if(!canWrite()){toast('Votre compte est en lecture seule',true);return}if(v&&!canEdit(v)){toast('Seul le responsable peut modifier cette fiche véhicule',true);return}v=v||{mat:'',mod:'',carb:S.set.carb,int:null};
+async function vehDialog(v){const isNew=!v,un=v&&v._new;if(un)delete v._new;if(!canWrite()){toast('Votre compte est en lecture seule',true);return}if(v&&!canEdit(v)){toast('Seul le responsable peut modifier cette fiche véhicule',true);return}v=v||{mat:'',mod:'',carb:S.set.carb,int:null};
   const RF=v.mat?vRef(v.mat):null,D0=v.drv||(v.cond?[{n:v.cond,t:''},{n:'',t:''}]:[{n:'',t:''},{n:'',t:''}]),r0=rotAt(v,today()),a0=r0?(r0.w===0?r0.since:addD(r0.since,-ROT)):'';
   const a=await ask(isNew?'Nouveau véhicule':v.mat,isNew?'':'Modifier la fiche du véhicule.',isNew?[['Ajouter','ok','primary'],['Annuler','no']]:[['Enregistrer','ok','primary'],['Retirer de la liste','del','red'],['Annuler','no']],
    `${isNew?'<div class="fld"><label for="vdMat">Matricule</label><input id="vdMat" autocapitalize="characters" spellcheck="false"></div>':''}<div class="fld"><label for="vdMod">Marque et modèle</label><input id="vdMod" autocapitalize="characters" value="${esc(v.mod||'')}"></div>
@@ -1006,6 +1160,7 @@ async function vehDialog(v){const isNew=!v;if(!canWrite()){toast('Votre compte e
   if(a.v==='no')return;
   if(a.v==='del'){if((await ask('Retirer ce véhicule ?',`${v.mat}\nSes pleins et interventions sont conservés.`,[['Retirer','yes','red'],['Annuler','no']])).v!=='yes')return;S.veh=S.veh.filter(x=>x!==v);save();loadSet();renderAll();return}
   if(isNew){const m=nm(a.vdMat);if(!m){toast('Saisissez le matricule',true);return}if(findVeh(m)){toast('Ce matricule existe déjà',true);return}v.mat=m;S.veh.push(v)}
+  if(un&&!findVeh(v.mat))S.veh.push(v);
   v.mod=nm(a.vdMod||'');v.carb=a.vdCarb;const n=pn(a.vdInt);v.int=n&&n>0?n:null;const pp=x=>{const y=pn(x);return y!=null&&!isNaN(y)&&y>0?y:null};v.cap=pp(a.vdCap);v.cons=pp(a.vdCons);v.seuil=pp(a.vdSeuil);{const h=nOil(a.vdHuile||'');if(h)v.huile=h;else delete v.huile;const q=pp(a.vdQte);if(q)v.qte=q;else delete v.qte;
     const d=[{n:(a.vdNA||'').trim(),t:telN(a.vdTA)},{n:(a.vdNB||'').trim(),t:telN(a.vdTB)}],nn=d.filter(x=>x.n);if(nn.length)v.drv=d;else delete v.drv;v.cond=nn.map(x=>x.n).join(' / ');
     if(!a.vdRot)delete v.rel;else if(a.vdRot!==a0)setRel(v,a.vdRot,0)}
@@ -1026,7 +1181,7 @@ $('#wipe').onclick=async()=>{if(user){toast('Connecté au cloud : l\'effacement 
 
 /* =============== SYNCHRONISATION CLOUD (Supabase) =============== */
 const SB_URL='https://utlwcjwhhtovzsrvutic.supabase.co',SB_KEY='sb_publishable_9nCr6ZihMSBXksIc7jRDog_suo6d6rp';
-const KC={mf:'fuel',mm:'maint',mv:'veh',md:'docs'},KS=['mf','mm','mv','md','ms'];
+const KC={mf:'fuel',mm:'maint',mv:'veh',md:'docs',mk:'stock'},KS=['mf','mm','mv','md','mk','ms'];
 let pulledOnce=false,sb=null,user=null,role=null,syncing=false,again=false,lastErr='',lastOk=null,tSync=null,chan=null;
 function sortK(v){if(Array.isArray(v))return v.map(sortK);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v).sort())if(v[k]!==undefined)o[k]=sortK(v[k]);return o}return v}
 const canon=o=>JSON.stringify(sortK(o));
@@ -1066,7 +1221,7 @@ async function flush(){const b=base(),{up,del}=diff();let refused=0;
 async function pull(){let all=[],from=0;
   for(;;){const{data,error}=await sb.from('records').select('kind,id,data').in('kind',KS).range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000}
   const b=base(),R={};for(const k of KS)R[k]={};for(const x of all)R[x.kind][x.id]=x.data;
-  for(const k of['mf','mm','mv','md']){const coll=KC[k],loc=new Map(S[coll].map(r=>[rid(k,r),r])),out=[];
+  for(const k of['mf','mm','mv','md','mk']){const coll=KC[k],loc=new Map(S[coll].map(r=>[rid(k,r),r])),out=[];
     for(const[id,d]of Object.entries(R[k])){const l=loc.get(id);if(!l&&b[k][id]!==undefined)continue;const pend=l&&b[k][id]!==undefined&&canon(l)!==b[k][id];out.push(pend?l:d);loc.delete(id)}
     for(const[id,l]of loc)if(b[k][id]===undefined)out.push(l);
     S[coll]=out;b[k]={};for(const[id,d]of Object.entries(R[k]))b[k][id]=canon(d)}
@@ -1095,8 +1250,30 @@ function renderAcct(){const a=$('#acct');if(!a)return;
     $('#lgF').onsubmit=login;return}
   const n=pending();
   a.innerHTML=`<div class="acc"><i style="background:var(--grnS);color:var(--grn)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.5 13 3.5 3.5 0 0 0 6 19z"/><path d="M9 14l2 2 4-4"/></svg></i><span><b>${esc(user.email)}</b><small>${esc(ROLES[role]||role||'')} · ${syncing?'synchronisation en cours':!navigator.onLine?'hors ligne':lastErr?'erreur : '+esc(lastErr.slice(0,80)):n?n+' modification(s) à envoyer':'tout est synchronisé'}${lastOk?' · '+pad(lastOk.getHours())+':'+pad(lastOk.getMinutes()):''}</small></span></div>
-    <div class="btns" style="margin-top:0"><button class="btn" type="button" id="sgNow">Synchroniser</button><button class="btn red" type="button" id="sgOut">Se déconnecter</button></div>`;
-  $('#sgNow').onclick=()=>syncNow();$('#sgOut').onclick=logout}
+    <div class="btns" style="margin-top:0"><button class="btn" type="button" id="sgNow">Synchroniser</button><button class="btn red" type="button" id="sgOut">Se déconnecter</button></div><button class="btn" type="button" id="sgPw" style="margin-top:10px">Changer le mot de passe</button>`;
+  $('#sgPw').onclick=pwDialog;$('#sgNow').onclick=()=>syncNow();$('#sgOut').onclick=logout}
+async function pwDialog(){let e='';if(!navigator.onLine){toast('Connexion Internet nécessaire',true);return}
+  for(;;){const p=ask('Changer le mot de passe',user.email,[['Enregistrer','ok','primary'],['Annuler','no']],`${e?`<p class="err">${esc(e)}</p>`:''}<div class="fld"><label for="pwO">Mot de passe actuel</label><input id="pwO" type="password" autocomplete="current-password"></div>
+    <div class="fld"><label for="pwN">Nouveau mot de passe (8 caractères au moins)</label><input id="pwN" type="password" autocomplete="new-password"></div><div class="fld"><label for="pwC">Répétez le nouveau mot de passe</label><input id="pwC" type="password" autocomplete="new-password"></div>
+    <label style="display:flex;gap:10px;align-items:center;margin:0 0 14px;font-size:14.5px"><input type="checkbox" id="pwV" style="width:20px;height:20px;min-height:0;padding:0;appearance:auto;-webkit-appearance:checkbox;flex:none">Afficher les mots de passe</label>`);
+    $('#pwV').onchange=x=>['#pwO','#pwN','#pwC'].forEach(i=>$(i).type=x.target.checked?'text':'password');
+    const a=await p;$('#mdX').innerHTML='';if(a.v!=='ok')return;
+    e=!a.pwO?'Saisissez le mot de passe actuel.':a.pwN.length<8?'Le nouveau mot de passe doit avoir au moins 8 caractères.':a.pwN!==a.pwC?'Les deux nouveaux mots de passe sont différents.':a.pwN===a.pwO?'Choisissez un mot de passe différent de l\'actuel.':'';if(e)continue;
+    try{const r=await sb.auth.signInWithPassword({email:user.email,password:a.pwO});if(r.error){e=/invalid/i.test(r.error.message)?'Le mot de passe actuel est incorrect.':'Vérification impossible : '+r.error.message;continue}
+      const q=await sb.auth.updateUser({password:a.pwN});if(q.error){e=/weak|pwned|leaked/i.test(q.error.message)?'Mot de passe trop facile à deviner : choisissez-en un autre.':'Changement refusé : '+q.error.message;continue}
+      toast('Mot de passe changé');return}catch(x){e='Connexion impossible. Réessayez.'}}}
+/* ---------- corbeille ---------- */
+const TK={mf:'Plein',mm:'Entretien',mv:'Véhicule',md:'Document',mk:'Stock'};
+const trLab=(k,d)=>k==='mf'?`${d.mat} · ${d.mnt!=null?fmt(d.mnt)+' DA · ':''}${d.km!=null?fmt(d.km)+' km · ':''}${fd(d.date)}`:k==='mm'?`${d.mat} · ${mLabT(d)} · ${fd(d.date)}`:k==='md'?`${d.mat} · ${dLab(d)}${d.dexp?' · expire le '+fd(d.dexp):''}`:k==='mv'?`${d.mat} · ${d.mod||''}`:d.t==='a'?d.nom:`${d.inv?'Inventaire':'Mouvement'} · ${fmt(d.q,1)} · ${fd(d.date)}`;
+async function trashDialog(){if(!user||!navigator.onLine){toast('Connexion Internet nécessaire',true);return}if(pending())await syncNow();
+  const{data,error}=await sb.from('trash').select('kind,id,data,deleted_at,deleted_email').order('deleted_at',{ascending:false}).limit(300);if(error){toast('Corbeille indisponible : '+error.message,true);return}
+  const l=(data||[]).filter(r=>KC[r.kind]&&Date.now()-Date.parse(r.deleted_at)<30*864e5&&!S[KC[r.kind]].some(x=>rid(r.kind,x)===r.id));
+  const nmE=e=>{const u=usrs.find(x=>x.email===e);return u&&u.nom||e||'inconnu'};
+  const p=ask('Corbeille',l.length?`${l.length} élément${l.length>1?'s':''} supprimé${l.length>1?'s':''} depuis 30 jours. Ensuite, ils disparaissent définitivement.`:'La corbeille est vide.',[['Fermer','no','primary']],l.map((r,i)=>{const d=new Date(r.deleted_at);return`<div class="vrow"><span><b>${TK[r.kind]}</b><small><bdi>${esc(trLab(r.kind,r.data))}</bdi><br>Supprimé le ${fd(iso(d))} à ${pad(d.getHours())}:${pad(d.getMinutes())} par ${esc(nmE(r.deleted_email))}</small></span><button class="sg" type="button" data-tr="${i}" style="min-height:44px">Restaurer</button></div>`}).join('')+'<div style="height:14px"></div>');
+  $('#mdX').onclick=e=>{const b=e.target.closest('[data-tr]');if(!b)return;const r=l[+b.dataset.tr],c=S[KC[r.kind]];if(!canWrite()||(r.kind==='mk'&&!skAdm())){toast('Seul le responsable peut restaurer cet élément',true);return}
+    if(!c.some(x=>rid(r.kind,x)===r.id)){c.push(r.data);save();renderAll()}b.disabled=true;b.textContent='Restauré';toast(`${TK[r.kind]} restauré`)};
+  await p;$('#mdX').onclick=null}
+$('#trB').onclick=trashDialog;
 async function login(e){e.preventDefault();const em=$('#lgE').value.trim(),pw=$('#lgP').value,er=$('#lgErr');er.hidden=true;
   if(!em||!pw){er.textContent='Saisissez l\'e-mail et le mot de passe.';er.hidden=false;return}
   if(!navigator.onLine){er.textContent='Connexion Internet nécessaire pour se connecter.';er.hidden=false;return}
@@ -1106,7 +1283,7 @@ async function login(e){e.preventDefault();const em=$('#lgE').value.trim(),pw=$(
 async function onUser(u,fresh){user=u;let got=false;try{const{data}=await sb.from('profiles').select('role,nom,vehicules').eq('id',u.id).single();if(data&&data.role){role=data.role;got=true;S.myNom=data.nom||'';S.myMats=role==='chauffeur'?(data.vehicules||[]):null}}catch(e){}
   if(!got&&S.roleFor===u.id&&S.role==='chauffeur')S.myMats=S.myMats||[];myMats=role==='chauffeur'||(!got&&S.role==='chauffeur'&&S.roleFor===u.id)?new Set(S.myMats||[]):null;
   if(!role)role=(S.role&&S.roleFor===u.id)?S.role:'saisie';S.role=role;S.roleFor=u.id;persist();
-  loadSet();if(myMats&&!fId&&!FF.km.value)fReset();if(myMats&&!mId&&!MF.km.value)mReset();renderAll();gate(role==='bloque'?'wait':null);if(role==='bloque')return;startRealtime();if(fresh)toast('Connecté · synchronisation en cours');syncNow();
+  loadSet();if(myMats&&!fId&&!FF.km.value)fReset();if(myMats&&!mId&&!MF.km.value)mReset();renderAll();gate(role==='bloque'?'wait':null);if(role==='bloque')return;startRealtime();if(fresh)toast('Connecté · synchronisation en cours');syncNow();setTimeout(ntKeep,8000);if(goQ){const g=goQ;goQ='';goTo(g)}
   try{const{data}=await sb.from('profiles').select('id,email,nom,role');if(Array.isArray(data)&&data.length){S.nms=Object.fromEntries(data.filter(p=>p.role!=='bloque').map(p=>[p.id,p.nom||p.email]));persist();if(cur==='rep')renderRep()}}catch(e){}}
 async function logout(){if(navigator.onLine&&pending())await syncNow();const n=pending();
   if((await ask('Se déconnecter ?',n?`Attention : ${n} modification${n>1?'s':''} pas encore envoyée${n>1?'s':''} au cloud ${n>1?'seront perdues':'sera perdue'}. Connectez-vous à Internet et touchez « Synchroniser » avant de vous déconnecter.`:'Les données seront retirées de ce téléphone (elles restent dans le cloud). L\'e-mail et le mot de passe seront demandés à la prochaine ouverture.',
@@ -1140,9 +1317,9 @@ $('#gF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#gE'
   catch(x){fail('Connexion impossible : '+(x&&x.message||x))}finally{bt.disabled=false;bt.textContent='Se connecter'}});
 $('#gRe').onclick=async()=>{if(!navigator.onLine){toast('Connexion Internet nécessaire',true);return}role=null;await onUser(user,false);if(role==='bloque')toast('Toujours en attente d\'activation',true)};
 $('#gOut').onclick=()=>signOutWipe();
-async function signOutWipe(){const u=user;user=null;role=null;pulledOnce=false;myMats=null;clearTimeout(tSync);
+async function signOutWipe(){if(user)await ntDrop();const u=user;user=null;role=null;pulledOnce=false;myMats=null;clearTimeout(tSync);
   try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null;try{if(sb&&u)await sb.auth.signOut({scope:'local'})}catch(e){}
-  S.fuel=[];S.maint=[];S.veh=[];S.docs=[];S.base=null;S.myMats=null;S.myNom='';S.role=null;S.roleFor=null;persist();
+  S.fuel=[];S.maint=[];S.veh=[];S.docs=[];S.stock=[];S.base=null;S.myMats=null;S.myNom='';S.role=null;S.roleFor=null;persist();
   try{await PH.clear()}catch(e){}phU.clear();usrs=[];usrLoaded=false;
   fReset();mReset();loadSet();renderAll();setPill();go('home');gate('login')}
 
@@ -1155,7 +1332,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v3.2 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v3.3 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -1165,6 +1342,7 @@ function renderSpark(){const J=['D','L','M','M','J','V','S'],d=new Date(),days=[
   const mx=Math.max(1,...days.map(x=>x.f+x.m));
   $('#hSpark').innerHTML=days.map((x,i)=>{const h=Math.round((x.f+x.m)/mx*44);return`<div title="${fd(x.k)} : ${fmt(x.f+x.m)} DA"><i class="${x.f+x.m?'f':''}${i===6?' on':''}" style="height:${Math.max(3,h)}px"></i><small>${x.j}</small></div>`}).join('')}
 /* =============== NAVIGATION =============== */
+let goQ='';try{goQ=new URLSearchParams(location.search).get('go')||'';if(goQ)history.replaceState(null,'',location.pathname)}catch(e){}
 let cur='home';
 /* bouton retour du téléphone : fenêtre ouverte > écran précédent > accueil > quitter (2 appuis) */
 const NV={k:-1,a:[],y:{},ov:false,busy:false,pop:false,t:0};
@@ -1197,9 +1375,9 @@ addEventListener('popstate',e=>{const s=e.state||{},k=s.k??0;
 addEventListener('scroll',()=>{if(NV.k>0&&!NV.ov&&!NV.t&&!NV.busy)NV.y[NV.k]=scrollY},{passive:true});
 function navInit(){try{history.scrollRestoration='manual'}catch(e){}history.replaceState({k:0},'');NV.k=0;NV.a=[null];navPut({v:'home',s:'',e:null},false);navSoon()}
 function go(v){navSoon();if(v!=='veh'&&cur!=='veh')vhCur=null;cur=v;$$('main .view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='home')renderHome();if(v==='veh')vhShow();if(v==='rep')renderRep();if(v==='set')loadSet();if(v==='maint'&&mSub==='ech')mRenderEch();if(v==='maint'&&mSub==='docs')mRenderDocs();if(v==='maint'&&mSub==='pan')panRender();if(v==='fuel'&&fSub==='conso')fRenderConso();if(v==='fuel'&&mSub)fRenderToday();scrollTo(0,0)}
+  if(v==='home')renderHome();if(v==='veh')vhShow();if(v==='rep')renderRep();if(v==='set')loadSet();if(v==='maint'&&mSub==='ech')mRenderEch();if(v==='maint'&&mSub==='docs')mRenderDocs();if(v==='maint'&&mSub==='pan')panRender();if(v==='maint'&&mSub==='stk')skRender();if(v==='fuel'&&fSub==='conso')fRenderConso();if(v==='fuel'&&mSub)fRenderToday();scrollTo(0,0)}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(fId&&b.dataset.v!=='fuel')fReset();if(mId&&b.dataset.v!=='maint')mReset();if(b.dataset.v!==cur)NV.nav=true;go(b.dataset.v)};
-function renderAll(){renderHome();fRenderToday();if(fSub==='att')fRenderAtt();if(fSub==='hist')fRenderHist();if(fSub==='conso')fRenderConso();if(mSub==='ech')mRenderEch();if(mSub==='docs')mRenderDocs();if(mSub==='pan')panRender();if(mSub==='hist')mRenderHist();if(cur==='rep')renderRep();if(cur==='veh')vhShow()}
+function renderAll(){renderHome();fRenderToday();if(fSub==='att')fRenderAtt();if(fSub==='hist')fRenderHist();if(fSub==='conso')fRenderConso();if(mSub==='ech')mRenderEch();if(mSub==='docs')mRenderDocs();if(mSub==='pan')panRender();if(mSub==='stk')skRender();if(mSub==='hist')mRenderHist();if(cur==='rep')renderRep();if(cur==='veh')vhShow()}
 function stamp(){const d=new Date();$('#hDate').textContent=pad(d.getDate())+'/'+pad(d.getMonth()+1)}
 const CK='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 $$('#mFilt .ck').forEach(c=>c.innerHTML=CK);

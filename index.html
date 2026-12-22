@@ -289,6 +289,19 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
 .prv b{overflow-wrap:anywhere}.prv strong{text-align:right;white-space:nowrap}.prv small{grid-column:1/3;color:var(--mut);font-size:12.6px}
 .rfh{margin:16px 0 8px;font-size:14px;font-weight:700}.rfh:first-child{margin-top:0}
 .sheet .sub{margin:0 0 12px}
+#mSub{overflow-x:auto;scrollbar-width:none;grid-auto-columns:minmax(max-content,1fr)}#mSub button{padding:0 8px}
+#vhS button{font-size:13.5px;padding:0 3px}#vhS .n{position:static;margin-left:4px;background:var(--warnS);color:var(--warn)}
+.dr a,.wab{display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:var(--grnS);color:var(--grn);flex:none}
+.cpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:12px}.cpg .fld{margin:0}.cpg input{min-height:46px}
+.sg{border:0;background:var(--accS);color:var(--acc);font-weight:650;font-size:12.5px;border-radius:99px;min-height:32px;padding:0 10px;margin:6px 6px 0 0}
+.stq{font-size:26px;font-weight:780;letter-spacing:-.5px}.stq small{font-size:14px;color:var(--mut);font-weight:650;letter-spacing:0}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}.cmp th{font-size:12px;color:var(--mut);font-weight:650;text-align:right;padding:6px 0 8px}.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp td{padding:10px 0;border-top:1px solid var(--line);text-align:right;font-weight:650;white-space:nowrap}.cmp td:first-child{font-weight:600;color:var(--mut);white-space:normal}.cmp td+td,.cmp th+th{padding-left:10px}.cmp .old{color:var(--mut);font-weight:600}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.mst{margin-top:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--sf2);font-size:14px}.mst label{display:flex;gap:10px;align-items:center;font-weight:650;min-height:32px}.mst input,.nt input{width:20px;height:20px;min-height:0;padding:0;appearance:auto;-webkit-appearance:checkbox;flex:none}
+.mst small{display:block;color:var(--mut);margin-top:4px}
+.nt label{display:flex;gap:10px;align-items:center;min-height:42px;border-top:1px solid var(--line);font-weight:600;font-size:14.5px}
+.sheet textarea{min-height:150px}
 </style>
 </head>
 <body>
@@ -378,7 +391,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
 
 <!-- ================= ENTRETIEN ================= -->
 <section id="v-maint" class="view maint" hidden>
-  <div class="seg tabsub" id="mSub"><button type="button" data-s="saisie" class="on">Saisie</button><button type="button" data-s="ech">Échéances<span class="n" id="mN" hidden></span></button><button type="button" data-s="docs">Documents<span class="n" id="mD" hidden></span></button><button type="button" data-s="pan">Pannes<span class="n" id="mPn" hidden></span></button><button type="button" data-s="hist">Historique</button></div>
+  <div class="seg tabsub" id="mSub"><button type="button" data-s="saisie" class="on">Saisie</button><button type="button" data-s="ech">Échéances<span class="n" id="mN" hidden></span></button><button type="button" data-s="docs">Documents<span class="n" id="mD" hidden></span></button><button type="button" data-s="pan">Pannes<span class="n" id="mPn" hidden></span></button><button type="button" data-s="stk" id="mSkB">Stock<span class="n" id="mSn" hidden></span></button><button type="button" data-s="hist">Historique</button></div>
   <div id="m-saisie">
     <div class="edit" id="mEdit" hidden><span id="mEditT"></span><button type="button" id="mDel">Supprimer</button><button type="button" id="mCancel">Annuler</button></div>
     <form id="mf" autocomplete="off" novalidate>
@@ -410,6 +423,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
           <button type="button" class="tile" data-k="fa"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Filtre à air</button>
           <button type="button" class="tile" data-k="fx"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Autres filtres</button>
         </div>
+        <div class="mst" id="mStk" hidden><label><input type="checkbox" id="mNst" checked>Pris dans notre stock</label><small id="mStkT"></small></div>
       </div>
       <div class="card">
         <div class="sec"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></i>Coût et prestataire</div>
@@ -448,6 +462,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
     <div class="kpis" id="pnK"></div>
     <div id="pnL"></div>
   </div>
+  <div id="m-stk" hidden><div class="btns" style="margin:0 0 14px" id="skB"></div><div id="skL"></div></div>
   <div id="m-hist" hidden>
     <div class="fld"><input id="mQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Rechercher un matricule" aria-label="Rechercher un matricule"></div>
     <div class="chips sc" id="mPer" style="margin-bottom:8px"><button type="button" data-p="m">Ce mois</button><button type="button" data-p="3m">3 mois</button><button type="button" data-p="y">Cette année</button><button type="button" data-p="all" class="on">Tout</button></div>
@@ -459,9 +474,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
 
 <!-- ================= VÉHICULES ================= -->
 <section id="v-veh" class="view" hidden>
-  <div id="vhL"><h1>Véhicules</h1><div class="seg" id="vhS" style="margin:10px 0 12px"><button type="button" data-s="v" class="on">Fiches</button><button type="button" data-s="e">Équipes 28/28</button></div><p class="sub" id="vhLs"></p>
+  <div id="vhL"><h1>Véhicules</h1><div class="seg" id="vhS" style="margin:10px 0 12px"><button type="button" data-s="v" class="on">Fiches</button><button type="button" data-s="e">Équipes 28/28</button><button type="button" data-s="m" id="vhMb">À compléter<span class="n" id="vhMn" hidden></span></button></div><p class="sub" id="vhLs"></p>
     <div class="fld"><input id="vhQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Rechercher un matricule, un modèle, un chauffeur" aria-label="Rechercher un véhicule"></div>
-    <div id="eqB" hidden></div>
+    <div id="eqB" hidden></div><div id="cpB" hidden></div>
     <ul class="list" id="vhList"></ul>
     <button class="btn" type="button" id="vhQrAll" style="margin-top:14px">Étiquettes QR de tous les véhicules (PDF)</button></div>
   <div id="vhD" hidden></div>
@@ -472,11 +487,12 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <h1>Rapports</h1>
   <p class="sub">Excel ou PDF à envoyer, ou à importer dans Fleet Control Pro (boutons Importer des feuilles Carburant, Maintenance, Documents et Parc).</p>
   <div class="card" id="rCard">
-    <div class="seg" id="rMod" style="margin-bottom:14px"><button type="button" data-m="fuel" class="on">Carburant</button><button type="button" data-m="maint">Entretien</button><button type="button" data-m="pan">Pannes</button><button type="button" data-m="docs">Documents</button><button type="button" data-m="veh">Véhicules</button></div>
+    <div class="seg" id="rMod" style="margin-bottom:14px"><button type="button" data-m="bil">Bilan</button><button type="button" data-m="fuel" class="on">Carburant</button><button type="button" data-m="maint">Entretien</button><button type="button" data-m="pan">Pannes</button><button type="button" data-m="docs">Documents</button><button type="button" data-m="veh">Véhicules</button></div>
     <div id="rDt"><div class="chips sc" id="rPer" style="margin-bottom:12px"><button type="button" data-p="j">Aujourd'hui</button><button type="button" data-p="h">Hier</button><button type="button" data-p="s">Cette semaine</button><button type="button" data-p="7">7 jours</button><button type="button" data-p="m" class="on">Ce mois</button><button type="button" data-p="pm">Mois dernier</button><button type="button" data-p="3m">3 mois</button><button type="button" data-p="y">Cette année</button><button type="button" data-p="all">Tout</button></div>
     <div class="row2"><div class="fld"><label for="rFrom">Du</label><input type="date" id="rFrom"></div><div class="fld"><label for="rTo">Au</label><input type="date" id="rTo"></div></div></div>
     <p class="sub" id="rInfo" hidden></p>
-    <div class="fld"><label for="rMat">Matricule (facultatif)</label><input id="rMat" autocapitalize="characters" spellcheck="false" placeholder="Tous les véhicules"></div>
+    <div id="blW" hidden><div class="fld"><label for="blM">Mois à comparer avec le précédent</label><select id="blM"></select></div><div id="blB"></div></div>
+    <div class="fld" id="rMatW"><label for="rMat">Matricule (facultatif)</label><input id="rMat" autocapitalize="characters" spellcheck="false" placeholder="Tous les véhicules"></div>
     <div class="row2" id="rGW"><div class="fld"><label for="rGrp">Regrouper par</label><select id="rGrp"><option value="">Sans regroupement</option><option value="veh">Véhicule</option><option value="mod">Modèle</option><option value="day">Jour</option><option value="mo">Mois</option><option value="drv">Chauffeur</option><option value="who">Utilisateur</option></select></div>
      <div class="fld"><label for="rDet">Présentation</label><select id="rDet"><option value="d">Détail</option><option value="s">Résumé (totaux)</option></select></div></div>
     <div class="fld" id="rPhW" hidden><label for="rPh">Photos des documents (PDF)</label><select id="rPh"><option value="0">Sans les photos</option><option value="1">Avec les photos</option></select><div class="hint" id="rPhH"></div></div>
@@ -492,6 +508,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <div class="card">
     <p class="sub" id="bkI" style="margin-bottom:12px"></p>
     <div class="btns" style="margin-top:0"><button class="btn" type="button" id="bkS">Sauvegarder</button><button class="btn" type="button" id="bkL">Restaurer</button></div>
+    <div class="fld" style="margin:14px 0 0"><label for="bkR">Rappel de sauvegarde sur ce téléphone</label><select id="bkR"><option value="7">Chaque semaine</option><option value="30">Chaque mois</option><option value="0">Jamais</option></select></div>
     <p class="note">La restauration accepte aussi les sauvegardes des anciennes applis Plein Rapide et Entretien Rapide.</p>
     <input type="file" id="bkF" accept=".json,application/json" hidden>
   </div>
@@ -508,6 +525,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   </div><p class="note" style="margin-top:12px">« Automatique » suit le réglage du téléphone (mode nuit).</p></div>
   <h2>Synchronisation cloud</h2>
   <div class="card" id="acct"></div>
+  <h2>Notifications sur ce téléphone</h2>
+  <div class="card nt" id="ntf"></div>
   <div id="usrW" hidden><h2>Comptes et chauffeurs</h2><div class="card"><p class="sub" style="margin-bottom:6px">Le rôle « Chauffeur » ne voit et ne saisit que les véhicules qui lui sont affectés.</p><div id="usrL"></div><button class="btn" type="button" id="usrR" style="margin-top:10px">Actualiser la liste</button></div></div>
   <fieldset id="setFs">
   <h2>Société</h2>
@@ -536,8 +555,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <h2>Véhicules <span id="vCnt" style="color:var(--ink)"></span></h2>
   <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
   <h2>Données</h2>
-  <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
-  <p class="foot">Fleet Control Mobile 2.4 · connexion obligatoire</p>
+  <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
+  <p class="foot">Fleet Control Mobile 3.3 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>
