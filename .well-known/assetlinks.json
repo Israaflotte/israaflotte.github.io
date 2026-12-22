@@ -10,5 +10,17 @@
         "5D:1B:53:0F:9A:BF:D2:FE:FC:B6:89:B3:D6:1E:04:66:04:71:39:8F:9C:DC:C4:86:1A:98:74:2B:C4:1A:A4:08"
       ]
     }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.israaflotte.twa",
+      "sha256_cert_fingerprints": [
+        "A5:96:3F:1D:E9:26:5F:47:F4:93:51:A4:A6:15:35:4A:B1:94:7B:EE:33:C3:A1:A4:D0:85:A9:83:E3:92:AF:F8"
+      ]
+    }
   }
 ]
