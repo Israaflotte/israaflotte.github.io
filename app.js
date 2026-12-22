@@ -21,6 +21,7 @@ const pn=s=>{s=String(s??'').replace(/[\s\u00a0\u202f]/g,'').replace(',','.');if
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nm=s=>String(s||'').toUpperCase().trim().replace(/\s+/g,' ');
 const key=s=>nm(s).replace(/[\s\-_.\/]/g,'');
+const putR=(c,old,r)=>{let i=c.indexOf(old);if(i<0)i=c.findIndex(x=>x.id===r.id);if(i>=0)c[i]=r;else c.push(r)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sum=(a,f)=>a.reduce((t,r)=>t+(f(r)||0),0);
 const sk=r=>r.date+' '+(r.heure||'00:00');
@@ -390,7 +391,7 @@ $('#ff').addEventListener('submit',async e=>{e.preventDefault();$('#fErr').hidde
   r.prix=old&&old.carb===r.carb&&old.prix?old.prix:(S.set.prix[r.carb]??null);r.ts=old?old.ts:Date.now();
   r.fac=FF.fac.value.trim();if(!r.fac)delete r.fac;
   {const dn=old&&old.drv&&key(old.mat)===key(r.mat)&&old.date===r.date?old.drv:drvAt(findVeh(r.mat),r.date);if(dn)r.drv=dn}
-  r.ph=phTake($('#fPh'));if(old)S.fuel[S.fuel.indexOf(old)]=r;else S.fuel.push(r);
+  r.ph=phTake($('#fPh'));if(old)putR(S.fuel,old,r);else S.fuel.push(r);
   save();const wasEdit=!!old;fReset();renderAll();
   const cs=r.type==='Plein'?vStat(r.mat):null,ci=cs&&cs.last&&cs.last.b.id===r.id?cs.last:null;
   toast(wasEdit?'Modification enregistrée':ci&&cs.lvl?`${r.mat} · consommation ${cs.lvl>1?'très ':''}élevée : ${fmt(ci.c,1)} L/100 km (réf. ${fmt(cs.ref,1)})`:`Enregistré · ${r.mat}${r.mnt==null?' · montant en attente':ci?' · '+fmt(ci.c,1)+' L/100 km':''}`,!wasEdit&&!!(ci&&cs.lvl),()=>restore(snap));
@@ -551,7 +552,7 @@ $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidde
   const snap=snapshot();
   if(!findVeh(r.mat)&&!allMats().some(m=>key(m)===key(r.mat)&&!(old&&key(old.mat)===key(r.mat)))){const a=await newVehicle(r.mat,carbOf(r.mat));if(a==='cancel')return;
     const v=findVeh(r.mat);if(v&&r.int&&r.int!==S.set.int)v.int=r.int}
-  r.ts=old?old.ts:Date.now();if(r.km==null&&(old?old.kmAtt:true))r.kmAtt=true;r.ph=phTake($('#mPh'));if(old)S.maint[S.maint.indexOf(old)]=r;else S.maint.push(r);
+  r.ts=old?old.ts:Date.now();if(r.km==null&&(old?old.kmAtt:true))r.kmAtt=true;r.ph=phTake($('#mPh'));if(old)putR(S.maint,old,r);else S.maint.push(r);
   save();const wasEdit=!!old;mReset();renderAll();scrollTo(0,0);const n=nextKm(r);
   toast(wasEdit?'Modification enregistrée':`Enregistré · ${r.mat}${kmA(r)?' · km en attente':n?' · prochaine à '+fmt(n)+' km':''}`,false,()=>restore(snap));if(wasEdit)mShow('hist')});
 function editM(id){const r=S.maint.find(x=>x.id===id);if(!r)return;if(isPan(r)){panDialog(r);return}hint('#mRefH','');$('#mNst').checked=!r.nst;go('maint');mShow('saisie');mId=id;
@@ -1314,9 +1315,9 @@ async function vehDialog(v){const isNew=!v,un=v&&v._new;if(un)delete v._new;if(!
     <div class="row2"><div class="fld"><label for="vdNA">Chauffeur A</label><input id="vdNA" dir="auto" value="${esc(D0[0].n)}"></div><div class="fld"><label for="vdTA">Téléphone A</label><input id="vdTA" type="tel" inputmode="tel" value="${esc(D0[0].t)}"></div></div>
     <div class="row2"><div class="fld"><label for="vdNB">Chauffeur B</label><input id="vdNB" dir="auto" value="${esc(D0[1].n)}"></div><div class="fld"><label for="vdTB">Téléphone B</label><input id="vdTB" type="tel" inputmode="tel" value="${esc(D0[1].t)}"></div></div>`);
   if(a.v==='no')return;
-  if(a.v==='del'){if((await ask('Retirer ce véhicule ?',`${v.mat}\nSes pleins et interventions sont conservés.`,[['Retirer','yes','red'],['Annuler','no']])).v!=='yes')return;S.veh=S.veh.filter(x=>x!==v);save();loadSet();renderAll();return}
+  if(a.v==='del'){if((await ask('Retirer ce véhicule ?',`${v.mat}\nSes pleins et interventions sont conservés.`,[['Retirer','yes','red'],['Annuler','no']])).v!=='yes')return;S.veh=S.veh.filter(x=>key(x.mat)!==key(v.mat));save();loadSet();renderAll();return}
   if(isNew){const m=nm(a.vdMat);if(!m){toast('Saisissez le matricule',true);return}if(findVeh(m)){toast('Ce matricule existe déjà',true);return}v.mat=m;S.veh.push(v)}
-  if(un&&!findVeh(v.mat))S.veh.push(v);
+  if(!isNew&&!S.veh.includes(v)){const x=findVeh(v.mat);if(x)v=x;else S.veh.push(v)}
   v.mod=mpVal(a,'vdMod');v.carb=a.vdCarb;const n=pn(a.vdInt);v.int=n&&n>0?n:null;const pp=x=>{const y=pn(x);return y!=null&&!isNaN(y)&&y>0?y:null};v.cap=pp(a.vdCap);v.cons=pp(a.vdCons);v.seuil=pp(a.vdSeuil);{const h=nOil(a.vdHuile||'');if(h)v.huile=h;else delete v.huile;const q=pp(a.vdQte);if(q)v.qte=q;else delete v.qte;
     const d=[{n:(a.vdNA||'').trim(),t:telN(a.vdTA)},{n:(a.vdNB||'').trim(),t:telN(a.vdTB)}],nn=d.filter(x=>x.n);if(nn.length)v.drv=d;else delete v.drv;v.cond=nn.map(x=>x.n).join(' / ');
     if(!a.vdRot)delete v.rel;else if(a.vdRot!==a0)setRel(v,a.vdRot,0)}
@@ -1340,6 +1341,7 @@ const KC={mf:'fuel',mm:'maint',mv:'veh',md:'docs',mk:'stock'},KS=['mf','mm','mv'
 let pulledOnce=false,sb=null,user=null,role=null,syncing=false,again=false,lastErr='',lastOk=null,tSync=null,chan=null;
 function sortK(v){if(Array.isArray(v))return v.map(sortK);if(v&&typeof v==='object'){const o={};for(const k of Object.keys(v).sort())if(v[k]!==undefined)o[k]=sortK(v[k]);return o}return v}
 const canon=o=>JSON.stringify(sortK(o));
+const same=(l,d)=>{if(!l)return d;if(canon(l)===canon(d))return l;for(const k of Object.keys(l))if(!(k in d))delete l[k];return Object.assign(l,d)};
 const rid=(k,r)=>k==='mv'?key(r.mat):r.id;
 function base(){if(!S.base||typeof S.base!=='object')S.base={};for(const k of KS)if(!S.base[k])S.base[k]={};return S.base}
 function canWrite(){return !!user&&role!=='lecture'&&role!=='bloque'}
@@ -1363,11 +1365,11 @@ function revert(o){const b=base(),old=b[o.k][o.id];
   if(old){const r=JSON.parse(old);if(i>=0)S[coll][i]=r;else S[coll].push(r)}else if(i>=0)S[coll].splice(i,1)}
 async function flush(){const b=base(),{up,del}=diff();let refused=0;
   for(const o of up)if(o.k!=='ms'){if(!o.r.by)o.r.by=user.id;o.r.upd=Date.now()}
-  const row=o=>({kind:o.k,id:o.id,data:o.r,updated_by:user.email,updated_at:new Date().toISOString()});
+  const row=o=>{o.s=canon(o.r);return{kind:o.k,id:o.id,data:JSON.parse(JSON.stringify(o.r)),updated_by:user.email,updated_at:new Date().toISOString()}};
   for(let i=0;i<up.length;i+=200){const ch=up.slice(i,i+200);const{error}=await sb.from('records').upsert(ch.map(row));
-    if(!error){for(const o of ch)b[o.k][o.id]=canon(o.r);continue}
+    if(!error){for(const o of ch)b[o.k][o.id]=o.s;continue}
     if(isNet(error))throw error;
-    for(const o of ch){const{error:e}=await sb.from('records').upsert(row(o));if(!e)b[o.k][o.id]=canon(o.r);else if(isNet(e))throw e;else{revert(o);refused++}}}
+    for(const o of ch){const{error:e}=await sb.from('records').upsert(row(o));if(!e)b[o.k][o.id]=o.s;else if(isNet(e))throw e;else{revert(o);refused++}}}
   for(const o of del){const{data,error}=await sb.from('records').delete().eq('kind',o.k).eq('id',o.id).select('id');
     if(error){if(isNet(error))throw error;revert(o);refused++;continue}
     if(data&&data.length===0){const{data:still}=await sb.from('records').select('id').eq('kind',o.k).eq('id',o.id);if(still&&still.length){revert(o);refused++;continue}}
@@ -1377,7 +1379,7 @@ async function pull(){let all=[],from=0;
   for(;;){const{data,error}=await sb.from('records').select('kind,id,data').in('kind',KS).range(from,from+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;from+=1000}
   const b=base(),R={};for(const k of KS)R[k]={};for(const x of all)R[x.kind][x.id]=x.data;
   for(const k of['mf','mm','mv','md','mk']){const coll=KC[k],loc=new Map(S[coll].map(r=>[rid(k,r),r])),out=[];
-    for(const[id,d]of Object.entries(R[k])){const l=loc.get(id);if(!l&&b[k][id]!==undefined)continue;const pend=l&&b[k][id]!==undefined&&canon(l)!==b[k][id];out.push(pend?l:d);loc.delete(id)}
+    for(const[id,d]of Object.entries(R[k])){const l=loc.get(id);if(!l&&b[k][id]!==undefined)continue;const pend=l&&b[k][id]!==undefined&&canon(l)!==b[k][id];out.push(pend?l:same(l,d));loc.delete(id)}
     for(const[id,l]of loc)if(b[k][id]===undefined)out.push(l);
     S[coll]=out;b[k]={};for(const[id,d]of Object.entries(R[k]))b[k][id]=canon(d)}
   const rs=R.ms.main;let setChanged=false;
@@ -1487,7 +1489,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v3.8 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v3.9 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
