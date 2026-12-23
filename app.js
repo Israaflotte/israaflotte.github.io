@@ -874,7 +874,7 @@ async function ntOn(){const b=$('#ntOn');if(!navigator.onLine){toast('Connexion 
 async function ntDrop(){try{const s=ntS||(ntOk()&&Notification.permission==='granted'?(await ntSub()).s:null);if(s){try{await Promise.race([ntCall({a:'unsub',endpoint:s.endpoint}),new Promise(r=>setTimeout(r,2500))])}catch(e){}await s.unsubscribe()}}catch(e){}ntS=null}
 /* garde l'abonnement à jour (le navigateur peut le renouveler) */
 async function ntKeep(){try{if(!user||!ntOk()||Notification.permission!=='granted'||!navigator.onLine||Date.now()-(S.ntT||0)<2*864e5)return;const{s}=await ntSub();ntS=s;if(!s)return;await ntCall({a:'sub',sub:s.toJSON(),prefs:ntPr()});S.ntT=Date.now();persist()}catch(e){}}
-function goTo(k){if(!user&&sb)return;if(k==='vid'){go('maint');mShow('ech')}else if(k==='doc'){go('maint');mShow('docs')}else if(k==='pan'){go('maint');mShow('pan')}else if(k==='stk'){go('maint');mShow('stk')}else if(k==='rel'){vhTab='e';openVeh(null)}else go('home')}
+function goTo(k){if(!user&&sb)return;if(k==='vid'){go('maint');mShow('ech')}else if(k==='doc'){go('maint');mShow('docs')}else if(k==='pan'){go('maint');mShow('pan')}else if(k==='stk'){go('maint');mShow('stk')}else if(k==='rel'){vhTab='e';openVeh(null)}else{go('home');if(k==='rap')setTimeout(rjOpen,pulledOnce?150:1800)}}
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.go)goTo(e.data.go)});
 
 /* =============== COMPTES / CHAUFFEURS =============== */
@@ -1036,19 +1036,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('sp
 const GEN={1:'Véhicule de tourisme',2:'Camion',3:'Camionnette',4:'Autocar / autobus',5:'Tracteur routier',6:'Autre tracteur',7:'Véhicule spécial',8:'Remorque / semi-remorque',9:'Motocycle'};
 function matInf(m){const x=/^\d{1,6}[\s-]+([1-9])(\d\d)[\s-]+(\d\d)$/.exec(String(m).trim());if(!x)return{};const y=+x[2],n=new Date().getFullYear()%100;return{g:GEN[x[1]]||'',a:String((y>n?1900:2000)+y),w:x[3]}}
 let lgN=null;function logoN(){return lgN||(lgN=new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#0b2545';x.fillRect(0,0,c.width,c.height);ok({u:c.toDataURL('image/png'),r:c.width/c.height})};i.onerror=no;i.src=LOGO}))}
-async function makeA4(m){if(!window.jspdf)throw new Error('Module PDF non chargé');const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,X=14,CW=W-2*X,N=[11,37,69],G=[97,112,137],L=[176,187,203];
-  const D=vhData(m),v=D.v||{},st=D.st,R=vRef(m),I=matInf(m),nd=new Date(),hm=x=>pad(x.getHours())+':'+pad(x.getMinutes()),no='—';
+async function a4Kit(ref){if(!window.jspdf)throw new Error('Module PDF non chargé');const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,X=14,CW=W-2*X,N=[11,37,69],G=[97,112,137],L=[176,187,203],SY=H-53,nd=new Date(),hm=x=>pad(x.getHours())+':'+pad(x.getMinutes());
   const F=(b,z,c)=>{doc.setFont('helvetica',b?'bold':'normal');doc.setFontSize(z);doc.setTextColor(...(c||N))};
   try{const l=await logoN(),h=18;doc.addImage(l.u,'PNG',X,10,h*l.r,h)}catch(e){}
   F(1,14);pdT(doc,S.set.soc||'',X+24,17.5);F(0,9,G);doc.text('Parc automobile',X+24,23);
-  F(0,8.6,G);doc.text('Réf. : FV-'+key(m)+'-'+today().replace(/-/g,''),W-X,15,{align:'right'});doc.text('Éditée le '+fd(today())+' à '+hm(nd),W-X,19.8,{align:'right'});
+  F(0,8.6,G);doc.text('Réf. : '+ref,W-X,15,{align:'right'});doc.text('Édité le '+fd(today())+' à '+hm(nd),W-X,19.8,{align:'right'});
   if(user&&S.myNom){if(AR.test(S.myNom)){const i=arI('Par : '+S.myNom,8.6,colH(G));doc.addImage(i.u,'PNG',W-X-i.w,22,i.w,i.h)}else doc.text('Par : '+S.myNom,W-X,24.6,{align:'right'})}
   doc.setDrawColor(...N);doc.setLineWidth(.7);doc.line(X,31,W-X,31);
+  const T=o=>aT(doc,{theme:'grid',margin:{left:X,right:X,top:16,bottom:16},...o,styles:{font:'helvetica',fontSize:9,cellPadding:{top:1.35,bottom:1.35,left:2.4,right:2.4},textColor:[20,30,45],lineColor:L,lineWidth:.2,valign:'middle',overflow:'linebreak'},headStyles:{fillColor:[226,232,241],textColor:N,fontStyle:'bold',fontSize:8.6},footStyles:{fillColor:[242,245,249],textColor:N,fontStyle:'bold',fontSize:8.8}});
+  const ttl=(t,y)=>{if(y>H-40){doc.addPage();y=20}F(1,10.5);doc.text(t,X,y);return y+2},nx=()=>doc.lastAutoTable.finalY+7.2,lb={fontStyle:'bold',fillColor:[242,245,249],textColor:N,cellWidth:36},K={0:lb,1:{cellWidth:CW/2-36},2:lb};
+  const obs=(t,y,red)=>{if(y>SY-15){doc.addPage();y=20}y=ttl(t,y);const bt=Math.min(SY-6,y+42);doc.setDrawColor(...L);doc.setLineWidth(.2);doc.rect(X,y,CW,bt-y);let q=y+5;if(red){F(1,9,[178,24,38]);pdT(doc,red,X+2.4,q);q+=6}
+    doc.setLineDashPattern([.4,1.1],0);doc.setDrawColor(150,162,180);for(q+=2;q<bt-2;q+=7)doc.line(X+3,q,W-X-3,q);doc.setLineDashPattern([],0)};
+  const sig=l=>{F(0,9,[20,30,45]);doc.text('Fait à ......................................, le ....... / ....... / ...............',X,SY);
+    const g=5,w=(CW-2*g)/3;l.forEach(([t,b],i)=>{const x=X+i*(w+g);doc.setDrawColor(...L);doc.setLineWidth(.25);doc.rect(x,SY+4,w,30);doc.setFillColor(242,245,249);doc.rect(x,SY+4,w,7,'FD');F(1,8.8);doc.text(t,x+w/2,SY+8.7,{align:'center'});F(0,7,G);doc.text(b,x+w/2,SY+14.6,{align:'center'})})};
+  const end=t=>{const np=doc.internal.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);F(0,7.4,G);doc.text(`${S.set.soc||''} · ${t}${lastOk?' · données au '+fd(iso(lastOk))+' '+hm(lastOk):''}`,X,H-9);doc.text('Page '+i+' / '+np,W-X,H-9,{align:'right'})}return doc.output('blob')};
+  return{doc,W,H,X,CW,N,G,SY,F,T,ttl,nx,K,obs,sig,end,hm,nd}}
+async function makeA4(m){const{doc,W,X,CW,G,F,T,ttl,nx,K,obs,sig,end}=await a4Kit('FV-'+key(m)+'-'+today().replace(/-/g,''));
+  const D=vhData(m),v=D.v||{},st=D.st,R=vRef(m),I=matInf(m),no='—';
   F(1,15);doc.text("FICHE D'IDENTIFICATION DU VÉHICULE",X,41);
   F(1,21);doc.text(m,X,53);F(0,10.5,G);doc.text(modF(v.mod)||'Modèle non renseigné',X,59.5);
   {const q=await qrOf(m),n=q.getModuleCount(),z=25,c=z/n,x=W-X-z,y=35;doc.setFillColor(0,0,0);for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))doc.rect(x+b*c,y+a*c,c+.03,c+.03,'F');F(0,6.6,G);doc.text('Scanner : fiche à jour',x+z/2,y+z+2.8,{align:'center'})}
-  const T=o=>aT(doc,{theme:'grid',margin:{left:X,right:X,bottom:16},...o,styles:{font:'helvetica',fontSize:9,cellPadding:{top:1.35,bottom:1.35,left:2.4,right:2.4},textColor:[20,30,45],lineColor:L,lineWidth:.2,valign:'middle',overflow:'linebreak'},headStyles:{fillColor:[226,232,241],textColor:N,fontStyle:'bold',fontSize:8.6}});
-  const ttl=(t,y)=>{F(1,10.5);doc.text(t,X,y);return y+2},nx=()=>doc.lastAutoTable.finalY+7.2,lb={fontStyle:'bold',fillColor:[242,245,249],textColor:N,cellWidth:36},K={0:lb,1:{cellWidth:CW/2-36},2:lb};
   let y=ttl('1. Identification',69);
   T({startY:y,body:[['Matricule',m,'Marque et modèle',modF(v.mod)||no],['Genre *',I.g||no,'Année *',I.a||no],['N° de châssis',v.vin||'','1re mise en circul.',v.mec?fd(v.mec):''],['Carburant',carbOf(m)||no,'Réservoir',v.cap?fmt(v.cap)+' L':''],['Places assises',v.pl?String(v.pl):'','Kilométrage',D.ka.km!=null?fmt(D.ka.km)+' km'+(D.ka.date?' au '+fd(D.ka.date):''):no]],columnStyles:K});
   if(I.g){F(0,7,G);doc.text("* D'après le matricule : vérifier sur la carte grise.",X,doc.lastAutoTable.finalY+3.2)}
@@ -1061,13 +1069,39 @@ async function makeA4(m){if(!window.jspdf)throw new Error('Module PDF non charg�
    for(const t of DT.filter(t=>t!=='Autre'))if(has(t))for(const x of D.docs.filter(x=>x.d.type===t))rows.push(x);else rows.push(t);rows.push(...D.docs.filter(x=>!DT.includes(x.d.type)||x.d.type==='Autre'));
    T({startY:y,head:[['Document','N° / référence','Organisme','Délivré le','Expire le','État']],body:rows.map(x=>typeof x==='string'?[x,'','','','','Non enregistré']:[dLab(x.d),x.d.ref||'',x.d.org||'',x.d.dem?fd(x.d.dem):'',x.d.dexp?fd(x.d.dexp):'',x.lvl?DST[x.lvl]:x.d.dexp?'Valide':'Enregistré']),columnStyles:{0:{fontStyle:'bold',cellWidth:38},3:{cellWidth:23,halign:'center'},4:{cellWidth:23,halign:'center'},5:{cellWidth:31,halign:'center'}},
     didParseCell:d=>{if(d.section!=='body'||d.column.index!==5)return;const t=d.cell.raw,s=d.cell.styles;if(t==='Expiré'||t===DST[3]){s.textColor=[178,24,38];s.fontStyle='bold'}else if(t==='Urgent'||t==='À renouveler'){s.textColor=[150,82,0];s.fontStyle='bold'}else if(t==='Non enregistré')s.textColor=G}})}
-  y=nx();const SY=H-53;if(y>SY-15){doc.addPage();y=20}y=ttl('5. Observations',y);{const pc=panCur(m),bt=Math.min(SY-6,y+42);doc.setDrawColor(...L);doc.setLineWidth(.2);doc.rect(X,y,CW,bt-y);let q=y+5;
-   if(pc){F(1,9,[178,24,38]);pdT(doc,'En panne depuis le '+fd(pc.date)+(pc.op?' : '+pc.op:'')+(pc.prest?' ('+pc.prest+')':''),X+2.4,q);q+=6}
-   doc.setLineDashPattern([.4,1.1],0);doc.setDrawColor(150,162,180);for(q+=2;q<bt-2;q+=7)doc.line(X+3,q,W-X-3,q);doc.setLineDashPattern([],0)}
-  F(0,9,[20,30,45]);doc.text('Fait à ......................................, le ....... / ....... / ...............',X,SY);
-  {const g=5,w=(CW-2*g)/3;['Le chauffeur','Le responsable du parc','La direction'].forEach((t,i)=>{const x=X+i*(w+g);doc.setDrawColor(...L);doc.setLineWidth(.25);doc.rect(x,SY+4,w,30);doc.setFillColor(242,245,249);doc.rect(x,SY+4,w,7,'FD');F(1,8.8);doc.text(t,x+w/2,SY+8.7,{align:'center'});F(0,7,G);doc.text(i?'Nom, signature et cachet':'Nom et signature',x+w/2,SY+14.6,{align:'center'})})}
-  const np=doc.internal.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);F(0,7.4,G);doc.text(`${S.set.soc||''} · ${m}${lastOk?' · données au '+fd(iso(lastOk))+' '+hm(lastOk):''}`,X,H-9);doc.text('Page '+i+' / '+np,W-X,H-9,{align:'right'})}
-  return doc.output('blob')}
+  {const pc=panCur(m);obs('5. Observations',nx(),pc&&'En panne depuis le '+fd(pc.date)+(pc.op?' : '+pc.op:'')+(pc.prest?' ('+pc.prest+')':''))}
+  sig([['Le chauffeur','Nom et signature'],['Le responsable du parc','Nom, signature et cachet'],['La direction','Nom, signature et cachet']]);return end(m)}
+/* rapport journalier du parc : memes alertes que la notification de 7 h 30 + activite de la journee */
+const JRS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],rjD=()=>{const n=new Date();return n.getHours()<12?addD(today(),-1):today()};
+function rjPts(){const o=[],P=l=>l>=3?'Urgente':l===2?'Haute':'À prévoir',a=(r,m,t,x,l)=>o.push({r,m,t,x,l,p:P(l)});
+  for(const r of pans().filter(panOpen).filter(r=>isMine(r.mat)).sort((x,y)=>x.date.localeCompare(y.date)))a('Panne',r.mat,`En panne depuis le ${fd(r.date)}${panJ(r)?' ('+jT(panJ(r))+')':''}${r.op?(AR.test(r.op)?'\n':' : ')+r.op:''}`,r.prest?'Suivre la réparation ('+r.prest+')':'Suivre la réparation',3);
+  for(const {m,s} of ech().filter(r=>r.s.lvl>0))a('Vidange',m,s.kmw?s.why:s.rest!=null?(s.rest<0?'Dépassée de '+fmt(-s.rest)+' km':'Reste '+fmt(s.rest)+' km')+(s.next!=null?', prévue à '+fmt(s.next)+' km':''):s.why+(s.lv&&s.lv.pdate?' : '+fd(s.lv.pdate):''),s.kmw?'Saisir le kilométrage':'Faire la vidange',s.lvl);
+  for(const x of docAlerts().filter(x=>isMine(x.d.mat)))a('Document',x.d.mat,`${dLab(x.d)} : ${dTxt(x.n)} (${fd(x.d.dexp)})`,'Renouveler',x.lvl);
+  for(const x of relevs(3))a('Relève',x.v.mat,`Le ${fd(x.r.next)}, prise de service :\n${x.v.drv[1-x.r.w].n}`,'Préparer la relève',x.r.left<=1?3:1);
+  for(const x of stkAl())a('Stock',x.a.nom,x.q<=0?'Stock épuisé':'Reste '+skQ(x)+(x.a.min?', minimum '+fmt(x.a.min)+' '+x.a.u:''),'Réapprovisionner',x.lvl>1?3:1);
+  return o.sort((x,y)=>y.l-x.l)}
+async function makeRJ(d){const{doc,W,X,CW,G,F,T,ttl,nx,K,obs,sig,end,hm,nd}=await a4Kit('RJ-'+d.replace(/-/g,''));
+  const ms=allMats(),pts=rjPts(),f=S.fuel.filter(r=>r.date===d&&isMine(r.mat)).sort((a,b)=>(a.heure||'').localeCompare(b.heure||'')),mt=S.maint.filter(r=>r.date===d&&isMine(r.mat)),rp=S.maint.filter(r=>isPan(r)&&r.rem===d&&isMine(r.mat)),pn=new Set(pans().filter(panOpen).filter(r=>isMine(r.mat)).map(r=>key(r.mat))).size;
+  const inM=r=>r.date>=d.slice(0,7)+'-01'&&r.date<=d&&isMine(r.mat),tf=sum(f,r=>r.mnt),tm=sum(mt,r=>r.cout),cum=sum(S.fuel.filter(inM),r=>r.mnt)+sum(S.maint.filter(inM),r=>r.cout),inc=aComp().filter(r=>isMine(r.mat)).length+S.maint.filter(r=>kmA(r)&&isMine(r.mat)).length,urg=pts.filter(p=>p.l>=3).length,who=r=>whoN(r.by).replace(/@.*/,''),sg=(n,t)=>n+' '+t+(n>1?'s':'');
+  F(1,15);doc.text('RAPPORT JOURNALIER DU PARC AUTOMOBILE',X,41);F(0,11,G);{const x=dObj(d);doc.text('Journée du '+JRS[x.getDay()]+' '+x.getDate()+' '+MOIS[x.getMonth()]+' '+x.getFullYear(),X,47.5)}
+  T({startY:52,theme:'plain',body:[['Destinataire :','La direction'],['Émetteur :','Le responsable du parc automobile'],['Objet :','Activité de la journée et points à surveiller']],columnStyles:{0:{fontStyle:'bold',cellWidth:27}},didParseCell:x=>{x.cell.styles.cellPadding={top:.7,bottom:.7,left:0,right:2};x.cell.styles.lineWidth=0}});
+  let y=ttl('1. Synthèse',nx()+1);
+  T({startY:y,body:[['Véhicules du parc',String(ms.length),'En panne',pn?String(pn):'Aucun'],['Disponibilité',ms.length?fmt((ms.length-pn)/ms.length*100,pn?1:0)+' % ('+(ms.length-pn)+' véhicules)':'—','Points à surveiller',pts.length?pts.length+(urg?' dont '+sg(urg,'urgent'):''):'Aucun'],['Pleins',f.length?f.length+' · '+fmt(sum(f,lit),1)+' L':'Aucun','Interventions',mt.length?String(mt.length):'Aucune'],['Dépenses du jour',fmt(tf+tm)+' DA','Cumul du mois',fmt(cum)+' DA'],...(inc?[['Saisies à compléter',{content:sg(inc,'opération')+' sans montant ou sans kilométrage',colSpan:3}]]:[])],columnStyles:K});
+  const nil=(t,y)=>T({startY:y,body:[[t]],didParseCell:x=>{x.cell.styles.textColor=G}});
+  y=ttl('2. Points à surveiller (situation au '+fd(today())+' à '+hm(nd)+')',nx());
+  if(!pts.length)nil('Néant. Aucune panne, vidange, relève, aucun document ni article de stock à signaler.',y);else T({startY:y,rowPageBreak:'avoid',head:[['N°','Rubrique','Véhicule / article','Constat','Action à prévoir','Priorité']],body:pts.map((p,i)=>[String(i+1),p.r,p.m,p.t,p.x,p.p]),columnStyles:{0:{cellWidth:10,halign:'center'},1:{cellWidth:20},2:{cellWidth:31,fontStyle:'bold'},4:{cellWidth:36},5:{cellWidth:19,halign:'center'}},
+    didParseCell:x=>{if(x.section==='body'&&x.column.index===5){const s=x.cell.styles;if(x.cell.raw==='Urgente'){s.textColor=[178,24,38];s.fontStyle='bold'}else if(x.cell.raw==='Haute'){s.textColor=[150,82,0];s.fontStyle='bold'}}}});
+  y=ttl('3. Carburant du '+fd(d),nx());
+  if(!f.length)nil('Néant. Aucun plein enregistré pour cette journée.',y);else T({startY:y,rowPageBreak:'avoid',head:[['Matricule','Modèle','Chauffeur','Km','Litres','Montant (DA)','Saisi par']],body:f.map(r=>[r.mat,modOf(r.mat)||'—',drvOf(r)||'—',r.km!=null?fmt(r.km):'—',lit(r)!=null?fmt(lit(r),1):'—',r.mnt!=null?fmt(r.mnt):'En attente',who(r)]),foot:[['TOTAL','','','',fmt(sum(f,lit),1),fmt(tf),'']],columnStyles:{0:{cellWidth:33,fontStyle:'bold'},3:{cellWidth:19,halign:'right'},4:{cellWidth:16,halign:'right'},5:{cellWidth:24,halign:'right'}}});
+  y=ttl('4. Entretien et pannes du '+fd(d),nx());
+  const em=[...mt.map(r=>[r.mat,mLabT(r),r.km!=null?fmt(r.km):kmA(r)?'En attente':'—',r.prest||'—',r.cout!=null?fmt(r.cout):'—',who(r)]),...rp.map(r=>[r.mat,'Remis en service'+(r.cout!=null&&r.date!==d?' (coût '+fmt(r.cout)+' DA)':'')+(r.op?(AR.test(r.op)?'\n':' : ')+r.op:''),'—',r.prest||'—','—',who(r)])];
+  if(!em.length)nil('Néant. Aucune intervention enregistrée pour cette journée.',y);else T({startY:y,rowPageBreak:'avoid',head:[['Matricule','Opération','Km','Prestataire','Coût (DA)','Saisi par']],body:em,foot:[['TOTAL','','','',fmt(tm),'']],columnStyles:{0:{cellWidth:33,fontStyle:'bold'},2:{cellWidth:20,halign:'right'},3:{cellWidth:32},5:{cellWidth:26},4:{cellWidth:22,halign:'right'}}});
+  obs('5. Observations et décisions',nx());sig([['Établi par','Nom et signature'],['Vérifié par','Nom, signature et cachet'],['Approuvé par','Nom, signature et cachet']]);return end('Rapport journalier du '+fd(d))}
+let rjOn=false;
+async function rjOpen(){if(myMats){goTo('home');return}const n=rjPts(),u=n.filter(p=>p.l>=3).length;
+  const a=await ask('Rapport journalier',n.length?`${n.length} point${n.length>1?'s':''} à surveiller${u?', dont '+u+' urgent'+(u>1?'s':''):''}.`:'Aucun point à surveiller.',[['Imprimer / envoyer (PDF)','ok','primary'],['Annuler','no']],`<div class="fld"><label for="rjJ">Activité de la journée du</label><input type="date" id="rjJ" value="${rjD()}" max="${today()}"><div class="hint">Le matin, la journée de la veille est proposée.</div></div>`);
+  if(a.v!=='ok'||rjOn)return;const d=a.rjJ||rjD();rjOn=true;try{await share(await makeRJ(d),`rapport_journalier_${d.replace(/-/g,'')}.pdf`)}catch(x){toast(x.message||'PDF impossible',true)}rjOn=false}
+document.addEventListener('click',e=>{if(e.target.closest('[data-rj]'))rjOpen()});
 function makeFiche(m){if(!window.jspdf)throw new Error('Module PDF non chargé');const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),W=210,H=297,D=vhData(m),v=D.v||{},cs=D.cs;
   doc.setFillColor(11,37,69);doc.rect(0,0,W,30,'F');doc.setFillColor(27,98,196);doc.rect(0,30,W,1.4,'F');
   try{const ip=doc.getImageProperties(LOGO);doc.addImage(LOGO,'PNG',12,6,18*ip.width/ip.height,18)}catch(e){}
@@ -1090,7 +1124,7 @@ function makeFiche(m){if(!window.jspdf)throw new Error('Module PDF non chargé')
   return doc.output('blob')}
 
 /* =============== ACCUEIL =============== */
-function renderHome(){renderSpark();{const n=allMats().length;$('#hVehS').textContent=myMats&&n===1?'Mon véhicule · '+allMats()[0]:`${n} véhicule${n>1?'s':''} · historique, conso, coûts, QR`}const[a,b]=range('m'),f=S.fuel.filter(r=>r.date>=a&&r.date<=b),m=S.maint.filter(r=>r.date>=a&&r.date<=b);
+function renderHome(){$('#hRj').hidden=$('#rRj').hidden=!!myMats;renderSpark();{const n=allMats().length;$('#hVehS').textContent=myMats&&n===1?'Mon véhicule · '+allMats()[0]:`${n} véhicule${n>1?'s':''} · historique, conso, coûts, QR`}const[a,b]=range('m'),f=S.fuel.filter(r=>r.date>=a&&r.date<=b),m=S.maint.filter(r=>r.date>=a&&r.date<=b);
   const tf=sum(f,r=>r.mnt),tm=sum(m,r=>r.cout);
   $('#hMon').textContent=`Dépenses de ${MOIS[new Date().getMonth()]}`;$('#hTot').innerHTML=`${fmt(tf+tm)} <span>DA</span>`;
   $('#hSub').textContent=`${f.length} plein${f.length>1?'s':''} · ${m.length} intervention${m.length>1?'s':''}`;
@@ -1270,8 +1304,8 @@ function arI(t,pt,col,bold){const k=5,c=document.createElement('canvas'),x=c.get
   x.font=f;x.fillStyle=col;x.textBaseline='middle';x.direction=/^[^A-Za-z\u0590-\u08ff]*[\u0590-\u08ff]/.test(t)?'rtl':'ltr';x.textAlign='left';x.fillText(t,2*k,h/2);return{u:c.toDataURL('image/png'),w:w/k*.3528,h:h/k*.3528}}
 const colH=c=>Array.isArray(c)?'#'+c.map(v=>Number(v).toString(16).padStart(2,'0')).join(''):typeof c==='number'?`rgb(${c},${c},${c})`:c||'#1f2937';
 function pdT(doc,t,x,y){if(!AR.test(t)){doc.text(t,x,y);return}const pt=doc.getFontSize(),i=arI(t,pt,doc.getTextColor(),doc.getFont().fontStyle==='bold');doc.addImage(i.u,'PNG',x-.7,y-i.h*.64,i.w,i.h,undefined,'FAST')}
-function aT(doc,o){const p=o.didParseCell,q=o.didDrawCell;doc.autoTable({showFoot:'lastPage',...o,didParseCell:d=>{if(d.section!=='body'){const c=(o.columnStyles||{})[d.column.index];if(c&&c.halign&&d.cell.colSpan<2)d.cell.styles.halign=c.halign}if(p)p(d);const t=d.cell.text.join(' ');if(AR.test(t)){const s=d.cell.styles;d.cell._ar=arI(t,s.fontSize,colH(s.textColor),s.fontStyle==='bold');d.cell.text=[''];s.minCellWidth=Math.min(46,d.cell._ar.w+6)}},
-  didDrawCell:d=>{if(q)q(d);const i=d.cell._ar;if(!i)return;const k=Math.min(1,(d.cell.width-3)/i.w),w=i.w*k,h=i.h*k,al=d.cell.styles.halign;doc.addImage(i.u,'PNG',al==='right'?d.cell.x+d.cell.width-w-2:al==='center'?d.cell.x+(d.cell.width-w)/2:d.cell.x+2,d.cell.y+(d.cell.height-h)/2,w,h,undefined,'FAST')}})}
+function aT(doc,o){const p=o.didParseCell,q=o.didDrawCell;doc.autoTable({showFoot:'lastPage',...o,didParseCell:d=>{if(d.section!=='body'){const c=(o.columnStyles||{})[d.column.index];if(c&&c.halign&&d.cell.colSpan<2)d.cell.styles.halign=c.halign}if(p)p(d);const t=d.cell.text.join(' ');if(AR.test(t)&&d.cell.text.length>1){const s=d.cell.styles;d.cell._al=d.cell.text.map(x=>arI(x,s.fontSize,colH(s.textColor),s.fontStyle==='bold'));d.cell.text=[''];s.minCellHeight=d.cell._al.reduce((a,i)=>a+i.h*.82,0)+2.4}else if(AR.test(t)){const s=d.cell.styles;d.cell._ar=arI(t,s.fontSize,colH(s.textColor),s.fontStyle==='bold');d.cell.text=[''];s.minCellWidth=Math.min(46,d.cell._ar.w+6)}},
+  didDrawCell:d=>{if(q)q(d);if(d.cell._al){const L=d.cell._al,H=L.reduce((a,i)=>a+i.h*.82,0);let y=d.cell.y+(d.cell.height-H)/2;for(const i of L){const k=Math.min(1,(d.cell.width-3)/i.w);doc.addImage(i.u,'PNG',d.cell.x+2,y-i.h*.09+i.h*(1-k)/2,i.w*k,i.h*k,undefined,'FAST');y+=i.h*.82}return}const i=d.cell._ar;if(!i)return;const k=Math.min(1,(d.cell.width-3)/i.w),w=i.w*k,h=i.h*k,al=d.cell.styles.halign;doc.addImage(i.u,'PNG',al==='right'?d.cell.x+d.cell.width-w-2:al==='center'?d.cell.x+(d.cell.width-w)/2:d.cell.x+2,d.cell.y+(d.cell.height-h)/2,w,h,undefined,'FAST')}})}
 const GRP=(l,f,n,sub,fill)=>{const g=rGrp();if(!g)return l.map(f);const st={fontStyle:'bold',fillColor:fill,textColor:[11,37,69]};return groups(l,g).flatMap(x=>[...x.l.map(f),sub(x.l).map((c,i)=>({content:i?c:'Sous-total · '+x.lab,styles:i?st:{...st,halign:'left'},...(i?{}:{colSpan:n})}))])};
 function makePdf(l){if(!window.jspdf)throw new Error('Module PDF non chargé');if(rM==='docs'||rM==='veh')return makePdf2(l);const{jsPDF}=window.jspdf;const fu=rM==='fuel',pa=rM==='pan',sm=rSum(),po=fu||sm;
   const doc=new jsPDF({unit:'mm',format:'a4',orientation:po?'portrait':'landscape'});const W=po?210:297,H=po?297:210;
@@ -1559,7 +1593,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v4.1 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v4.2 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}

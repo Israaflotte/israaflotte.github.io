@@ -1,4 +1,4 @@
-const C='fleet-mobile-v26';
+const C='fleet-mobile-v27';
 const A=['./','./index.html','./app.js','./theme.js','./lib/supabase.js','./lib/qrcode.js','./lib/jsQR.js','./manifest.webmanifest','./lib/xlsx.full.min.js','./lib/jspdf.umd.min.js','./lib/jspdf.plugin.autotable.min.js','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/icon-180.png','./fonts/inter.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
 });
 
 self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(x){d={body:e.data&&e.data.text()}}
-  e.waitUntil(self.registration.showNotification(d.title||'Fleet Control',{body:d.body||'',icon:'./icons/icon-192.png',badge:'./icons/badge-96.png',tag:'fleet-alertes',renotify:true,lang:'fr',data:{go:d.go||'home'}}))});
-self.addEventListener('notificationclick',e=>{e.notification.close();const g=(e.notification.data&&e.notification.data.go)||'home';
+  e.waitUntil(self.registration.showNotification(d.title||'Fleet Control',{body:d.body||'',icon:'./icons/icon-192.png',badge:'./icons/badge-96.png',tag:'fleet-alertes',renotify:true,lang:'fr',actions:[{action:'rap',title:'Rapport A4'}],data:{go:d.go||'home'}}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();const g=e.action==='rap'?'rap':(e.notification.data&&e.notification.data.go)||'home';
   e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(async l=>{for(const c of l){try{await c.focus();c.postMessage({go:g});return}catch(x){}}
     return clients.openWindow('./?go='+g)}))});
