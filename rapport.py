@@ -16,6 +16,7 @@ from bidi.algorithm import get_display
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 pdfmetrics.registerFont(TTFont('DJ', os.path.join(ICI, 'DejaVuSans.ttf')))
+FLT, LIEU = 'EL ISRAA Flotte', 'Hassi Messaoud'
 TZ = timezone(timedelta(hours=1))  # Alger
 
 # ---------------------------------------------------------------- lecture
@@ -232,7 +233,7 @@ class Fin(Flowable):
         c = s.canv; bas = 45 * mm; c.setFillColor(N); c.setFont('Helvetica-Bold', 10.5); y = s.h - 6 * mm; c.drawString(0, y, f'{s.n}. Observations et décisions')
         t = y - 2 * mm; b = max(bas, t - 44 * mm); c.setStrokeColor(L); c.setLineWidth(.5); c.rect(0, b, CW, t - b); c.setDash(1, 3); q = t - 7 * mm
         while q > b + 2 * mm: c.line(3 * mm, q, CW - 3 * mm, q); q -= 7 * mm
-        c.setDash(); c.setFillColor(C.HexColor('#141e2d')); c.setFont('Helvetica', 9); c.drawString(0, 38 * mm, 'Fait à ......................................, le ....... / ....... / ...............')
+        c.setDash(); c.setFillColor(C.HexColor('#141e2d')); c.setFont('Helvetica', 9); c.drawString(0, 38 * mm, f'Fait à {LIEU}, le ....... / ....... / ...............')
         g = 5 * mm; w = (CW - 2 * g) / 3
         for i, (a, z) in enumerate((('Établi par', 'Nom et signature'), ('Vérifié par', 'Nom, signature et cachet'), ('Approuvé par', 'Nom, signature et cachet'))):
             x = i * (w + g); c.rect(x, 2 * mm, w, 32 * mm); c.setFillColor(LB); c.rect(x, 27 * mm, w, 7 * mm, fill=1); c.setFillColor(N); c.setFont('Helvetica-Bold', 8.8); c.drawCentredString(x + w / 2, 29.3 * mm, a); c.setFillColor(G); c.setFont('Helvetica', 7); c.drawCentredString(x + w / 2, 23.3 * mm, z)
@@ -249,9 +250,9 @@ def faire(o, sortie, auj, maint):
     n = [0]
     def ti(t): n[0] += 1; return Paragraph(tx(f'{n[0]}. {t}'), H2)
     sec = lambda t, *c: [KeepTogether([ti(t), *c])] if len(c) == 1 and isinstance(c[0], Table) and len(c[0]._cellvalues) < 14 else [ti(t), *c]
-    E = [Paragraph('RAPPORT JOURNALIER DU PARC AUTOMOBILE', sty(fontName='Helvetica-Bold', fontSize=15, leading=19, textColor=N)), Paragraph(tx('Journée du ' + long_), sty(fontSize=11, leading=15, textColor=G, spaceAfter=5))]
-    E.append(Table([[P(a, B), P(b)] for a, b in (('Destinataire :', 'La direction'), ('Émetteur :', 'Le responsable du parc automobile'), ('Objet :', 'Activité de la journée et points à surveiller' + (', bilan de la semaine' if dim else '')))], colWidths=[27 * mm, CW - 27 * mm], style=TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5)])))
-    E += sec('Synthèse', kv([('Véhicules du parc', str(nv), 'En panne', str(npan) if npan else 'Aucun'), ('Disponibilité', f'{fmt((nv - npan) / max(nv, 1) * 100, 1 if npan else 0)} % ({nv - npan} véhicules)', 'Points à surveiller', f'{len(pts)}' + (f' dont {pl(urg, "urgent")}' if urg else '') if pts else 'Aucun'),
+    E = [Paragraph('RAPPORT JOURNALIER DE LA FLOTTE', sty(fontName='Helvetica-Bold', fontSize=15, leading=19, textColor=N)), Paragraph(tx('Journée du ' + long_), sty(fontSize=11, leading=15, textColor=G, spaceAfter=5))]
+    E.append(Table([[P(a, B), P(b)] for a, b in (('Destinataire :', 'La direction'), ('Émetteur :', f'{FLT}, {LIEU}'), ('Objet :', 'Activité de la journée et points à surveiller' + (', bilan de la semaine' if dim else '')))], colWidths=[27 * mm, CW - 27 * mm], style=TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5)])))
+    E += sec('Synthèse', kv([('Véhicules', str(nv), 'En panne', str(npan) if npan else 'Aucun'), ('Disponibilité', f'{fmt((nv - npan) / max(nv, 1) * 100, 1 if npan else 0)} % ({nv - npan} véhicules)', 'Points à surveiller', f'{len(pts)}' + (f' dont {pl(urg, "urgent")}' if urg else '') if pts else 'Aucun'),
         ('Pleins', f'{len(f)} · {fmt(Lt, 1)} L' if f else 'Aucun', 'Interventions', str(len(m)) if m else 'Aucune'), ('Dépenses du jour', da(jr['tot']), 'Cumul du mois', da(mois['tot'])), ('Depuis hier', f'{pl(len(regl), "point réglé", "points réglés")} · {pl(len(neuf), "nouveau", "nouveaux")} · {encours} toujours en cours')]))
     pr = lambda l: P('Urgente', sty(fontName='Helvetica-Bold', textColor=RED, alignment=1)) if l >= 3 else P('Haute', sty(fontName='Helvetica-Bold', textColor=ORG, alignment=1)) if l == 2 else P('À prévoir', CE)
     NK = {p['i'] for p in neuf}
@@ -288,7 +289,7 @@ def faire(o, sortie, auj, maint):
         if top: E += [Spacer(1, 6), tab(['Plus fortes dépenses de la semaine', 'Modèle', 'Montant (DA)', 'Part'], [[parc.lab.get(k, k), parc.mod(k) or '—', fmt(v), f"{fmt(v / c['tot'] * 100)} %"] for v, k in top], [62, 50, 40, 30], 'llrr')]
         sem = (c, p, ok, a1, b1, ec)
     if ctl:
-        cou = lambda t, l: 'Tout le parc' if t.startswith('Véhicules') and len(l) >= nv else ('\n' if ' : ' in l[0] else ', ').join(l[:5]) + (f' et {len(l) - 5} autre{"s" if len(l) > 6 else ""}' if len(l) > 5 else '')
+        cou = lambda t, l: 'Toute la flotte' if t.startswith('Véhicules') and len(l) >= nv else ('\n' if ' : ' in l[0] else ', ').join(l[:5]) + (f' et {len(l) - 5} autre{"s" if len(l) > 6 else ""}' if len(l) > 5 else '')
         E += sec('Données à compléter ou à vérifier', tab(['Contrôle', 'Nombre', 'Détail', 'Action'], [[t, str(len(l)), cou(t, l), x] for t, l, x in ctl], [44, 16, 87, 35], 'lcll'))
     E += [Spacer(1, 6), Fin(n[0] + 1)]
     logo = os.path.join(ICI, 'logo.png'); from reportlab.lib.utils import ImageReader; im = ImageReader(logo); iw, ih = im.getSize()
@@ -301,7 +302,7 @@ def faire(o, sortie, auj, maint):
                 s.__dict__.update(d); s.setFillColor(G); s.setFont('Helvetica', 7.4); s.drawString(X, 9 * mm, f"{S['soc']} · Rapport journalier du {fd(h)} · données au {fd(j)} {maint}"); s.drawRightString(W - X, 9 * mm, f'Page {i + 1} / {len(s._p)}'); super().showPage()
             super().save()
     def tete(c, d):
-        c.drawImage(im, X, H - 28 * mm, 18 * mm * iw / ih, 18 * mm, mask='auto'); c.setFillColor(N); c.setFont('Helvetica-Bold', 14); c.drawString(X + 24 * mm, H - 17.5 * mm, S['soc'] or ''); c.setFillColor(G); c.setFont('Helvetica', 9); c.drawString(X + 24 * mm, H - 23 * mm, 'Parc automobile')
+        c.drawImage(im, X, H - 28 * mm, 18 * mm * iw / ih, 18 * mm, mask='auto'); c.setFillColor(N); c.setFont('Helvetica-Bold', 14); c.drawString(X + 24 * mm, H - 17.5 * mm, S['soc'] or ''); c.setFillColor(G); c.setFont('Helvetica', 9); c.drawString(X + 24 * mm, H - 23 * mm, f'{FLT} · {LIEU}')
         c.setFont('Helvetica', 8.6); c.drawRightString(W - X, H - 15 * mm, 'Réf. : ' + ref); c.drawRightString(W - X, H - 19.8 * mm, f'Édité le {fd(j)} à {maint}'); c.setStrokeColor(N); c.setLineWidth(2); c.line(X, H - 31 * mm, W - X, H - 31 * mm)
     fr = lambda i, top: Frame(X, 15 * mm, CW, H - 15 * mm - top, 0, 0, 0, 0, id=i)
     doc = BaseDocTemplate(sortie, pagesize=A4, title=f'Rapport journalier {fd(h)}', author=S['soc'] or ''); doc.addPageTemplates([PageTemplate('p1', [fr('a', 35 * mm)], onPage=tete, autoNextPageTemplate='p2'), PageTemplate('p2', [fr('b', 15 * mm)])]); doc.build(E, canvasmaker=CV)
