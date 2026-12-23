@@ -250,6 +250,13 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
 .vlink{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;border:1px solid var(--line);background:var(--sf);border-radius:18px;padding:14px;text-align:left;box-shadow:0 1px 2px var(--sh)}
 .vlink i{width:40px;height:40px;border-radius:12px;background:var(--fuelS);color:var(--fuel);display:grid;place-items:center;flex:none}
 .vlink span{flex:1}.vlink b{display:block;font-size:15.5px}.vlink small{color:var(--mut);font-size:13px}.vlink em{font-style:normal;color:var(--mut);font-size:22px}
+.vlink.scl{background:var(--accS);border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}.vlink.scl i{background:var(--acc);color:var(--sf)}
+.scs{display:flex;align-items:center;gap:8px;margin:-4px 2px 14px;font-size:13px;color:var(--mut);font-weight:600}.scs i{width:9px;height:9px;border-radius:50%;background:var(--grnB);flex:none}.scs.off i{background:#e0a106}.scs.run i{background:var(--fuelB)}
+.sct{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sct .st{white-space:nowrap}
+.sdr{padding:12px 0;border-top:1px solid var(--line)}.sdr:first-child{border-top:0;padding-top:2px}.sdr:last-child{padding-bottom:2px}
+.sdr .hd{display:flex;align-items:center;gap:10px}.sdr .hd span:first-child{flex:1}.sdr .hd small{display:block;color:var(--mut);font-size:13px}
+.sdr .ph{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.sdr .ph button{width:84px;height:84px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--sf2);color:var(--mut);font-size:11.5px;font-weight:600}.sdr .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.sc2{display:grid;gap:10px;margin-top:16px}
 .it.v .ti{background:var(--fuelS);color:var(--fuel)}
 .back{border:0;background:none;color:var(--fuel);font-weight:700;font-size:15px;min-height:44px;padding:0 4px;margin:-6px 0 6px}
 .vh .vt{font-size:30px;font-weight:780;letter-spacing:-.5px;line-height:1.1;margin:2px 0 2px}
@@ -341,6 +348,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
     <button type="button" class="fuel" data-go="fuel"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></i><span><b>Nouveau plein</b><br><small>Station · km · montant</small></span></button>
     <button type="button" class="maint" data-go="maint"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></i><span><b>Nouvelle intervention</b><br><small>Vidange · filtres · réparation</small></span></button>
   </div>
+  <button type="button" class="vlink scl" data-scan="h"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg></i><span><b>Scanner un véhicule</b><small>Sa fiche à jour en un geste</small></span><em>›</em></button>
   <button type="button" class="vlink" id="hVeh"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.2-3.5h5.6L16 11"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg></i><span><b>Fiches véhicules</b><small id="hVehS">Historique, consommation, coûts, QR</small></span><em>›</em></button>
   <div class="qa2"><button type="button" id="hEq"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c0-3.6 2.6-6 6-6s6 2.4 6 6M16 5.2a3.4 3.4 0 0 1 0 5.6M18 14.6c1.9 .8 3 2.7 3 5.4"/></svg></i><span><b>Équipes 28/28</b><small id="hEqS">Chauffeurs et relèves</small></span></button><button type="button" class="p" data-newpan="1"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg></i><span><b>Signaler une panne</b><small id="hPaS">Aucune en cours</small></span></button></div>
   <h2>À surveiller</h2>
@@ -569,7 +577,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
   <h2>Données</h2>
   <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
-  <p class="foot">Fleet Control Mobile 3.9 · connexion obligatoire</p>
+  <p class="foot">Fleet Control Mobile 4.0 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>
