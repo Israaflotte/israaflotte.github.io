@@ -965,6 +965,46 @@ async function scanMat(){if(!navigator.mediaDevices||!navigator.mediaDevices.get
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-scan]');if(!b)return;const m=await scanMat();if(!m)return;if(b.dataset.scan==='h'){openScan(m);return}
   if(b.dataset.scan==='f'){FF.mat.value=m;$('#fAc').hidden=true;fCarbT=false;fHints();FF.km.focus()}else{MF.mat.value=m;$('#mAc').hidden=true;mPrefill();mHints();MF.km.focus()}
   toast(`Véhicule ${m}${findVeh(m)?'':' (nouveau matricule)'}`,!findVeh(m))});
+/* =============== LECTURE DU COMPTEUR PAR LA CAMÉRA : tout se passe dans le téléphone, aucune image envoyée =============== */
+let kmW=null,kmId=0,kmT=0,kmPg=null;const kmQ=new Map();
+function kmAsk(m,tr){clearTimeout(kmT);if(!kmW){kmW=new Worker('ocr1/km-worker.js');kmW.onmessage=e=>{const d=e.data;if(d.t==='p'){kmPg&&kmPg(d.k);return}const f=kmQ.get(d.id);if(f){kmQ.delete(d.id);f(d)}};
+    kmW.onerror=()=>{for(const f of kmQ.values())f({err:'module'});kmQ.clear();kmW=null}}
+  return new Promise(r=>{const id=++kmId;kmQ.set(id,r);kmW.postMessage({...m,id},tr||[])})}
+const kmFree=()=>{clearTimeout(kmT);kmT=setTimeout(()=>{if(kmW&&!kmQ.size){kmW.terminate();kmW=null}},9e4)};
+/* parmi les textes lus, garde le nombre plausible pour ce véhicule. p = dernier relevé, hi = maximum plausible, cy = centre du cadre */
+function kmPick(l,p,hi,cy){const o=[],inR=n=>p!=null&&n>=p&&n<=hi,add=(n,q,x)=>{if(n>=1&&n<KMX)o.push({n,q,x})};
+  for(const x of l){let t=x.s.replace(/\s/g,'');if(/\d:\d|°|%|km\/|\/h|\/l|x1000?|rpm|r\/min|1\/min/i.test(t))continue;const km=/km|kn$|kr$|ODO/i.test(t);
+    t=t.replace(/^.*ODO/i,'').replace(/[kK][mnr].*$/,'').replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/[mKk]+$/,'');
+    for(const m of t.matchAll(/\d+(?:[.,]\d)?(?!\d)/g)){const[a,dc]=m[0].split(/[.,]/);if(a.length<3||a.length>9)continue;const n=+a;
+      let q=x.c+(km?.5:0)-(dc!=null?.4:0)+Math.min(a.length,6)*.12-(cy?Math.min(1,Math.abs((x.y+x.Y)/2-cy)/cy)*.8:0);if(!km&&n<=280&&n%10===0)q-=1;add(n,q,x);
+      if(p!=null&&!inR(n))for(const L of new Set([String(p).length,String(hi).length]))if(a.length>L&&a.length<=L+3)for(const y of[+a.slice(0,L),+a.slice(-L)])if(inR(y))add(y,q-.6,x)}}
+  o.sort((a,b)=>inR(b.n)-inR(a.n)||b.q-a.q);return o[0]?{...o[0],ok:inR(o[0].n)}:null}
+async function scanKm(mat,date,ex){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.OffscreenCanvas||!window.DecompressionStream){toast('Lecture par caméra indisponible sur ce navigateur',true);return null}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){toast(e&&e.name==='NotAllowedError'?'Autorisez la caméra pour lire le compteur (réglages du téléphone)':'Caméra inaccessible',true);return null}
+  const{p,n}=kmNb(mat,date,ex),j=p?Math.max(0,daysTo(date)-daysTo(p.date)):0,hi=p?Math.min(p.km+1500*(j+1),n?n.km:KMX):null,lo=p?p.km:null;
+  const o=document.createElement('div');o.className='scan fuel';o.innerHTML='<video playsinline muted></video><div class="fr od"></div><div class="sb"><span id="kmS" role="status">Préparation…</span><div class="kp" id="kmP" hidden><i></i></div><button type="button" id="kmX">Annuler</button></div>';document.body.appendChild(o);navSoon();
+  const vd=o.querySelector('video'),fr=o.querySelector('.fr'),say=t=>{const e=o.querySelector('#kmS');if(e&&e.textContent!==t)e.textContent=t},cv=document.createElement('canvas'),cx=cv.getContext('2d');vd.srcObject=st;try{await vd.play()}catch(e){}
+  return new Promise(res=>{let done=false,hold=false,k=0,t0=0,V=new Map();const end=v=>{if(done)return;done=true;kmPg=null;st.getTracks().forEach(x=>x.stop());o.remove();navSoon();kmFree();res(v)},AIDE='Placez le kilométrage total (ODO) dans le cadre';
+    o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='kmX')end(null);else if(b.id==='kmO')end(+b.dataset.n);else if(b.id==='kmR'){o.querySelector('.kr').remove();fr.hidden=false;o.querySelector('.sb').hidden=false;vd.play().catch(()=>{});V=new Map();t0=performance.now();hold=false;loop()}});
+    const show=r=>{hold=true;vd.pause();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}const x=r.x,h=x.Y-x.y,a=Math.max(0,x.x-h*.8),b=Math.max(0,x.y-h*.7),w=Math.min(cv.width-a,x.X-x.x+h*1.6),g=Math.min(cv.height-b,h*2.4),c=document.createElement('canvas');c.width=w;c.height=g;c.getContext('2d').drawImage(cv,a,b,w,g,0,0,w,g);
+      const d=p?r.n-p.km:0,box=document.createElement('div');box.className='sb';box.innerHTML=`<div class="kr"><b id="kmN">${fmt(r.n)} km</b><small${r.ok||!p?'':' class="w"'}>${!p?'Premier relevé de ce véhicule : comparez avec le compteur':r.ok?`+${fmt(d)} km depuis le ${fd(p.date)}. Comparez avec l'image.`:`Très loin du dernier relevé (${fmt(p.km)} km). Vérifiez chaque chiffre.`}</small><button type="button" class="go" id="kmO" data-n="${r.n}">Utiliser ce kilométrage</button><button type="button" id="kmR">Reprendre</button></div>`;
+      box.querySelector('.kr').prepend(c);const w0=box.querySelector('.kr');fr.hidden=true;const sb=o.querySelector('.sb');sb.hidden=true;w0.style.cssText='position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))';o.appendChild(w0);w0.querySelector('#kmO').focus({preventScroll:true})};
+    const VAR=[[.35,1],[.7,0],[.35,0]];
+    const loop=async()=>{while(!done&&!hold){if(document.hidden||vd.readyState<2||!vd.videoWidth){await new Promise(r=>setTimeout(r,150));continue}
+        const a=vd.getBoundingClientRect(),f=fr.getBoundingClientRect(),z=Math.max(a.width/vd.videoWidth,a.height/vd.videoHeight),ox=a.left+(a.width-vd.videoWidth*z)/2,oy=a.top+(a.height-vd.videoHeight*z)/2;
+        const mx=f.width*.06,my=f.height*.22,x0=Math.max(0,(f.left-mx-ox)/z),y0=Math.max(0,(f.top-my-oy)/z),sw=Math.min(vd.videoWidth-x0,(f.width+2*mx)/z),sh=Math.min(vd.videoHeight-y0,(f.height+2*my)/z),q=Math.min(1,960/sw);
+        cv.width=Math.round(sw*q);cv.height=Math.round(sh*q);cx.imageSmoothingQuality='high';cx.drawImage(vd,x0,y0,sw,sh,0,0,cv.width,cv.height);
+        const bm=await createImageBitmap(cv),[px,gr]=VAR[k++%3],d=await kmAsk({bm,side:640,px,gr},[bm]);if(done||hold)return;
+        if(d.err){k>4?say('Lecture impossible sur ce téléphone : saisissez le km à la main'):0;if(k>4)return;continue}
+        const r=kmPick(d.l,lo,hi,cv.height/2);
+        if(r){const c=(V.get(r.n)||0)+1;V.set(r.n,c);const riv=Math.max(0,...[...V].filter(([m])=>m!==r.n&&(!r.ok||m>=lo&&m<=hi)).map(([,c])=>c));
+          if(r.ok?c>=2&&c>riv:!p?c>=3&&c>riv+1:r.n>lo&&c>=4&&c>riv+1){show(r);return}
+          if(p&&r.n<lo&&c>=2){say(`Lu : ${fmt(r.n)} km, inférieur au dernier relevé (${fmt(lo)} km). Affichez le kilométrage total (ODO).`);continue}}
+        if(performance.now()-t0>9e3)say('Approchez-vous, tenez le téléphone droit et évitez les reflets');else say(AIDE)}};
+    kmPg=v=>{const b=o.querySelector('#kmP');if(v>=1){b.hidden=true;say('Démarrage de la lecture…');return}b.hidden=false;b.firstChild.style.width=(v*100).toFixed(0)+'%';say('Préparation de la lecture (une seule fois, 9 Mo) : '+(v*100).toFixed(0)+' %')};
+    kmAsk({t:'i'}).then(d=>{if(done)return;o.querySelector('#kmP').hidden=true;if(d.err){kmW&&kmW.terminate();kmW=null;end(null);toast(navigator.onLine?'Lecture par caméra impossible : saisissez le km à la main':'Première utilisation : connexion internet nécessaire',true);return}t0=performance.now();say(AIDE);loop()})})}
+$('#fKmC').addEventListener('click',async()=>{const m=nm(FF.mat.value);if(!m){toast('Choisissez d\'abord le véhicule : le km lu est comparé à son dernier relevé',true);FF.mat.focus();return}
+  const v=await scanKm(m,FF.date.value||today(),fId);if(v==null)return;FF.km.value=v;fHints();FF.mnt.focus()});
 async function qrPdf(mats){if(!window.jspdf)throw new Error('Module PDF non chargé');const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
   const W=62,H=66,G=4,X0=(210-3*W-2*G)/2,Y0=10;let i=0;
   for(const m of mats){if(i&&i%12===0)doc.addPage();const c=i%3,r=Math.floor(i%12/3),x=X0+c*(W+G),y=Y0+r*(H+G),v=findVeh(m);
@@ -1720,7 +1760,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v5.0 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v5.1 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}

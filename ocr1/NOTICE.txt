@@ -1,0 +1,5 @@
+km-det / km-rec : modeles PP-OCRv4 (PaddleOCR), (c) PaddlePaddle Authors, licence Apache 2.0
+https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE
+Modifies : poids en demi-precision, vocabulaire reduit aux chiffres et a l'alphabet latin.
+ort.wasm.min.js / ort-wasm-simd.wasm : ONNX Runtime Web 1.17.3, (c) Microsoft, licence MIT
+https://github.com/microsoft/onnxruntime/blob/main/LICENSE
