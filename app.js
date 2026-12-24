@@ -4,7 +4,7 @@ const KEY='fleetMobile.v1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const DEF={fuel:[],maint:[],veh:[],docs:[],stock:[],bk:null,set:{soc:'SARL M S EL ISRAA',sta:'',prest:'',carb:'Gasoil',saut:1500,seuilC:15,dj:30,du:7,prix:{'Gasoil':31,'Essence':47,'GPL-c':12},
   int:8000,tol:300,t1:1000,t2:500,huiles:['5W30','5W40','10W40','15W40','20W50'],types:['Vidange','Filtre à huile','Filtre à carburant','Filtre à air','Pneus','Batterie','Freins','Autre']}};
-let S=JSON.parse(JSON.stringify(DEF)),memOnly=false,anC=null,myMats=null;
+let S=JSON.parse(JSON.stringify(DEF)),memOnly=false,anC=null,lgC=null,myMats=null;
 const isMine=m=>!myMats||myMats.has(key(m));
 const DT=['Assurance','Contrôle technique','Carte grise','Vignette / Taxe','Autre'];
 const FL=[['fh','Filtre à huile'],['fc','Filtre à carburant'],['fa','Filtre à air'],['fx','Autres filtres']];
@@ -45,7 +45,7 @@ function load(){
   catch(e){memOnly=true}
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
-function persist(){anC=null;try{localStorage.setItem(KEY,JSON.stringify(S));memOnly=false;return true}catch(e){memOnly=true;toast('Stockage indisponible : exportez vos données',true);return false}}
+function persist(){anC=lgC=null;try{localStorage.setItem(KEY,JSON.stringify(S));memOnly=false;return true}catch(e){memOnly=true;toast('Stockage indisponible : exportez vos données',true);return false}}
 function save(){const ok=persist();if(typeof schedule==='function')schedule();return ok}
 
 /* ---------- modale / toast ---------- */
@@ -461,17 +461,26 @@ function consoOf(m){const l=S.fuel.filter(r=>key(r.mat)===key(m)&&r.km!=null&&!i
       if(ok&&d>=20&&L>0)iv.push({a:l[st],b:l[i],km:d,L,c:L/d*100})}
     st=i}
   return{l,iv}}
-function vStat(m){const v=findVeh(m),{l,iv}=consoOf(m),seuil=v&&v.seuil!=null?v.seuil:S.set.seuilC,lim=lim60();
-  const last=iv[iv.length-1]||null,rec=iv.filter(x=>x.b.date>=lim),win=rec.length>0,w=win?rec:iv.slice(-3);
-  const wL=sum(w,x=>x.L),wK=sum(w,x=>x.km),avg=wK?wL/wK*100:null,hist=iv.slice(0,-1);
-  const ref=v&&v.cons?v.cons:(hist.length>=3?sum(hist,x=>x.L)/sum(hist,x=>x.km)*100:null),refT=v&&v.cons?'constructeur':ref!=null?'historique':'';
+/* Le reservoir n'est pas rempli a ras bord : un plein isole ne dit rien. On additionne tous les litres
+   sur au moins CKM km (le niveau inconnu du reservoir pese alors peu) et on compare aux vehicules du meme modele. */
+const CKM=1500;
+function longC(l,end=l.length-1){if(end<1)return null;const b=l[end];let L=0,i=end;while(i>0){const x=lit(l[i]);if(x==null||isNaN(x)||x<=0)break;L+=x;i--;if(b.km-l[i].km>=CKM)break}
+  const km=b.km-l[i].km;return i<end&&km>0?{a:l[i],b,km,L,c:L/km*100,n:end-i,i}:null}
+const medN=a=>{const x=[...a].sort((p,q)=>p-q),n=x.length;return n?n%2?x[(n-1)/2]:(x[n/2-1]+x[n/2])/2:null};
+function lgAll(){if(lgC)return lgC;lgC=new Map();const by=new Map();for(const r of S.fuel){if(r.km==null||isNaN(r.km))continue;const k=key(r.mat);(by.get(k)||by.set(k,[]).get(k)).push(r)}
+  for(const[k,l]of by){l.sort((a,b)=>ordF(a).localeCompare(ordF(b)));const v=findVeh(l[0].mat),w=longC(l);lgC.set(k,{l,w,mod:v&&v.mod?key(modF(v.mod)):'',ok:!!w&&w.km>=CKM})}return lgC}
+function vStat(m){const v=findVeh(m),{l,iv}=consoOf(m),seuil=v&&v.seuil!=null?v.seuil:S.set.seuilC,lim=lim60(),A=lgAll(),me=A.get(key(m)),W=me&&me.w;
+  const last=me&&me.ok?W:null,part=me&&!me.ok?W:null,rec=iv.filter(x=>x.b.date>=lim),win=rec.length>0,w=win?rec:iv.slice(-3);
+  const wL=sum(w,x=>x.L),wK=sum(w,x=>x.km),avg=wK?wL/wK*100:null;
+  const mk=v&&v.mod?key(modF(v.mod)):'',ot=mk?[...A].filter(([k,x])=>k!==key(m)&&x.ok&&x.mod===mk).map(([,x])=>x.w.c):[],old=last?longC(l,last.i):null;
+  const ref=v&&v.cons?v.cons:ot.length>=2?medN(ot):old&&old.km>=CKM?old.c:null,refT=v&&v.cons?'constructeur':ref==null?'':ot.length>=2?ot.length+' autres '+modF(v.mod):'historique';
   const ecart=last&&ref?(last.c/ref-1)*100:null,lvl=ecart==null?0:ecart>2*seuil?2:ecart>seuil?1:0;
   const pre=l.filter(r=>r.date<lim).pop(),w60=l.filter(r=>r.date>=lim);let km60=0,dz=0;
   if(w60.length){const s0=pre||w60[0];km60=Math.max(0,w60[w60.length-1].km-s0.km);dz=sum(pre?w60:w60.slice(1),r=>r.mnt)}
-  return{m,v,iv,last,avg,win,wL,wK,ref,refT,seuil,ecart,lvl,km60,dz,cpk:km60>0&&dz>0?dz/km60:null}}
+  return{m,v,iv,last,part,avg,win,wL,wK,ref,refT,seuil,ecart,lvl,km60,dz,cpk:km60>0&&dz>0?dz/km60:null}}
 function anomalies(){const lim=lim60(),out=[];
   for(const m of allMats()){const s=vStat(m),cap=s.v&&s.v.cap;
-    if(s.lvl&&s.last.b.date>=lim)out.push({m,lvl:s.lvl,id:s.last.b.id,date:s.last.b.date,t:`Consommation ${s.lvl>1?'très ':''}élevée`,d:`${fmt(s.last.c,1)} L/100 km au lieu de ${fmt(s.ref,1)} (+${fmt(s.ecart)} %) · plein du ${fd(s.last.b.date)}`});
+    if(s.lvl&&s.last.b.date>=lim)out.push({m,lvl:s.lvl,id:s.last.b.id,date:s.last.b.date,t:`Consommation ${s.lvl>1?'très ':''}élevée`,d:`${fmt(s.last.c,1)} L/100 km au lieu de ${fmt(s.ref,1)} (+${fmt(s.ecart)} %) · sur ${fmt(s.last.km)} km, ${s.last.n} pleins`});
     const l=consoOf(m).l.filter(r=>r.date>=lim);
     for(let i=0;i<l.length;i++){const r=l[i],x=lit(r),p=l[i-1];
       if(cap&&x!=null&&x>cap*1.05)out.push({m,lvl:2,id:r.id,date:r.date,t:'Plein supérieur au réservoir',d:`${fmt(x,1)} L pour un réservoir de ${fmt(cap)} L · ${fd(r.date)}`});
@@ -481,9 +490,9 @@ const anom=()=>anC||(anC=anomalies());
 function fleetK(st){const ok=st.filter(s=>s.wK),L=sum(ok,s=>s.wL),K=sum(ok,s=>s.wK),c=st.filter(s=>s.cpk!=null),dz=sum(c,s=>s.dz),km=sum(c,s=>s.km60);return{avg:K?L/K*100:null,cpk:km?dz/km:null}}
 function consoCard(s){const mx=Math.max(s.last.c,s.ref||0)*1.25,w=Math.min(100,s.last.c/mx*100),rp=s.ref?s.ref/mx*100:null;
   const lab=!s.ref?'Sans référence':s.lvl===2?'Très élevée':s.lvl===1?'Élevée':'Normale';
-  return`<div class="veh c${s.lvl}"><div class="top"><div><b>${esc(s.m)}</b><div class="md">${esc(modF(s.v&&s.v.mod))}${s.v&&s.v.mod?' · ':''}${s.iv.length} mesure${s.iv.length>1?'s':''}${s.v&&s.v.cap?' · réservoir '+fmt(s.v.cap)+' L':''}</div></div><span class="st ${s.lvl===2?'l3':s.lvl===1?'l1':s.ref?'':'l0'}">${lab}</span></div>
+  return`<div class="veh c${s.lvl}"><div class="top"><div><b>${esc(s.m)}</b><div class="md">${esc(modF(s.v&&s.v.mod))}${s.v&&s.v.mod?' · ':''}sur ${fmt(s.last.km)} km · ${s.last.n} pleins${s.v&&s.v.cap?' · réservoir '+fmt(s.v.cap)+' L':''}</div></div><span class="st ${s.lvl===2?'l3':s.lvl===1?'l1':s.ref?'':'l0'}">${lab}</span></div>
    <div class="cbar"><i style="width:${w.toFixed(0)}%"></i>${rp!=null?`<u style="left:${rp.toFixed(0)}%"></u>`:''}</div>
-   <div class="vm"><span>Dernier : <strong>${fmt(s.last.c,1)} L/100 km</strong></span><span>${s.ref?'Réf. '+fmt(s.ref,1)+' ('+s.refT+')':'Réf. à saisir'}</span></div>
+   <div class="vm"><span><strong>${fmt(s.last.c,1)} L/100 km</strong></span><span>${s.ref?'Réf. '+fmt(s.ref,1)+' ('+esc(s.refT)+')':'Pas encore de référence'}</span></div>
    <div class="vm" style="margin-top:4px"><span>Moyenne ${s.win?'60 j':'récente'} : ${fmt(s.avg,1)} L/100</span><span>${s.cpk!=null?fmt(s.cpk,1)+' DA/km':''}</span></div>
    <div class="va"><button type="button" data-evc="${esc(s.m)}">Fiche · référence · réservoir</button></div></div>`}
 function fRenderConso(){const st=allMats().map(vStat),ok=st.filter(s=>s.last).sort((a,b)=>b.lvl-a.lvl||(b.ecart??-1e9)-(a.ecart??-1e9)||a.m.localeCompare(b.m)),an=anom(),k=fleetK(st);
@@ -491,9 +500,10 @@ function fRenderConso(){const st=allMats().map(vStat),ok=st.filter(s=>s.last).so
   $('#cAn').innerHTML=an.length?an.map(x=>`<button type="button" class="wi ${x.lvl>1?'r':'w'}" data-anf="${esc(x.id)}"><i>${ICF}</i><span><b>${esc(x.m)} · ${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join('')
     :`<div class="wi ok"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>Aucune anomalie</b><small>Consommations, capacités de réservoir et pleins rapprochés vérifiés</small></span></div>`;
   const dr=myMats?[]:drvRank();$('#cDrvW').hidden=!dr.length;if(dr.length)$('#cDrv').innerHTML=drvHtml(dr)+'<p class="note">Classés du plus économe au plus gourmand : écart entre les litres consommés et la référence de chaque véhicule conduit. Pour les équipes 28/28, chaque plein est compté au chauffeur en service ce jour-là.</p>';
-  const no=st.length-ok.length;
-  $('#cList').innerHTML=(ok.length?ok.map(consoCard).join(''):'<div class="empty">Pas encore de mesure. Il faut deux pleins complets (type « Plein ») du même véhicule, avec le kilométrage et le montant ou les litres.</div>')
-    +(ok.length&&no?`<p class="note">${no} véhicule${no>1?'s':''} sans mesure : deux pleins complets avec montant sont nécessaires.</p>`:'')}
+  const pa=st.filter(s=>s.part).sort((a,b)=>b.part.km-a.part.km),no=st.length-ok.length-pa.length;
+  $('#cList').innerHTML=(ok.length?ok.map(consoCard).join(''):`<div class="empty">Pas encore de mesure : un véhicule doit parcourir ${fmt(CKM)} km entre des pleins enregistrés.</div>`)
+    +(pa.length?`<h2>Pas encore assez de km</h2><div class="card">${pa.map(s=>`<div class="mrow" style="grid-template-columns:minmax(0,1fr) 84px auto"><span><b>${esc(s.m)}</b><small style="display:block;color:var(--mut)">${esc(modF(s.v&&s.v.mod))}</small></span><div class="cbar" style="margin:0"><i style="width:${Math.min(100,s.part.km/CKM*100).toFixed(0)}%"></i></div><span>${fmt(s.part.km)} km</span></div>`).join('')}<p class="note">Mesure affichée à partir de ${fmt(CKM)} km.</p></div>`:'')
+    +(no?`<p class="note">${no} véhicule${no>1?'s':''} sans mesure : au moins deux pleins avec montant sont nécessaires.</p>`:'')}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-anf]'),c=e.target.closest('[data-evc]');
   if(a)editF(a.dataset.anf);
   if(c){const m=c.dataset.evc;let v=findVeh(m);if(!v){v={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(v)}vehDialog(v)}});
@@ -929,9 +939,9 @@ function drvRank(){const lim=lim60(),by=new Map(),an=anom();
     for(const x of s.iv)if(x.b.date>=lim){const c=drvOf(x.b);if(!c)continue;const o=G(c,s.m);o.L+=x.L;o.K+=x.km;if(s.ref){o.LR+=x.L;o.R+=s.ref*x.km/100}if(n>1){o.km+=x.km;o.dz+=x.L*(x.b.prix||S.set.prix[carbOf(s.m)]||0)}}
     const al=an.filter(a=>key(a.m)===key(s.m));
     if(n>1){for(const y of al){const f=S.fuel.find(r=>r.id===y.id),c=f&&drvOf(f);if(c)G(c,s.m).an++}}else{const o=G(drvL(s.v)[0].n,s.m);o.km+=s.km60;o.dz+=s.dz;o.an+=al.length}}
-  return[...by.values()].map(o=>({...o,avg:o.K?o.L/o.K*100:null,ec:o.R?(o.LR/o.R-1)*100:null,cpk:o.km&&o.dz?o.dz/o.km:null}))
+  return[...by.values()].map(o=>({...o,avg:o.K?o.L/o.K*100:null,ec:o.R&&o.K>=CKM?(o.LR/o.R-1)*100:null,cpk:o.km&&o.dz?o.dz/o.km:null}))
     .sort((a,b)=>(a.ec==null)-(b.ec==null)||(a.ec??0)-(b.ec??0)||(a.avg??1e9)-(b.avg??1e9))}
-function drvHtml(l){return l.map((o,i)=>`<div class="rk"><b>${i+1}</b><span><strong><bdi>${esc(o.n)}</bdi></strong><small>${esc(o.v.join(', '))} · ${fmt(o.km)} km${o.an?` · ${o.an} anomalie${o.an>1?'s':''}`:''}</small></span><span class="r">${o.avg!=null?fmt(o.avg,1)+' L/100':'—'}<small style="color:${o.ec==null?'var(--mut)':o.ec>S.set.seuilC?'var(--red)':o.ec>0?'var(--warn)':'var(--grn)'}">${o.ec==null?'sans référence':(o.ec>=0?'+':'')+fmt(o.ec)+' % / réf.'}</small></span></div>`).join('')}
+function drvHtml(l){return l.map((o,i)=>`<div class="rk"><b>${i+1}</b><span><strong><bdi>${esc(o.n)}</bdi></strong><small>${esc(o.v.join(', '))} · ${fmt(o.km)} km${o.an?` · ${o.an} anomalie${o.an>1?'s':''}`:''}</small></span><span class="r">${o.avg!=null?fmt(o.avg,1)+' L/100':'—'}<small style="color:${o.ec==null?'var(--mut)':o.ec>S.set.seuilC?'var(--red)':o.ec>0?'var(--warn)':'var(--grn)'}">${o.ec==null?(o.K<CKM?'moins de '+fmt(CKM)+' km':'sans référence'):(o.ec>=0?'+':'')+fmt(o.ec)+' % / réf.'}</small></span></div>`).join('')}
 
 /* =============== QR =============== */
 const LIBP={};
@@ -1028,9 +1038,9 @@ async function vhRender(){const m=vhCur,D=vhData(m),v=D.v,cs=D.cs;
    <button type="button" data-va="p"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></i>Historique PDF</button><button type="button" data-va="a4"><i>${ICPR}</i>Fiche A4</button><button type="button" data-va="q"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg></i>Étiquette QR</button><button type="button" data-va="e"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></i>Modifier</button></div>
   <h2>Dépenses par mois</h2><div class="card">${D.mo.map(x=>`<div class="mrow"><span>${mLab(x.k)}</span><div class="bb"><i style="width:${(x.f/mx*100).toFixed(1)}%"></i><u style="width:${(x.m/mx*100).toFixed(1)}%"></u></div><span>${x.f+x.m?fmt(x.f+x.m):'—'}</span></div>`).join('')}
    <div class="lg"><span><i style="background:var(--fuelB)"></i>Carburant ${fmt(sum(D.mo,x=>x.f))} DA</span><span><i style="background:var(--grnB)"></i>Entretien ${fmt(sum(D.mo,x=>x.m))} DA</span></div></div>
-  <h2>Consommation <span>${cs.ref?'réf. '+fmt(cs.ref,1)+' L/100':''}</span></h2><div class="card">${iv.length?iv.map(x=>{const lv=cs.ref?((x.c/cs.ref-1)*100>2*cs.seuil?2:(x.c/cs.ref-1)*100>cs.seuil?1:0):0;
-     return`<div class="mrow"><span>${fd(x.b.date).slice(0,5)}</span><div class="cbar" style="margin:0"><i style="width:${(x.c/cm*100).toFixed(1)}%;${lv===2?'background:#df2c3c':lv===1?'background:#e0a106':''}"></i>${cs.ref?`<u style="left:${(cs.ref/cm*100).toFixed(1)}%"></u>`:''}</div><span>${fmt(x.c,1)} L/100</span></div>`}).join('')+`<p class="note">Chaque ligne : un intervalle de plein à plein (${fmt(sum(iv,x=>x.km))} km au total).</p>`
-     :'<p class="sub" style="margin:0">Pas encore de mesure : il faut deux pleins complets avec le kilométrage et le montant.</p>'}</div>
+  <h2>Consommation <span>${cs.ref?'réf. '+fmt(cs.ref,1)+' L/100':''}</span></h2><div class="card">${cs.last?`<div class="mrow" style="grid-template-columns:minmax(0,1fr) auto"><span>Sur ${fmt(cs.last.km)} km${cs.refT?' · réf. : '+esc(cs.refT):''}</span><strong${cs.lvl?' style="color:var(--red)"':''}>${fmt(cs.last.c,1)} L/100${cs.ecart!=null?' ('+(cs.ecart>=0?'+':'')+fmt(cs.ecart)+' %)':''}</strong></div>`:cs.part?`<p class="sub" style="margin:0 0 8px">Mesure à partir de ${fmt(CKM)} km : ${fmt(cs.part.km)} km pour l'instant.</p>`:''}${iv.length?iv.map(x=>{const lv=0;
+     return`<div class="mrow"><span>${fd(x.b.date).slice(0,5)}</span><div class="cbar" style="margin:0"><i style="width:${(x.c/cm*100).toFixed(1)}%;${lv===2?'background:#df2c3c':lv===1?'background:#e0a106':''}"></i>${cs.ref?`<u style="left:${(cs.ref/cm*100).toFixed(1)}%"></u>`:''}</div><span>${fmt(x.c,1)} L/100</span></div>`}).join('')+`<p class="note">Chaque ligne : un seul intervalle entre deux pleins, à titre indicatif. Il varie si le réservoir n'est pas rempli à fond.</p>`
+     :'<p class="sub" style="margin:0">Pas encore de mesure : il faut au moins deux pleins avec le kilométrage et le montant.</p>'}</div>
   ${panCur(m)?`<h2>Panne en cours</h2>${panCard(panCur(m))}`:''}
   <h2>Équipe</h2>${teamCard(v||{mat:m},true)}
   <h2>Vidange</h2>${vehCard(m,D.st,v)}${refCard(m)}
@@ -1138,7 +1148,7 @@ function makeFiche(m){if(!window.jspdf)throw new Error('Module PDF non chargé')
   let y=ttl('Identification',60);aT(doc,{...base,startY:y,theme:'plain',body:[['Matricule',m,'Carburant',carbOf(m)],['Marque et modèle',modF(v.mod)||'—','Réservoir',v.cap?fmt(v.cap)+' L':'—'],...(()=>{const l=drvL(v),r=rotAt(v,today()),x=i=>l[i]?l[i].n:'—',R=vRef(m);return l.length>1?[['Chauffeur A',x(0),'Téléphone A',telF(telN(l[0].t))||'—'],['Chauffeur B',x(1),'Téléphone B',telF(telN(l[1].t))||'—'],['En service',r?v.drv[r.w].n:'date de relève à saisir','Prochaine relève',r?fd(r.next):'—'],['Huile',R.huile.x||'—','Quantité',R.qte.x!=null?fmt(R.qte.x,1)+' L':'—']]:[['Chauffeur',x(0),'Téléphone',l[0]&&telF(telN(l[0].t))||'—'],['Huile',R.huile.x||'—','Quantité',R.qte.x!=null?fmt(R.qte.x,1)+' L':'—']]})(),['Prochaine vidange',D.st.next!=null?fmt(D.st.next)+' km':'—','État vidange',D.st.lvl?D.st.why:'À jour']],columnStyles:{0:{fontStyle:'bold',cellWidth:38},2:{fontStyle:'bold',cellWidth:38}}});
   y=ttl('Dépenses des 12 derniers mois',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Mois','Pleins','Litres','Carburant (DA)','Entretien (DA)','Total (DA)']],body:D.mo.map(r=>[mLab(r.k),r.n||'',r.L?fmt(r.L,1):'',r.f?fmt(r.f):'',r.m?fmt(r.m):'',r.f+r.m?fmt(r.f+r.m):'—']),
     foot:[['TOTAL',String(sum(D.mo,r=>r.n)),fmt(sum(D.mo,r=>r.L),1),fmt(sum(D.mo,r=>r.f)),fmt(sum(D.mo,r=>r.m)),fmt(D.tot12)]],columnStyles:{1:{halign:'center'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}}});
-  if(cs.iv.length){y=ttl('Consommation de plein à plein',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Du','Au','Km parcourus','Litres','L/100 km','Écart / réf.']],body:cs.iv.slice(-12).reverse().map(x=>[fd(x.a.date),fd(x.b.date),fmt(x.km),fmt(x.L,1),fmt(x.c,1),cs.ref?((x.c/cs.ref-1)*100>=0?'+':'')+fmt((x.c/cs.ref-1)*100)+' %':'—']),columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'}}})}
+  if(cs.iv.length){y=ttl('Consommation de plein à plein',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Du','Au','Km parcourus','Litres','L/100 km']],body:cs.iv.slice(-12).reverse().map(x=>[fd(x.a.date),fd(x.b.date),fmt(x.km),fmt(x.L,1),fmt(x.c,1)]),columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}})}
   if(D.docs.length){y=ttl('Documents',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Document','N° / réf.','Organisme','Expiration','État']],body:D.docs.map(x=>[dLab(x.d),x.d.ref||'—',x.d.org||'—',fd(x.d.dexp),DST[x.lvl]])})}
   const mt=D.mt.filter(r=>r.date>=D.y0).sort((a,b)=>ordM(b).localeCompare(ordM(a)));
   if(mt.length){y=ttl('Interventions (12 mois)',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Date','Type','Km','Filtres / huile','Coût (DA)','Prestataire']],body:mt.map(r=>[fd(r.date),mLabT(r),r.km!=null?fmt(r.km):'—',[r.huile,filtTxt(r)!=='—'?filtTxt(r):''].filter(Boolean).join(' · ')||'—',r.cout!=null?fmt(r.cout):'—',r.prest||'—']),foot:[['TOTAL','','','',fmt(sum(mt,r=>r.cout)),'']],columnStyles:{2:{halign:'right'},4:{halign:'right'}}})}
@@ -1303,7 +1313,7 @@ function makeXlsx(l){if(!window.XLSX)throw new Error('Module Excel non chargé')
     XLSX.utils.book_append_sheet(wb,plain(['Matricule','Type de document','Libellé (si « Autre »)','N° / référence','Organisme / assureur',"Date d'émission","Date d'expiration",'Coût DZD','Observations'],
       l.map(d=>{const t=DT.includes(d.type)?d.type:'Autre';return[d.mat,t,t==='Autre'?(d.type==='Autre'?d.lib||'':d.type):'',d.ref||'',d.org||'',dObj(d.dem),dObj(d.dexp),d.cout??'',d.obs||'']}),[18,20,22,16,22,13,13,12,28],[[5,'dd/mm/yyyy'],[6,'dd/mm/yyyy']]),'Import Fleet Control');
   }else if(rM==='veh'){const XC={Gasoil:'Diesel',Diesel:'Diesel',Essence:'Essence','GPL-c':'GPL',GPL:'GPL'},an=anom(),r1=x=>x==null?'':Math.round(x*10)/10;
-    XLSX.utils.book_append_sheet(wb,sheet([`${S.set.soc} — Suivi de consommation`,`Situation au ${fd(today())} · ${l.length} véhicule(s) · 60 derniers jours`],['Matricule','Marque et modèle','Chauffeur','Carburant','Réservoir (L)','Réf. (L/100)','Référence','Dernier (L/100)','Écart (%)','Moyenne (L/100)','Km 60 j','Carburant 60 j (DZD)','DZD / km','Anomalies'],
+    XLSX.utils.book_append_sheet(wb,sheet([`${S.set.soc} — Suivi de consommation`,`Situation au ${fd(today())} · ${l.length} véhicule(s) · 60 derniers jours`],['Matricule','Marque et modèle','Chauffeur','Carburant','Réservoir (L)','Réf. (L/100)','Référence','Conso sur 1 500 km (L/100)','Écart (%)','Moyenne (L/100)','Km 60 j','Carburant 60 j (DZD)','DZD / km','Anomalies'],
       l.map(s=>[s.m,modF(s.v&&s.v.mod),s.v&&s.v.cond||'',carbOf(s.m),s.v&&s.v.cap||'',r1(s.ref),s.refT,s.last?r1(s.last.c):'',s.ecart!=null?Math.round(s.ecart):'',r1(s.avg),s.km60||'',s.dz||'',s.cpk!=null?Math.round(s.cpk*100)/100:'',an.filter(a=>key(a.m)===key(s.m)).length||'']),
       null,[18,22,18,11,12,11,13,13,10,14,11,16,10,10],[[10,'#,##0'],[11,'#,##0']],'N'),'Consommation');
     {const dr=drvRank();if(dr.length)XLSX.utils.book_append_sheet(wb,sheet([`${S.set.soc} — Classement des chauffeurs`,`60 derniers jours · situation au ${fd(today())}`],['Rang','Chauffeur','Véhicules','Km 60 j','Conso (L/100)','Écart / référence (%)','Carburant 60 j (DZD)','DZD / km','Anomalies'],dr.map((o,i)=>[i+1,o.n,o.v.join(', '),o.km||'',o.avg!=null?Math.round(o.avg*10)/10:'',o.ec!=null?Math.round(o.ec):'',o.dz||'',o.cpk!=null?Math.round(o.cpk*100)/100:'',o.an||'']),null,[6,22,30,10,12,14,16,10,10],[[3,'#,##0'],[6,'#,##0']],'I'),'Chauffeurs')}
@@ -1376,8 +1386,8 @@ function makePdf2(l,raw){const{jsPDF}=window.jspdf,dc=rM==='docs',doc=new jsPDF(
     body:l.map(d=>{const c=cs.has(d),lv=c?dLvl(d):-1;return[d.mat,dLab(d),d.ref||'—',d.org||'—',d.dem?fd(d.dem):'—',d.dexp?fd(d.dexp):'—',c?dTxt(daysTo(d.dexp)):'',c?DST[lv]:'Remplacé',d.cout!=null?fmt(d.cout):'—']}),
     foot:[['TOTAL','','','','','','','',fmt(sum(l,d=>d.cout))]],columnStyles:{0:{fontStyle:'bold'},4:{halign:'center'},5:{halign:'center'},7:{halign:'center'},8:{halign:'right'}},
     didParseCell:d=>{if(d.column.index===7)col(d,['Expiré',"Expire aujourd'hui"],['Urgent','À renouveler'])}});
-  else aT(doc,{...base,head:[['Matricule','Modèle','Réservoir','Réf. L/100','Dernier L/100','Écart','Moy. 60 j','Km 60 j','Carburant 60 j','DA/km','État']],
-    body:l.map(s=>[s.m,modF(s.v&&s.v.mod)||'—',s.v&&s.v.cap?fmt(s.v.cap)+' L':'—',s.ref?fmt(s.ref,1):'—',s.last?fmt(s.last.c,1):'—',s.ecart!=null?(s.ecart>=0?'+':'')+fmt(s.ecart)+' %':'—',s.avg!=null?fmt(s.avg,1):'—',s.km60?fmt(s.km60):'—',s.dz?fmt(s.dz)+' DA':'—',s.cpk!=null?fmt(s.cpk,1):'—',!s.last?'Sans mesure':!s.ref?'Sans référence':s.lvl===2?'Très élevée':s.lvl===1?'Élevée':'Normale']),
+  else aT(doc,{...base,head:[['Matricule','Modèle','Réservoir','Réf. L/100','L/100 (1 500 km)','Écart','Moy. 60 j','Km 60 j','Carburant 60 j','DA/km','État']],
+    body:l.map(s=>[s.m,modF(s.v&&s.v.mod)||'—',s.v&&s.v.cap?fmt(s.v.cap)+' L':'—',s.ref?fmt(s.ref,1):'—',s.last?fmt(s.last.c,1):'—',s.ecart!=null?(s.ecart>=0?'+':'')+fmt(s.ecart)+' %':'—',s.avg!=null?fmt(s.avg,1):'—',s.km60?fmt(s.km60):'—',s.dz?fmt(s.dz)+' DA':'—',s.cpk!=null?fmt(s.cpk,1):'—',!s.last?(s.part?'Moins de 1 500 km':'Sans mesure'):!s.ref?'Sans référence':s.lvl===2?'Très élevée':s.lvl===1?'Élevée':'Normale']),
     columnStyles:{0:{fontStyle:'bold'},2:{halign:'right'},3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right'},7:{halign:'right'},8:{halign:'right'},9:{halign:'right'},10:{halign:'center'}},
     didParseCell:d=>{if(d.column.index===10)col(d,['Très élevée'],['Élevée'])}});
   if(!dc&&an.length){const y=doc.lastAutoTable.finalY+8,al=an.filter(a=>l.some(s=>key(s.m)===key(a.m)));if(al.length)aT(doc,{...base,startY:y>H-40?undefined:y,head:[['Anomalies des 60 derniers jours','Matricule','Détail']],
@@ -1710,7 +1720,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v4.9 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v5.0 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
