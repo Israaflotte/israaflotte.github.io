@@ -1575,11 +1575,16 @@ function pubP(r){const q=r.seuils||{},l=r.vid,n=l?l.next:null;return{soc:r.soc||
 const GENA={1:'سيارة سياحية',2:'شاحنة',3:'شاحنة صغيرة',4:'حافلة',5:'جرار طرقي',6:'جرار آخر',7:'مركبة خاصة',8:'مقطورة / نصف مقطورة',9:'دراجة نارية'},CARA={Gasoil:'مازوت',Essence:'بنزين','GPL-c':'سيرغاز'},DTA={'Assurance':'التأمين','Contrôle technique':'المراقبة التقنية','Carte grise':'البطاقة الرمادية','Vignette / Taxe':'القسيمة / الرسم'};
 const VC=[[[22,132,78],[255,255,255]],[[250,190,60],[60,38,0]],[[226,84,10],[255,255,255]],[[198,28,44],[255,255,255]],[[198,28,44],[255,255,255]]];
 const arN=t=>'\u2066'+t+'\u2069',arJ=n=>n===1?'يوم واحد':n===2?'يومان':arN(fmt(n))+' '+(n%100>=3&&n%100<=10?'أيام':n%100>10?'يومًا':'يوم'),arJ2=n=>n===2?'يومين':arJ(n);
-async function makeA4V(m,P){const{doc,W,H,X,CW,N,G,F,end}=await a4Kit('FV-'+key(m)+'-'+today().replace(/-/g,''),P);
+/* arabe de la fiche visiteur : IBM Plex Sans Arabic, ligne de base commune avec le francais */
+const ARF='PlexArabe,Arial,"Noto Sans Arabic",sans-serif',ARH=2.2,ARB=1.42,arC=new Map();
+function arV(t,z,b,c){const id=[t,z,b,c].join('|');if(arC.has(id))return arC.get(id);const k=6,cv=document.createElement('canvas'),x=cv.getContext('2d'),f=`${b?700:500} ${z*k}px ${ARF}`;x.font=f;x.wordSpacing=z*k*.09+'px';cv.width=Math.ceil(x.measureText(t).width)+4*k;cv.height=Math.ceil(z*k*ARH);x.font=f;x.wordSpacing=z*k*.09+'px';x.fillStyle=c;x.direction='rtl';x.textAlign='center';x.fillText(t,cv.width/2,z*k*ARB);
+  const o={u:cv.toDataURL('image/png'),w:cv.width/k*.3528,h:cv.height/k*.3528,t,z,b,c};arC.set(id,o);return o}
+const arL=()=>Promise.race([Promise.all([500,700].map(w=>document.fonts.load(w+' 20px PlexArabe','بطاقة'))),new Promise(r=>setTimeout(r,5000))]).catch(()=>{});
+async function makeA4V(m,P){await arL();P.ar={};const{doc,W,H,X,CW,N,G,F,end}=await a4Kit('FV-'+key(m)+'-'+today().replace(/-/g,''),P);
   const D=P.D,v=D.v,st=D.st,R=P.R,L=[176,187,203],BG=[242,245,249],INK=[20,30,45],I=matInf(m),gk=(/^\d{1,6}[\s-]+([1-9])\d\d/.exec(m)||[])[1];
   /* texte latin ou arabe, aligne a gauche, au centre ou a droite de x */
-  const im=(t,z,b,c)=>arI(t,z*1.08,colH(c),b),wd=(t,z,b,c)=>AR.test(t)?im(t,z,b,c).w-1.4:(F(b,z,c),doc.getTextWidth(t));
-  const tx=(t,x,y,z,b,c,al)=>{if(!t)return 0;c=c||INK;if(AR.test(t)){const i=im(t,z,b,c),w=i.w-1.4;doc.addImage(i.u,'PNG',(al==='r'?x-w:al==='c'?x-w/2:x)-.7,y-i.h*.62,i.w,i.h,undefined,'FAST');return w}F(b,z,c);doc.text(t,x,y,al==='r'?{align:'right'}:al==='c'?{align:'center'}:undefined);return doc.getTextWidth(t)};
+  const im=(t,z,b,c)=>{const o=arV(t,z*1.1,b,colH(c));P.ar[o.u]=o;return o},wd=(t,z,b,c)=>AR.test(t)?im(t,z,b,c).w-1.4:(F(b,z,c),doc.getTextWidth(t));
+  const tx=(t,x,y,z,b,c,al)=>{if(!t)return 0;c=c||INK;if(AR.test(t)){const i=im(t,z,b,c),w=i.w-1.4;doc.addImage(i.u,'PNG',(al==='r'?x-w:al==='c'?x-w/2:x)-.7,y-i.h*ARB/ARH,i.w,i.h,undefined,'FAST');return w}F(b,z,c);doc.text(t,x,y,al==='r'?{align:'right'}:al==='c'?{align:'center'}:undefined);return doc.getTextWidth(t)};
   const mid=(a,x,y,z,b,c,mx)=>{a=a.filter(Boolean);const g=z<8?1.6:3;let w;do{w=a.reduce((q,t)=>q+wd(t,z,b,c),0)+g*(a.length-1);if(w<=mx||z<=6.5)break;z-=.5}while(1);let q=x-w/2;for(const t of a)q+=tx(t,q,y,z,b,c)+g};
   const box=(x,y,w,h,f)=>{doc.setDrawColor(...L);doc.setLineWidth(.2);if(f){doc.setFillColor(...f);doc.rect(x,y,w,h,'FD')}else doc.rect(x,y,w,h)};
   let y=0;const need=h=>{if(y+h>H-15){doc.addPage();y=18}},ttl=(a,b)=>{need(22);y+=6.5;tx(a,X,y,11.5,1,N);tx(b,W-X,y,11.5,1,N,'r');y+=2.4};
@@ -1594,7 +1599,7 @@ async function makeA4V(m,P){const{doc,W,H,X,CW,N,G,F,end}=await a4Kit('FV-'+key(
   hd.forEach((h,i)=>{box(Cx[i],y,C[i],7.5,[226,232,241]);if(i)mid(h,Cx[i]+C[i]/2,y+5.1,9,1,N,C[i]-3);else{tx(h[0],Cx[0]+3,y+5.1,9,1,N);tx(h[1],Cx[0]+C[0]-3,y+5.1,9,1,N,'r')}});y+=7.5;
   const line=(fr,ar,val,rf,ra,sf,sa,l,sub)=>{const h=sub?14.5:12;need(h);box(Cx[0],y,C[0],h,BG);const yb=y+(sub?6:7.4);let zl=10.5;while(zl>7&&wd(fr,zl,1,N)+(ar?wd(ar,zl,1,N):0)>C[0]-9)zl-=.4;tx(fr,Cx[0]+3,yb,zl,1,N);tx(ar,Cx[0]+C[0]-3,yb,zl,1,N,'r');if(sub){let z=7.6;while(z>5.5&&wd(sub,z,0,G)>C[0]-5)z-=.3;tx(sub,Cx[0]+3,y+11.6,z,0,G)}
     const k=l==null?null:VC[l];box(Cx[1],y,C[1],h,k&&k[0]);mid([val],Cx[1]+C[1]/2,y+h/2+(k?2:1.4),k?14:9,k?1:0,k?k[1]:G,C[1]-3);
-    const two=(i,a,b,c,bd)=>{box(Cx[i],y,C[i],h);if(!b){mid([a],Cx[i]+C[i]/2,y+h/2+1.3,9.5,bd,c,C[i]-3);return}mid([a],Cx[i]+C[i]/2,y+h/2-1,9.5,bd,c,C[i]-3);mid([b],Cx[i]+C[i]/2,y+h/2+4,9.5,bd,c,C[i]-3)},sc=l==null?G:l===0?[14,100,58]:l===1?[138,84,0]:l===2?[180,62,0]:[178,24,38];
+    const two=(i,a,b,c,bd)=>{box(Cx[i],y,C[i],h);if(!b){mid([a],Cx[i]+C[i]/2,y+h/2+1.3,9.5,bd,c,C[i]-3);return}mid([a],Cx[i]+C[i]/2,y+h/2-1.3,9.5,bd,c,C[i]-3);mid([b],Cx[i]+C[i]/2,y+h/2+3.5,9.5,bd,c,C[i]-3)},sc=l==null?G:l===0?[14,100,58]:l===1?[138,84,0]:l===2?[180,62,0]:[178,24,38];
     two(2,rf,ra,INK,0);two(3,sf,sa,sc,1);y+=h};
   {const lv=st.lv,r=st.rest;
    if(st.next!=null){const l=r==null?null:r<=0?3:r<=P.t2?2:r<=P.t1?1:0;line('Prochaine vidange','تغيير الزيت القادم',fmt(st.next)+' km',r==null?'Compteur inconnu':r<0?'Dépassée de '+fmt(-r)+' km':fmt(r)+' km',r==null?'العداد غير معروف':r<0?'تجاوز بـ '+arN(fmt(-r))+' كم':arN(fmt(r))+' كم',l==null?'—':['À jour','Proche','Urgente','À faire'][l],l==null?'':['في الموعد','قريب','عاجل','حان الموعد'][l],l==null?0:l)}
@@ -1627,7 +1632,7 @@ function pdfSvg(P){const doc=P.doc,out=[],np=doc.internal.getNumberOfPages(),c1=
       if(o==='rg'||o==='g')g.f=col(a);else if(o==='RG'||o==='G')g.s=col(a);else if(o==='w')g.w=a[0];else if(o==='d')g.d=(/\[(.*?)\]/.exec(L)||['',''])[1].trim();
       else if(o==='Tf'){b=p[0]==='/F2';fs=+p[1]}else if(o==='TL')tl=a[0];else if(o==='Td'){tx=a[0];ty=a[1]}
       else if(o==='q')st.push({...g});else if(o==='Q'){g=st.pop()||g;cm=null}else if(o==='cm')cm=a;
-      else if(o==='Do'&&cm){const u=P.im[p[0].slice(2)];if(u)O.push(`<image href="${esc(u)}" x="${r2(cm[4])}" y="${r2(Y(cm[5]+cm[3]))}" width="${r2(cm[0])}" height="${r2(cm[3])}" preserveAspectRatio="none"/>`)}
+      else if(o==='Do'&&cm){const u=P.im[p[0].slice(2)],q=P.ar&&P.ar[u];if(q)O.push(`<text x="${r2(cm[4]+cm[0]/2)}" y="${r2(Y(cm[5]+cm[3])+cm[3]*ARB/ARH)}" font-size="${r2(q.z)}" font-weight="${q.b?700:500}" font-family="${esc(ARF)}" fill="${q.c}" text-anchor="middle" direction="rtl" word-spacing="${r2(q.z*.09)}">${esc(q.t)}</text>`);else if(u)O.push(`<image href="${esc(u)}" x="${r2(cm[4])}" y="${r2(Y(cm[5]+cm[3]))}" width="${r2(cm[0])}" height="${r2(cm[3])}" preserveAspectRatio="none"/>`)}
       else if(o==='re'){const[X,V,w,h]=a;pa+=`M${r2(X)} ${r2(Y(V))}h${r2(w)}v${r2(-h)}h${r2(-w)}z`}else if(o==='m'||o==='l')pa+=(o==='m'?'M':'L')+r2(a[0])+' '+r2(Y(a[1]));
       else if(['f','S','B'].includes(o)){O.push(`<path d="${pa}" fill="${o==='S'?'none':g.f}"${o==='f'?'':` stroke="${g.s}" stroke-width="${r2(Math.max(g.w,.25))}"${g.d?` stroke-dasharray="${g.d}"`:''}`}/>`);pa=''}}
     out.push(`<svg class="a4p" viewBox="0 0 595.28 841.89" role="img" aria-label="Fiche A4, page ${n}" font-family="Helvetica,Arial,'Liberation Sans',Roboto,sans-serif"><rect width="595.28" height="841.89" fill="#fff"/>${O.join('')}</svg>`)}
@@ -1679,7 +1684,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v4.6 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v4.7 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
