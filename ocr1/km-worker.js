@@ -6,7 +6,8 @@ let PADX=0,GR=0;let D=null,R=null,cv=null;
 const TOT=8561287;let got=0;
 /* fichiers compresses, decompresses ici ; la progression compte les octets recus */
 async function get(u){const r=await fetch(u);if(!r.ok||!r.body)throw new Error('reseau');const c=new TransformStream({transform(x,k){got+=x.length;postMessage({t:'p',k:Math.min(1,got/TOT)});k.enqueue(x)}});
-  return new Response(r.body.pipeThrough(c).pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+  const b=await new Response(r.body.pipeThrough(c)).arrayBuffer(),h=new Uint8Array(b,0,2);if(h[0]!==31||h[1]!==139)return b;
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 async function init(){if(R)return;got=0;importScripts('ort.wasm.min.js');ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('.',location.href).href;
   const[w,d,r]=await Promise.all([get('ort-wasm-simd.wasm.gz'),get('km-det.onnx.gz'),get('km-rec.onnx.gz')]);const u=URL.createObjectURL(new Blob([w],{type:'application/wasm'}));ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':u};
   D=await ort.InferenceSession.create(d,{executionProviders:['wasm']});R=await ort.InferenceSession.create(r,{executionProviders:['wasm']});cv=new OffscreenCanvas(8,8)}
