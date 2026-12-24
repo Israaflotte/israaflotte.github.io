@@ -1054,24 +1054,24 @@ async function a4Kit(ref,P){const SOC=(P?P.soc:S.set.soc)||'',OKT=P?new Date():l
     const g=5,w=(CW-2*g)/3;l.forEach(([t,b],i)=>{const x=X+i*(w+g);doc.setDrawColor(...L);doc.setLineWidth(.25);doc.rect(x,SY+4,w,30);doc.setFillColor(242,245,249);doc.rect(x,SY+4,w,7,'FD');F(1,8.8);doc.text(t,x+w/2,SY+8.7,{align:'center'});F(0,7,G);doc.text(b,x+w/2,SY+14.6,{align:'center'})})};
   const end=t=>{const np=doc.internal.getNumberOfPages();for(let i=1;i<=np;i++){doc.setPage(i);F(0,7.4,G);doc.text(`${SOC} · ${t}${OKT?' · données au '+fd(iso(OKT))+' '+hm(OKT):''}`,X,H-9);doc.text('Page '+i+' / '+np,W-X,H-9,{align:'right'})}return doc.output('blob')};
   return{doc,W,H,X,CW,N,G,SY,F,T,ttl,nx,K,obs,sig,end,hm,nd}}
-async function makeA4(m,P){const{doc,W,X,CW,G,F,T,ttl,nx,K,obs,sig,end}=await a4Kit('FV-'+key(m)+'-'+today().replace(/-/g,''),P);
-  const D=P?P.D:vhData(m),v=D.v||{},st=D.st,R=P?P.R:vRef(m),I=matInf(m),no='—',rs='Réservé',cb=P?v.carb:carbOf(m);
+async function makeA4(m){const{doc,W,X,CW,G,F,T,ttl,nx,K,obs,sig,end}=await a4Kit('FV-'+key(m)+'-'+today().replace(/-/g,''));
+  const D=vhData(m),v=D.v||{},st=D.st,R=vRef(m),I=matInf(m),no='—';
   F(1,15);doc.text("FICHE D'IDENTIFICATION DU VÉHICULE",X,41);
   F(1,21);doc.text(m,X,53);F(0,10.5,G);doc.text(modF(v.mod)||'Modèle non renseigné',X,59.5);
   {const q=await qrOf(m),n=q.getModuleCount(),z=25,c=z/n,x=W-X-z,y=35;doc.setFillColor(0,0,0);for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))doc.rect(x+b*c,y+a*c,c+.03,c+.03,'F');F(0,6.6,G);doc.text('Scanner : fiche à jour',x+z/2,y+z+2.8,{align:'center'})}
   let y=ttl('1. Identification',69);
-  T({startY:y,body:[['Matricule',m,'Marque et modèle',modF(v.mod)||no],['Genre *',I.g||no,'Année *',I.a||no],['N° de châssis',P&&!P.num?rs:v.vin||'','1re mise en circul.',v.mec?fd(v.mec):''],['Carburant',cb||no,'Réservoir',v.cap?fmt(v.cap)+' L':''],['Places assises',v.pl?String(v.pl):'','Kilométrage',D.ka.km!=null?fmt(D.ka.km)+' km'+(D.ka.date?' au '+fd(D.ka.date):''):no]],columnStyles:K});
+  T({startY:y,body:[['Matricule',m,'Marque et modèle',modF(v.mod)||no],['Genre *',I.g||no,'Année *',I.a||no],['N° de châssis',v.vin||'','1re mise en circul.',v.mec?fd(v.mec):''],['Carburant',carbOf(m)||no,'Réservoir',v.cap?fmt(v.cap)+' L':''],['Places assises',v.pl?String(v.pl):'','Kilométrage',D.ka.km!=null?fmt(D.ka.km)+' km'+(D.ka.date?' au '+fd(D.ka.date):''):no]],columnStyles:K});
   if(I.g){F(0,7,G);doc.text("* D'après le matricule : vérifier sur la carte grise.",X,doc.lastAutoTable.finalY+3.2)}
   y=ttl('2. Chauffeurs affectés',nx()+3.2);{const l=drvL(v),r=l.length>1?rotAt(v,today()):null;
-   T({startY:y,head:[['Équipe','Nom et prénom','Téléphone','Situation']],body:P&&!P.dvis?[[{content:'Non communiqué aux visiteurs',colSpan:4,styles:{halign:'left',fontStyle:'normal',textColor:G}}]]:l.length?l.map(d=>[l.length>1?'AB'[d.i]:'A',d.n,P&&!P.tvis?rs:telF(telN(d.t))||no,r?(d.i===r.w?'En service jusqu\'au '+fd(r.next):'En repos, reprise le '+fd(r.next)):l.length>1?'Relève non renseignée':'Affecté']):[['A','','',''],['B','','','']],columnStyles:{0:{cellWidth:18,halign:'center',fontStyle:'bold'},2:{cellWidth:34},3:{cellWidth:56}}})}
+   T({startY:y,head:[['Équipe','Nom et prénom','Téléphone','Situation']],body:l.length?l.map(d=>[l.length>1?'AB'[d.i]:'A',d.n,telF(telN(d.t))||no,r?(d.i===r.w?'En service jusqu\'au '+fd(r.next):'En repos, reprise le '+fd(r.next)):l.length>1?'Relève non renseignée':'Affecté']):[['A','','',''],['B','','','']],columnStyles:{0:{cellWidth:18,halign:'center',fontStyle:'bold'},2:{cellWidth:34},3:{cellWidth:56}}})}
   y=ttl('3. Entretien',nx());{const lv=st.lv,lm=D.mt.filter(r=>r.type!=='Panne'&&!isVid(r.type)).sort((a,b)=>ordM(b).localeCompare(ordM(a)))[0];
    T({startY:y,body:[['Dernière vidange',lv?fd(lv.date)+(lv.km!=null?' à '+fmt(lv.km)+' km':''):no,'Prochaine vidange',st.next!=null?fmt(st.next)+' km'+(st.rest!=null?(st.rest<0?' (dépassée de '+fmt(-st.rest)+' km)':' (reste '+fmt(st.rest)+' km)'):''):no],
     ['Huile moteur',[R.huile.x,R.qte.x!=null?fmt(R.qte.x,R.qte.x%1?1:0)+' L':''].filter(Boolean).join(' · ')||no,'Intervalle',R.int.x?fmt(R.int.x)+' km':no],...(lm?[['Autre intervention',{content:fd(lm.date)+' · '+mLabT(lm),colSpan:3}]]:[])],columnStyles:K})}
   y=ttl('4. Documents administratifs',nx());{const has=t=>D.docs.some(x=>x.d.type===t),rows=[];
    for(const t of DT.filter(t=>t!=='Autre'))if(has(t))for(const x of D.docs.filter(x=>x.d.type===t))rows.push(x);else rows.push(t);rows.push(...D.docs.filter(x=>!DT.includes(x.d.type)||x.d.type==='Autre'));
-   T({startY:y,head:[['Document','N° / référence','Organisme','Délivré le','Expire le','État']],body:rows.map(x=>typeof x==='string'?[x,'','','','','Non enregistré']:[dLab(x.d),P&&!P.num?rs:x.d.ref||'',P&&!P.num?rs:x.d.org||'',x.d.dem?fd(x.d.dem):'',x.d.dexp?fd(x.d.dexp):'',x.lvl?DST[x.lvl]:x.d.dexp?'Valide':'Enregistré']),columnStyles:{0:{fontStyle:'bold',cellWidth:38},3:{cellWidth:23,halign:'center'},4:{cellWidth:23,halign:'center'},5:{cellWidth:31,halign:'center'}},
+   T({startY:y,head:[['Document','N° / référence','Organisme','Délivré le','Expire le','État']],body:rows.map(x=>typeof x==='string'?[x,'','','','','Non enregistré']:[dLab(x.d),x.d.ref||'',x.d.org||'',x.d.dem?fd(x.d.dem):'',x.d.dexp?fd(x.d.dexp):'',x.lvl?DST[x.lvl]:x.d.dexp?'Valide':'Enregistré']),columnStyles:{0:{fontStyle:'bold',cellWidth:38},3:{cellWidth:23,halign:'center'},4:{cellWidth:23,halign:'center'},5:{cellWidth:31,halign:'center'}},
     didParseCell:d=>{if(d.section!=='body'||d.column.index!==5)return;const t=d.cell.raw,s=d.cell.styles;if(t==='Expiré'||t===DST[3]){s.textColor=[178,24,38];s.fontStyle='bold'}else if(t==='Urgent'||t==='À renouveler'){s.textColor=[150,82,0];s.fontStyle='bold'}else if(t==='Non enregistré')s.textColor=G}})}
-  {const pc=P?P.pc:panCur(m);obs('5. Observations',nx(),pc&&'En panne depuis le '+fd(pc.date)+(pc.op?' : '+pc.op:'')+(pc.prest?' ('+pc.prest+')':''))}
+  {const pc=panCur(m);obs('5. Observations',nx(),pc&&'En panne depuis le '+fd(pc.date)+(pc.op?' : '+pc.op:'')+(pc.prest?' ('+pc.prest+')':''))}
   sig([['Le chauffeur','Nom et signature'],['Le responsable de la flotte','Nom, signature et cachet'],['La direction','Nom, signature et cachet']]);return end(m)}
 /* rapport journalier du parc : memes alertes que la notification de 7 h 30 + activite de la journee */
 const JRS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],rjD=()=>{const n=new Date();return n.getHours()<12?addD(today(),-1):today()};
@@ -1568,9 +1568,55 @@ let pubQ=nm(new URLSearchParams(location.search).get('v')||''),pubT=0;
 async function pubGet(m){if(!sb||!navigator.onLine)return{err:1};try{const{data,error}=await sb.rpc('fiche_publique',{p_mat:m});return error||!data?{err:1}:data}catch(e){return{err:1}}}
 const pubDay=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
 /* la reponse du serveur, mise sous la forme attendue par makeA4 */
-function pubP(r){const q=r.seuils||{},l=r.vid,n=l?l.next:null;return{soc:r.soc||'SARL M S EL ISRAA',num:!!r.num,dvis:!!r.dvis,tvis:!!r.tvis,pc:r.panne?{date:r.panne}:null,R:{huile:{x:r.huile?nOil(r.huile):null},qte:{x:r.qte},int:{x:r.int}},
+function pubP(r){const q=r.seuils||{},l=r.vid,n=l?l.next:null;return{soc:r.soc||'SARL M S EL ISRAA',auj:r.auj,t1:q.t1??1000,t2:q.t2??500,dj:q.dj??30,du:q.du??7,num:!!r.num,dvis:!!r.dvis,tvis:!!r.tvis,pc:r.panne?{date:r.panne}:null,R:{huile:{x:r.huile?nOil(r.huile):null},qte:{x:r.qte},int:{x:r.int}},
   D:{v:{mat:r.mat,mod:r.mod,carb:r.carb,cap:r.cap,pl:r.pl,mec:r.mec,vin:r.vin,drv:r.drv,rel:r.rel},ka:{km:r.km,date:r.kmd},st:{lv:l,next:n,rest:n!=null&&r.km!=null?n-r.km:null},mt:r.autre?[{...r.autre,km:null}]:[],
    docs:(r.docs||[]).map(d=>{const x=d.dexp?pubDay(d.dexp,r.auj):null;return{d,n:x,lvl:x==null?0:x<0?4:x===0?3:x<=(q.du??7)?2:x<=(q.dj??30)?1:0}})}}}
+/* fiche A4 du visiteur : francais a gauche, arabe a droite, dates de fin et prochain kilometrage en couleur */
+const GENA={1:'سيارة سياحية',2:'شاحنة',3:'شاحنة صغيرة',4:'حافلة',5:'جرار طرقي',6:'جرار آخر',7:'مركبة خاصة',8:'مقطورة / نصف مقطورة',9:'دراجة نارية'},CARA={Gasoil:'مازوت',Essence:'بنزين','GPL-c':'سيرغاز'},DTA={'Assurance':'التأمين','Contrôle technique':'المراقبة التقنية','Carte grise':'البطاقة الرمادية','Vignette / Taxe':'القسيمة / الرسم'};
+const VC=[[[22,132,78],[255,255,255]],[[250,190,60],[60,38,0]],[[226,84,10],[255,255,255]],[[198,28,44],[255,255,255]],[[198,28,44],[255,255,255]]];
+const arN=t=>'\u2066'+t+'\u2069',arJ=n=>n===1?'يوم واحد':n===2?'يومان':arN(fmt(n))+' '+(n%100>=3&&n%100<=10?'أيام':n%100>10?'يومًا':'يوم'),arJ2=n=>n===2?'يومين':arJ(n);
+async function makeA4V(m,P){const{doc,W,H,X,CW,N,G,F,end}=await a4Kit('FV-'+key(m)+'-'+today().replace(/-/g,''),P);
+  const D=P.D,v=D.v,st=D.st,R=P.R,L=[176,187,203],BG=[242,245,249],INK=[20,30,45],I=matInf(m),gk=(/^\d{1,6}[\s-]+([1-9])\d\d/.exec(m)||[])[1];
+  /* texte latin ou arabe, aligne a gauche, au centre ou a droite de x */
+  const im=(t,z,b,c)=>arI(t,z*1.08,colH(c),b),wd=(t,z,b,c)=>AR.test(t)?im(t,z,b,c).w-1.4:(F(b,z,c),doc.getTextWidth(t));
+  const tx=(t,x,y,z,b,c,al)=>{if(!t)return 0;c=c||INK;if(AR.test(t)){const i=im(t,z,b,c),w=i.w-1.4;doc.addImage(i.u,'PNG',(al==='r'?x-w:al==='c'?x-w/2:x)-.7,y-i.h*.62,i.w,i.h,undefined,'FAST');return w}F(b,z,c);doc.text(t,x,y,al==='r'?{align:'right'}:al==='c'?{align:'center'}:undefined);return doc.getTextWidth(t)};
+  const mid=(a,x,y,z,b,c,mx)=>{a=a.filter(Boolean);const g=z<8?1.6:3;let w;do{w=a.reduce((q,t)=>q+wd(t,z,b,c),0)+g*(a.length-1);if(w<=mx||z<=6.5)break;z-=.5}while(1);let q=x-w/2;for(const t of a)q+=tx(t,q,y,z,b,c)+g};
+  const box=(x,y,w,h,f)=>{doc.setDrawColor(...L);doc.setLineWidth(.2);if(f){doc.setFillColor(...f);doc.rect(x,y,w,h,'FD')}else doc.rect(x,y,w,h)};
+  let y=0;const need=h=>{if(y+h>H-15){doc.addPage();y=18}},ttl=(a,b)=>{need(22);y+=6.5;tx(a,X,y,11.5,1,N);tx(b,W-X,y,11.5,1,N,'r');y+=2.4};
+  /* titre */
+  const qz=25,qx=W-X-qz;tx('FICHE DU VÉHICULE',X,41.5,15,1,N);tx('بطاقة المركبة',qx-7,41.5,16,1,N,'r');tx(m,X,53.5,24,1,N);tx(modF(v.mod)||'Modèle non renseigné',X,60.5,11.5,0,G);
+  {const q=await qrOf(m),n=q.getModuleCount(),c=qz/n;doc.setFillColor(0,0,0);for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))doc.rect(qx+b*c,35+a*c,c+.03,c+.03,'F');mid(['Fiche à jour','بطاقة محدّثة'],qx+qz/2,63.4,6.4,0,G,24)}
+  y=66;
+  if(P.pc){doc.setFillColor(...VC[4][0]);doc.rect(X,y,CW,9.5,'F');tx('EN PANNE depuis le '+fd(P.pc.date),X+4,y+6.3,11.5,1,[255,255,255]);tx('معطلة منذ '+arN(fd(P.pc.date)),W-X-4,y+6.3,11.5,1,[255,255,255],'r');y+=11}
+  /* 1. echeances */
+  ttl('1. Échéances et validité','1. المواعيد والصلاحية');
+  const C=[72,43,37,30],Cx=C.map((_,i)=>X+C.slice(0,i).reduce((a,b)=>a+b,0)),hd=[['Objet','البيان'],['Échéance','الموعد'],['Reste','الباقي'],['État','الحالة']];
+  hd.forEach((h,i)=>{box(Cx[i],y,C[i],7.5,[226,232,241]);if(i)mid(h,Cx[i]+C[i]/2,y+5.1,9,1,N,C[i]-3);else{tx(h[0],Cx[0]+3,y+5.1,9,1,N);tx(h[1],Cx[0]+C[0]-3,y+5.1,9,1,N,'r')}});y+=7.5;
+  const line=(fr,ar,val,rf,ra,sf,sa,l,sub)=>{const h=sub?14.5:12;need(h);box(Cx[0],y,C[0],h,BG);const yb=y+(sub?6:7.4);let zl=10.5;while(zl>7&&wd(fr,zl,1,N)+(ar?wd(ar,zl,1,N):0)>C[0]-9)zl-=.4;tx(fr,Cx[0]+3,yb,zl,1,N);tx(ar,Cx[0]+C[0]-3,yb,zl,1,N,'r');if(sub){let z=7.6;while(z>5.5&&wd(sub,z,0,G)>C[0]-5)z-=.3;tx(sub,Cx[0]+3,y+11.6,z,0,G)}
+    const k=l==null?null:VC[l];box(Cx[1],y,C[1],h,k&&k[0]);mid([val],Cx[1]+C[1]/2,y+h/2+(k?2:1.4),k?14:9,k?1:0,k?k[1]:G,C[1]-3);
+    const two=(i,a,b,c,bd)=>{box(Cx[i],y,C[i],h);if(!b){mid([a],Cx[i]+C[i]/2,y+h/2+1.3,9.5,bd,c,C[i]-3);return}mid([a],Cx[i]+C[i]/2,y+h/2-1,9.5,bd,c,C[i]-3);mid([b],Cx[i]+C[i]/2,y+h/2+4,9.5,bd,c,C[i]-3)},sc=l==null?G:l===0?[14,100,58]:l===1?[138,84,0]:l===2?[180,62,0]:[178,24,38];
+    two(2,rf,ra,INK,0);two(3,sf,sa,sc,1);y+=h};
+  {const lv=st.lv,r=st.rest;
+   if(st.next!=null){const l=r==null?null:r<=0?3:r<=P.t2?2:r<=P.t1?1:0;line('Prochaine vidange','تغيير الزيت القادم',fmt(st.next)+' km',r==null?'Compteur inconnu':r<0?'Dépassée de '+fmt(-r)+' km':fmt(r)+' km',r==null?'العداد غير معروف':r<0?'تجاوز بـ '+arN(fmt(-r))+' كم':arN(fmt(r))+' كم',l==null?'—':['À jour','Proche','Urgente','À faire'][l],l==null?'':['في الموعد','قريب','عاجل','حان الموعد'][l],l==null?0:l)}
+   else if(lv&&lv.pdate){const n=pubDay(lv.pdate,P.auj),l=n<=0?3:n<=P.du?2:n<=P.dj?1:0;line('Prochaine vidange','تغيير الزيت القادم',fd(lv.pdate),n<0?'Dépassée de '+jT(-n):jT(n),n<0?'تجاوز بـ '+arJ2(-n):arJ(n),['À jour','Proche','Urgente','À faire'][l],['في الموعد','قريب','عاجل','حان الموعد'][l],l)}
+   else line('Prochaine vidange','تغيير الزيت القادم','—','—','','Non enregistrée','غير مسجل',null)}
+  {const rows=[];for(const t of DT.filter(t=>t!=='Autre')){const a=D.docs.filter(x=>x.d.type===t);a.length?rows.push(...a):rows.push(t)}rows.push(...D.docs.filter(x=>!DT.includes(x.d.type)||x.d.type==='Autre'));
+   for(const x of rows){if(typeof x==='string'){line(x,DTA[x]||'','—','—','','Non enregistré','غير مسجل',null);continue}
+    const d=x.d,n=x.n,l=x.lvl,sb=[d.ref&&'N° '+d.ref,d.org,d.dem&&'Délivré le '+fd(d.dem)].filter(Boolean).join(' · ');
+    if(n==null)line(dLab(d),DTA[d.type]||'','Sans date de fin','—','','Enregistré','مسجل',null,sb);
+    else line(dLab(d),DTA[d.type]||'',fd(d.dexp),n<0?'Depuis '+jT(-n):n===0?"Aujourd'hui":jT(n),n<0?'منذ '+arJ2(-n):n===0?'اليوم':arJ(n),['Valide','À renouveler','Urgent',"Expire ce jour",'Expiré'][l],['ساري','يجدد قريبًا','عاجل','ينتهي اليوم','منتهي'][l],l,sb)}}
+  y+=4.6;{const lg=[[0,'Valide','ساري'],[1,'Bientôt','قريبًا'],[2,'Urgent','عاجل'],[3,'Expiré ou dépassé','منتهي أو متجاوز']];let x=X;for(const[l,a,b]of lg){doc.setFillColor(...VC[l][0]);doc.rect(x,y-2.7,3.4,3.4,'F');x+=4.8;x+=tx(a,x,y,8,0,G)+1.8;x+=tx(b,x,y,8,0,G)+7}}
+  /* lignes a trois colonnes : libelle, valeur, libelle arabe */
+  const row=(a,val,b,sub)=>{const h=sub?10.6:6.9,w=50;need(h);box(X,y,w,h,BG);box(X+w,y,CW-2*w,h);box(W-X-w,y,w,h,BG);const c=y+h/2+1.4;tx(a,X+3,c,9.8,1,N);tx(b,W-X-3,c,9.8,1,N,'r');const M=W/2,q=CW-2*w-4;if(sub){mid(val,M,y+4.5,10,1,INK,q);mid(sub,M,y+8.9,8.4,0,G,q)}else mid(val,M,c,10,0,INK,q);y+=h};
+  y+=1.5;ttl('2. Identification','2. التعريف');
+  row('Marque et modèle',[modF(v.mod)||'—'],'الطراز');if(I.g)row('Genre *',[I.g,GENA[gk]],'الصنف *');if(I.a&&!v.mec)row('Année *',[I.a],'السنة *');if(v.vin)row('N° de châssis',[v.vin],'رقم الهيكل');if(v.mec)row('1re mise en circulation',[fd(v.mec)],'أول استعمال');
+  if(v.carb)row('Carburant',[v.carb,CARA[v.carb]],'الوقود');if(v.cap)row('Réservoir',[fmt(v.cap)+' L'],'سعة الخزان');if(v.pl)row('Places assises',[String(v.pl)],'عدد المقاعد');
+  row('Compteur',D.ka.km!=null?[fmt(D.ka.km)+' km'+(D.ka.date?' au '+fd(D.ka.date):'')]:['Non enregistré','غير مسجل'],'عداد الكيلومترات');
+  if(I.g){y+=3.4;tx("* D'après le matricule",X,y,7,0,G);tx('* حسب رقم التسجيل',W-X,y,7,0,G,'r')}
+  y+=1;ttl('3. Dernière vidange et huile','3. آخر تغيير للزيت');{const lv=st.lv;
+   row('Dernière vidange',lv?[fd(lv.date)+(lv.km!=null?' à '+fmt(lv.km)+' km':'')]:['Non enregistrée','غير مسجل'],'آخر تغيير للزيت');if(R.huile.x||R.qte.x!=null)row('Huile moteur',[[R.huile.x,R.qte.x!=null?fmt(R.qte.x,R.qte.x%1?1:0)+' L':''].filter(Boolean).join(' · ')],'زيت المحرك');if(R.int.x)row('Intervalle',['Tous les '+fmt(R.int.x)+' km','كل '+arN(fmt(R.int.x))+' كم'],'الفاصل')}
+  const l=P.dvis?drvL(v):[];if(l.length){y+=1;ttl('4. Chauffeurs','4. السائقون');const r=l.length>1?rotAt(v,today()):null;for(const d of l)row(l.length>1?'Équipe '+'AB'[d.i]:'Chauffeur',[d.n,P.tvis&&telF(telN(d.t))],l.length>1?'الفريق '+'أب'[d.i]:'السائق',r?(d.i===r.w?["En service jusqu'au "+fd(r.next),'في الخدمة']:['En repos, reprise le '+fd(r.next),'في راحة']):null)}
+  return end(m)}
 /* affiche le PDF lui-meme : on relit les traces que jsPDF vient d'ecrire et on les dessine en SVG */
 const W52='€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
 function pdfSvg(P){const doc=P.doc,out=[],np=doc.internal.getNumberOfPages(),c1=v=>Math.round(v*255),un=t=>t.replace(/\\(.)/g,'$1').replace(/[\u0080-\u009f]/g,c=>W52[c.charCodeAt(0)-128]);
@@ -1587,7 +1633,7 @@ function pdfSvg(P){const doc=P.doc,out=[],np=doc.internal.getNumberOfPages(),c1=
     out.push(`<svg class="a4p" viewBox="0 0 595.28 841.89" role="img" aria-label="Fiche A4, page ${n}" font-family="Helvetica,Arial,'Liberation Sans',Roboto,sans-serif"><rect width="595.28" height="841.89" fill="#fff"/>${O.join('')}</svg>`)}
   return out.join('')}
 let pubPdf=null;
-async function pubSheet(r){const P=pubP(r),b=await makeA4(r.mat,P);pubPdf={b,n:`fiche_vehicule_${key(r.mat)}_${today().replace(/-/g,'')}.pdf`};
+async function pubSheet(r){const P=pubP(r),b=await makeA4V(r.mat,P);pubPdf={b,n:`fiche_vehicule_${key(r.mat)}_${today().replace(/-/g,'')}.pdf`};
   return`<div class="a4s" data-pub="z">${pdfSvg(P)}</div><div class="sc2 a4k"><button class="btn primary" type="button" data-pub="p">Imprimer / enregistrer (PDF)</button><button class="btn" type="button" data-pub="z" id="pubZ">Agrandir</button></div>`}
 async function pubShow(){const b=$('#pub'),x=$('#pubX'),m=pubQ,top=s=>`<div class="ptop"><span class="lg"><img src="${LOGO}" alt=""></span><div><b>${esc(s||'EL ISRAA Flotte')}</b><small>Fiche du véhicule</small></div></div>`,bt=(re)=>`<div class="sc2">${re?'<button class="btn" type="button" data-pub="r">Réessayer</button>':''}<button class="btn" type="button" data-pub="l">Personnel : se connecter</button></div>`;
   b.hidden=false;if(!x.firstChild)x.innerHTML=top()+`<div class="hero vh"><small>Recherche…</small><div class="vt">${esc(m)}</div></div>`;
@@ -1633,7 +1679,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v4.5 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v4.6 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
