@@ -1565,7 +1565,12 @@ async function initSync(){if(!window.supabase||!window.supabase.createClient){re
 /* =============== ÉCRAN DE CONNEXION OBLIGATOIRE =============== */
 /* fiche publique : lien du QR ouvert sans compte. Le serveur ne renvoie que les champs autorises. */
 let pubQ=nm(new URLSearchParams(location.search).get('v')||''),pubT=0;
-async function pubGet(m){if(!sb||!navigator.onLine)return{err:1};try{const{data,error}=await sb.rpc('fiche_publique',{p_mat:m});return error||!data?{err:1}:data}catch(e){return{err:1}}}
+/* reponse attendue 10 s au plus, puis un second essai par une requete directe : la page ne reste jamais bloquee */
+const PUBMS=10000,pubMax=(p,ms)=>{let t;return Promise.race([p,new Promise((_,x)=>{t=setTimeout(()=>x(new Error('delai')),ms)})]).finally(()=>clearTimeout(t))};
+async function pubGet(m,slow){if(!navigator.onLine)return{err:1};
+  if(sb)try{const{data,error}=await pubMax(sb.rpc('fiche_publique',{p_mat:m}),PUBMS);if(!error&&data)return data}catch(e){}
+  if(slow)slow();const c=new AbortController(),t=setTimeout(()=>c.abort(),PUBMS+5000);
+  try{const r=await fetch(SB_URL+'/rest/v1/rpc/fiche_publique',{method:'POST',signal:c.signal,cache:'no-store',headers:{apikey:SB_KEY,'content-type':'application/json'},body:JSON.stringify({p_mat:m})});if(!r.ok)return{err:1};return await r.json()||{err:1}}catch(e){return{err:1}}finally{clearTimeout(t)}}
 const pubDay=(a,b)=>Math.round((Date.parse(a)-Date.parse(b))/864e5);
 /* la reponse du serveur, mise sous la forme attendue par makeA4 */
 function pubP(r){const q=r.seuils||{},l=r.vid,n=l?l.next:null;return{soc:r.soc||'SARL M S EL ISRAA',auj:r.auj,t1:q.t1??1000,t2:q.t2??500,dj:q.dj??30,du:q.du??7,num:!!r.num,dvis:!!r.dvis,tvis:!!r.tvis,pc:r.panne?{date:r.panne}:null,R:{huile:{x:r.huile?nOil(r.huile):null},qte:{x:r.qte},int:{x:r.int}},
@@ -1637,15 +1642,15 @@ function pdfSvg(P){const doc=P.doc,out=[],np=doc.internal.getNumberOfPages(),c1=
       else if(['f','S','B'].includes(o)){O.push(`<path d="${pa}" fill="${o==='S'?'none':g.f}"${o==='f'?'':` stroke="${g.s}" stroke-width="${r2(Math.max(g.w,.25))}"${g.d?` stroke-dasharray="${g.d}"`:''}`}/>`);pa=''}}
     out.push(`<svg class="a4p" viewBox="0 0 595.28 841.89" role="img" aria-label="Fiche A4, page ${n}" font-family="Helvetica,Arial,'Liberation Sans',Roboto,sans-serif"><rect width="595.28" height="841.89" fill="#fff"/>${O.join('')}</svg>`)}
   return out.join('')}
-let pubPdf=null;
+let pubPdf=null,pubN=0;
 async function pubSheet(r){const P=pubP(r),b=await makeA4V(r.mat,P);pubPdf={b,n:`fiche_vehicule_${key(r.mat)}_${today().replace(/-/g,'')}.pdf`};
   return`<div class="a4s" data-pub="z">${pdfSvg(P)}</div><div class="sc2 a4k"><button class="btn primary" type="button" data-pub="p">Imprimer / enregistrer (PDF)</button><button class="btn" type="button" data-pub="z" id="pubZ">Agrandir</button></div>`}
 async function pubShow(){const b=$('#pub'),x=$('#pubX'),m=pubQ,top=s=>`<div class="ptop"><span class="lg"><img src="${LOGO}" alt=""></span><div><b>${esc(s||'EL ISRAA Flotte')}</b><small>Fiche du véhicule</small></div></div>`,bt=(re)=>`<div class="sc2">${re?'<button class="btn" type="button" data-pub="r">Réessayer</button>':''}<button class="btn" type="button" data-pub="l">Personnel : se connecter</button></div>`;
-  b.hidden=false;if(!x.firstChild)x.innerHTML=top()+`<div class="hero vh"><small>Recherche…</small><div class="vt">${esc(m)}</div></div>`;
-  const r=await pubGet(m);if(user||!pubQ){pubHide();return}
+  b.hidden=false;const no=++pubN,wait=t=>{if(no===pubN&&!x.dataset.ok&&!b.hidden)x.innerHTML=top()+`<div class="hero vh"><small role="status">${t}</small><div class="vt">${esc(m)}</div></div>`+bt()},fail=(t,d)=>{x.innerHTML=top()+`<div class="hero vh"><small>${t}</small><div class="vt">${esc(m)}</div></div><div class="empty">${d}</div>`+bt(true)};wait('Recherche…');
+  const r=await pubGet(m,()=>wait('Connexion lente, nouvel essai…'));if(no!==pubN)return;if(user||!pubQ){pubHide();return}
   if(r.ferme){pubHide();const e=$('#gErr');e.textContent='Cette fiche est réservée aux comptes de la société.';e.hidden=false;return}
-  if(r.ok){const sg=JSON.stringify(r);if(x.dataset.ok!==sg){let h;try{h=await pubSheet(r)}catch(e){h='<div class="empty">La fiche n\'a pas pu être affichée.</div>'}if(user||!pubQ){pubHide();return}x.innerHTML=h+bt();x.dataset.ok=sg}}
-  else if(r.err){if(!x.dataset.ok)x.innerHTML=top()+`<div class="hero vh"><small>Connexion Internet nécessaire</small><div class="vt">${esc(m)}</div></div><div class="empty">La fiche n'a pas pu être chargée.</div>`+bt(true)}
+  if(r.ok){const sg=JSON.stringify(r);if(x.dataset.ok!==sg){let h='';try{h=await pubMax(pubSheet(r),25000)}catch(e){}if(no!==pubN)return;if(user||!pubQ){pubHide();return}if(h){x.innerHTML=h+bt();x.dataset.ok=sg}else if(!x.dataset.ok)fail('Connexion trop lente',"La fiche n'a pas pu être affichée. Touchez « Réessayer ».")}}
+  else if(r.err){if(!x.dataset.ok)navigator.onLine?fail('Pas de réponse',"Le réseau est trop faible. Touchez « Réessayer »."):fail('Connexion Internet nécessaire',"La fiche n'a pas pu être chargée.")}
   else x.innerHTML=top()+`<div class="hero vh"><small>Véhicule non enregistré</small><div class="vt">${esc(m)}</div></div><div class="empty">Aucune fiche pour ce matricule.</div>`+bt();
   clearTimeout(pubT);pubT=setTimeout(()=>{if(!b.hidden&&!document.hidden)pubShow()},60000)}
 function pubHide(){$('#pub').hidden=true;pubQ='';clearTimeout(pubT)}
@@ -1684,7 +1689,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v4.7 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v4.8 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
