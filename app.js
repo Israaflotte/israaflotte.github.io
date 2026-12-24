@@ -285,6 +285,19 @@ function kmAct(m,exF,exM){let k=null,d=null;const up=(km,dt)=>{if(km!=null&&!isN
   for(const r of S.fuel)if(r.id!==exF&&key(r.mat)===key(m))up(r.km,r.date);
   for(const r of S.maint)if(r.id!==exM&&key(r.mat)===key(m))up(r.km,r.date);
   const v=findVeh(m);if(v)up(v.km,v.kmDate);return{km:k,date:d}}
+/* kilometrage impossible = refuse ; saut inhabituel = a retaper. {e:message} refuse, {no:1} a corriger, {} correct */
+const KMX=2e6;
+function kmNb(m,date,ex){let p=null,n=null;const up=(km,dt)=>{if(km==null||isNaN(km)||!dt||km>=KMX)return;if(dt<=date){if(!p||km>p.km)p={km,date:dt}}else if(!n||km<n.km)n={km,date:dt}};
+  for(const r of[...S.fuel,...S.maint])if(r.id!==ex&&key(r.mat)===key(m))up(r.km,r.date);const v=findVeh(m);if(v)up(v.km,v.kmDate);return{p,n}}
+async function kmChk(m,km,date,{ex,mnt,old}={}){if(km==null||old===km)return{};
+  const{p,n}=kmNb(m,date,ex),s=String(km),g=x=>x>0&&(!p||x>=p.km&&x-p.km<=6e4),t=[];
+  if(mnt!=null&&!isNaN(mnt)&&s.length>String(mnt).length&&s.endsWith(String(mnt)))t.push(+s.slice(0,-String(mnt).length));if(p&&s.length>String(p.km).length)t.push(+s.slice(0,String(p.km).length));
+  const c=t.find(g),tip=c?` Vouliez-vous écrire ${fmt(c)} km ?`:'',av=p?` Dernier relevé : ${fmt(p.km)} km le ${fd(p.date)}.`:'';
+  if(km>=KMX)return{e:`Kilométrage impossible : ${fmt(km)} km.${tip||av}`};
+  const j=p?Math.max(0,daysTo(date)-daysTo(p.date)):0,ec=p?km-p.km:0,why=p&&ec>1500*(j+1)?`${fmt(km)} km, soit +${fmt(ec)} km ${j?'en '+j+' jour'+(j>1?'s':''):'le même jour'} (relevé du ${fd(p.date)} : ${fmt(p.km)} km).${tip}`:n&&km>n.km?`${fmt(km)} km dépasse un relevé plus récent : ${fmt(n.km)} km le ${fd(n.date)}.`:!p&&km>=1e6?`${fmt(km)} km : c'est beaucoup pour un premier relevé.`:'';
+  if(!why)return{};
+  const a=await ask('Kilométrage inhabituel',`${m}\n${why}\n\nRegardez le compteur et retapez le kilométrage pour confirmer.`,[['Confirmer','ok','primary'],['Corriger','no']],'<div class="fld"><label for="rkm">Kilométrage lu au compteur</label><div class="unit"><input id="rkm" inputmode="numeric" autocomplete="off"><span>km</span></div></div>');
+  if(a.v!=='ok')return{no:1};if(pn(a.rkm)!==km){toast('Les deux kilométrages sont différents : rien n\'est enregistré',true);return{no:1}}return{ok:1}}
 function lastF(m,ex){let b=null;for(const r of S.fuel)if(r.id!==ex&&key(r.mat)===key(m)&&(!b||ordF(r)>ordF(b)))b=r;return b}
 function neighF(m,k,ex){let p=null,n=null;for(const r of S.fuel){if(r.id===ex||key(r.mat)!==key(m))continue;const s=ordF(r);if(s<=k){if(!p||s>ordF(p))p=r}else{if(!n||s<ordF(n))n=r}}return{prev:p,next:n}}
 const recsM=(m,ex)=>S.maint.filter(r=>r.id!==ex&&key(r.mat)===key(m)).sort((a,b)=>ordM(a).localeCompare(ordM(b)));
@@ -354,6 +367,7 @@ function fHints(){const m=nm(FF.mat.value);if(!fCarbT)FF.carb.value=fCarb();
     else{const o={date:FF.date.value||today(),heure:FF.heure.value||nowHM(),km};const{prev,next}=neighF(m,fId?ordF(o):sk(o)+' ~',fId);
       if(prev&&km<prev.km)hint('#fKmH',`Inférieur au relevé du ${fd(prev.date)} (${fmt(prev.km)} km)`,'bad');
       else if(next&&km>next.km)hint('#fKmH',`Supérieur au relevé suivant du ${fd(next.date)} (${fmt(next.km)} km)`,'bad');
+      else if(km>=KMX)hint('#fKmH','Kilométrage impossible','bad');
       else if(prev){const d=km-prev.km;hint('#fKmH',`+${fmt(d)} km depuis le ${fd(prev.date)}`,d>S.set.saut?'warn':'ok')}
       else hint('#fKmH','Premier plein de ce véhicule')}}
   const mnt=pn(FF.mnt.value),c=fCarb(),p=S.set.prix[c];
@@ -379,10 +393,12 @@ $('#ff').addEventListener('submit',async e=>{e.preventDefault();$('#fErr').hidde
   if(r.mnt!=null&&(isNaN(r.mnt)||r.mnt<=0))return err('#fErr',"Montant invalide (laissez vide s'il n'est pas connu).",FF.mnt);
   if(r.lit!=null&&(isNaN(r.lit)||r.lit<=0))return err('#fErr','Nombre de litres invalide.',FF.lit,'#fMore');
   if(r.date>today())return err('#fErr','La date ne peut pas être dans le futur.',FF.date);
+  if(r.km>=KMX)return err('#fErr',(await kmChk(r.mat,r.km,r.date,{ex:r.id,mnt:r.mnt})).e,FF.km);
   const{prev,next}=neighF(r.mat,old?ordF(r):sk(r)+' ~',r.id);
   if(prev&&r.km<prev.km)return err('#fErr',`Kilométrage refusé : inférieur au relevé du ${fd(prev.date)} (${fmt(prev.km)} km).`,FF.km);
   if(next&&r.km>next.km)return err('#fErr',`Kilométrage refusé : supérieur au relevé suivant du ${fd(next.date)} (${fmt(next.km)} km).`,FF.km);
-  const w=[];if(prev&&r.km-prev.km>S.set.saut)w.push(`Écart de ${fmt(r.km-prev.km)} km depuis le relevé du ${fd(prev.date)}.`);
+  const kk=await kmChk(r.mat,r.km,r.date,{ex:r.id,mnt:r.mnt,old:old?old.km:null});if(kk.no){FF.km.focus();FF.km.select();return}
+  const w=[];if(!kk.ok&&prev&&r.km-prev.km>S.set.saut)w.push(`Écart de ${fmt(r.km-prev.km)} km depuis le relevé du ${fd(prev.date)}.`);
   if(r.bon&&S.fuel.some(x=>x.id!==r.id&&x.bon===r.bon))w.push(`Le bon n° ${r.bon} est déjà enregistré.`);
   {const v=findVeh(r.mat),xl=r.lit!=null?r.lit:(r.mnt!=null&&S.set.prix[r.carb]?r.mnt/S.set.prix[r.carb]:null);if(v&&v.cap&&xl!=null&&xl>v.cap*1.05)w.push(`${fmt(xl,1)} L : plus que la capacité du réservoir (${fmt(v.cap)} L).`)}
   if(w.length&&(await ask('À vérifier',w.join('\n'),[['Enregistrer quand même','yes','primary'],['Corriger','no']])).v!=='yes')return;
@@ -520,6 +536,7 @@ function mHints(){mStkUp();const m=nm(MF.mat.value),km=pn(MF.km.value);
     else hint('#mMatH',m.length>=3?'Nouveau matricule':'',m.length>=3?'warn':'');
     const ka=kmAct(m,null,mId);
     if(km==null||isNaN(km))hint('#mKmH',ka.km!=null?`Dernier kilométrage connu : ${fmt(ka.km)} km (${fd(ka.date)})`:'');
+    else if(km>=KMX)hint('#mKmH','Kilométrage impossible','bad');
     else if(ka.km!=null&&km<ka.km&&!mId)hint('#mKmH',`Inférieur au dernier kilométrage connu (${fmt(ka.km)} km)`,'warn');
     else hint('#mKmH',ka.km!=null?`+${fmt(km-ka.km)} km depuis le ${fd(ka.date)}`:'','ok')}
   const it=pn(MF.int.value),pk=pn(MF.pkm.value);const n=pk!=null&&!isNaN(pk)?pk:(km!=null&&!isNaN(km)&&it?km+it:null);
@@ -543,8 +560,9 @@ $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidde
   if(r.cout!=null&&(isNaN(r.cout)||r.cout<0))return err('#mErr','Coût invalide.',MF.cout);
   if(r.pkm!=null&&(isNaN(r.pkm)||(r.km!=null&&r.pkm<=r.km)))return err('#mErr','Le prochain km doit être supérieur au kilométrage.',MF.pkm,'#mMore');
   if(r.date>today())return err('#mErr','La date ne peut pas être dans le futur.',MF.date);
+  const kk=await kmChk(r.mat,r.km,r.date,{ex:r.id,mnt:r.cout,old:old?old.km:null});if(kk.e)return err('#mErr',kk.e,MF.km);if(kk.no){MF.km.focus();MF.km.select();return}
   const w=[],ka=kmAct(r.mat,null,r.id);
-  if(!old&&r.km!=null&&ka.km!=null&&r.km<ka.km)w.push(`Kilométrage inférieur au dernier connu (${fmt(ka.km)} km le ${fd(ka.date)}).`);
+  if(!old&&!kk.ok&&r.km!=null&&ka.km!=null&&r.km<ka.km)w.push(`Kilométrage inférieur au dernier connu (${fmt(ka.km)} km le ${fd(ka.date)}).`);
   if(S.maint.some(x=>x.id!==r.id&&key(x.mat)===key(r.mat)&&x.date===r.date&&x.type===r.type&&(x.op||'')===(r.op||'')))w.push(`Une intervention « ${mLabT(r)} » existe déjà pour ce véhicule à cette date.`);
   {const vo=findVeh(r.mat);if(isVid(r.type)&&r.huile&&vo&&vo.huile&&nOil(vo.huile)!==nOil(r.huile))w.push(`Huile ${r.huile} différente de celle de la fiche du véhicule (${vo.huile}).`)}
   if(r.km==null&&(!old||old.kmAtt)&&!old)w.push(isVid(r.type)?'Kilométrage non saisi : la vidange sera enregistrée « km en attente ». La prochaine vidange sera calculée quand vous le compléterez (Entretien › Échéances).':'Kilométrage non saisi : il restera « en attente » dans Entretien › Échéances.');
@@ -587,6 +605,7 @@ $('#mKmA').addEventListener('click',async e=>{const nb=e.target.closest('[data-n
   if(!e.target.closest('#mKmGo'))return;const ch=[],w=[];
   for(const i of $$('#mKmA input')){const t=i.value.trim();if(!t)continue;const r=S.maint.find(x=>x.id===i.dataset.id);if(!r)continue;
     if(!canEdit(r)){w.push(`${r.mat} : saisi par un autre utilisateur`);continue}const v=pn(t);if(v==null||isNaN(v)||v<0){toast(`${r.mat} : kilométrage invalide`,true);i.focus();return}
+    {const kk=await kmChk(r.mat,v,r.date,{ex:r.id});if(kk.e)toast(kk.e,true);if(kk.e||kk.no){i.focus();return}}
     const p=recsM(r.mat,r.id).concat(S.fuel.filter(x=>key(x.mat)===key(r.mat))).filter(x=>x.km!=null&&x.date<r.date).sort((a,b)=>b.date.localeCompare(a.date))[0];
     if(p&&v<p.km)w.push(`${r.mat} : ${fmt(v)} km est inférieur au relevé du ${fd(p.date)} (${fmt(p.km)} km).`);ch.push([r,v])}
   if(!ch.length){toast(w[0]||'Saisissez au moins un kilométrage',true);return}
@@ -603,7 +622,7 @@ chipsBind('#mEF',d=>{mEF=d.f;mRenderEch()});
 document.addEventListener('click',async e=>{const k=e.target.closest('[data-ukm]'),vd=e.target.closest('[data-vid]');
   if(k){const m=k.dataset.ukm,ka=kmAct(m);
     const a=await ask('Kilométrage actuel',`${m}${ka.km!=null?'\nDernier connu : '+fmt(ka.km)+' km':''}`,[['Enregistrer','ok','primary'],['Annuler','no']],'<div class="fld"><div class="unit"><input id="ukm" inputmode="numeric" placeholder="Compteur"><span>km</span></div></div>');
-    if(a.v!=='ok')return;const v=pn(a.ukm);if(v==null||isNaN(v)||v<0){toast('Kilométrage invalide',true);return}if(ka.km!=null&&v<ka.km){toast(`Inférieur au dernier connu (${fmt(ka.km)} km)`,true);return}
+    if(a.v!=='ok')return;const v=pn(a.ukm);if(v==null||isNaN(v)||v<0){toast('Kilométrage invalide',true);return}if(ka.km!=null&&v<ka.km){toast(`Inférieur au dernier connu (${fmt(ka.km)} km)`,true);return}{const kk=await kmChk(m,v,today());if(kk.e)toast(kk.e,true);if(kk.e||kk.no)return}
     let veh=findVeh(m);if(veh&&!canEdit(veh)){toast('Seul le responsable peut modifier cette fiche véhicule',true);return}if(!veh){veh={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(veh)}veh.km=v;veh.kmDate=today();save();renderAll();toast('Kilométrage mis à jour')}
   if(vd){NV.fw=true;mReset();go('maint');mShow('saisie');MF.mat.value=vd.dataset.vid;mSetTyp('Vidange');mPrefill();const ka=kmAct(vd.dataset.vid);if(ka.km!=null)MF.km.value=ka.km;mHints();MF.km.focus();MF.km.select()}});
 function kM(l){return`<div class="kpi g"><small>Coût total</small><b>${fmt(sum(l,r=>r.cout))} DA</b></div><div class="kpi"><small>Interventions</small><b>${l.length}</b></div><div class="kpi"><small>Vidanges</small><b>${l.filter(r=>isVid(r.type)).length}</b></div>`}
@@ -701,6 +720,7 @@ async function panDialog(r,pm){const isNew=!r,ro=!isNew&&!canEdit(r);if(isNew&&!
     const dup=S.maint.find(x=>x.id!==v.id&&panOpen(x)&&key(x.mat)===key(v.mat));
     e=!v.mat?'Saisissez le matricule.':!isMine(v.mat)?'Ce véhicule ne vous est pas affecté.':!v.op?'Précisez la nature de la panne.':v.date>today()?'La date ne peut pas être dans le futur.':v.km!=null&&(isNaN(v.km)||v.km<0)?'Kilométrage invalide.':v.cout!=null&&(isNaN(v.cout)||v.cout<0)?'Coût invalide.':v.rem&&v.rem<v.date?'La remise en service doit être après la panne.':v.rem>today()?'La remise en service ne peut pas être dans le futur.':!v.rem&&dup?`Ce véhicule a déjà une panne en cours (${dup.op}, ${fd(dup.date)}).`:'';
     if(e)continue;
+    {const kk=await kmChk(v.mat,v.km,v.date,{ex:v.id,mnt:v.cout,old:isNew?null:r.km});if(kk.e||kk.no){e=kk.e||'Vérifiez le kilométrage.';continue}}
     const sn=snapshot();if(!findVeh(v.mat)&&!allMats().some(m=>key(m)===key(v.mat))){const x=await newVehicle(v.mat,carbOf(v.mat));if(x==='cancel')continue}
     if(isNew){v.id=uid();v.ts=Date.now();S.maint.push(v)}else{const i=S.maint.findIndex(x=>x.id===r.id);if(i>=0)S.maint[i]=v;else S.maint.push(v)}
     save();renderAll();toast(isNew?`Panne enregistrée · ${v.mat}`:'Modification enregistrée',false,()=>restore(sn));return}}
@@ -772,12 +792,13 @@ function cpRender(){const keep={};$$('#cpB [data-cp]').forEach(i=>{if(i.value)ke
      ${sg.length||si.length?`<div>${sg.map(h=>`<button type="button" class="sg" data-sg="huile" data-m="${esc(key(x.m))}" data-x="${esc(h[0])}">${esc(h[0])} (${h[1]} véh.)</button>`).join('')}${si.map(h=>`<button type="button" class="sg" data-sg="int" data-m="${esc(key(x.m))}" data-x="${h[0]}">${fmt(h[0])} km (${h[1]} véh.)</button>`).join('')}</div>`:''}
      <div class="va">${x.o.includes('drv')?`<button type="button" data-cpd="${esc(x.m)}">Ajouter les chauffeurs</button>`:''}${f.length?`<button type="button" class="g" data-cps="${esc(x.m)}">Enregistrer</button>`:''}</div></div>`}).join(''):`<div class="empty">${all.length?'Aucun véhicule pour ce filtre.':'Toutes les fiches sont complètes.'}</div>`)}
 $('#cpB').addEventListener('change',e=>{const i=e.target;if(i.dataset.cp==='mod'&&i.value==='*'){i.value='';const v=S.veh.find(x=>key(x.mat)===i.dataset.m),m=v?v.mat:allMats().find(x=>key(x)===i.dataset.m);vehDialog(v||{mat:m,mod:'',carb:carbOf(m),int:null,_new:1})}});
-$('#cpB').addEventListener('click',e=>{const c=e.target.closest('#cpC button'),g=e.target.closest('[data-sg]'),d=e.target.closest('[data-cpd]'),sv=e.target.closest('[data-cps]');
+$('#cpB').addEventListener('click',async e=>{const c=e.target.closest('#cpC button'),g=e.target.closest('[data-sg]'),d=e.target.closest('[data-cpd]'),sv=e.target.closest('[data-cps]');
   if(c){cpF=c.dataset.k;cpRender()}if(g)$(`#cp_${g.dataset.sg}_${g.dataset.m}`).value=g.dataset.x;
   const vOf=m=>{let v=findVeh(m);if(!v){v={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(v)}return v};
   if(d)vehDialog(findVeh(d.dataset.cpd)||{mat:d.dataset.cpd,mod:'',carb:carbOf(d.dataset.cpd),int:null,_new:1});
   if(sv){const m=sv.dataset.cps,k=key(m),g=x=>{const i=$(`#cp_${x}_${k}`);return i?i.value.trim():''},mo=modF(g('mod')),h=nOil(g('huile')),km=pn(g('km')),it=pn(g('int'));
     if(!mo&&!h&&km==null&&it==null){toast('Remplissez au moins une case',true);return}if(km!=null&&(isNaN(km)||km<0)){toast('Kilométrage invalide',true);return}if(it!=null&&(isNaN(it)||it<500||it>60000)){toast('Intervalle invalide (500 à 60 000 km)',true);return}
+    if(km!=null){const kk=await kmChk(m,km,today());if(kk.e)toast(kk.e,true);if(kk.e||kk.no)return}
     const sn=snapshot(),v=vOf(m);if(mo)v.mod=mo;if(h)v.huile=h;if(km!=null){v.km=km;v.kmDate=today()}if(it!=null)v.int=it;$$(`#cpB [data-m="${k}"]`).forEach(i=>{if(i.dataset.cp)i.value=''});save();renderAll();toast(`${m} : fiche mise à jour`,false,()=>restore(sn))}});
 
 /* =============== WHATSAPP =============== */
@@ -1689,7 +1710,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v4.8 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v4.9 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
