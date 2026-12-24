@@ -377,7 +377,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
     <div class="edit" id="fEdit" hidden><span id="fEditT"></span><button type="button" id="fDel">Supprimer</button><button type="button" id="fCancel">Annuler</button></div>
     <form id="ff" class="card" autocomplete="off" novalidate>
       <div class="fld big"><label for="fMat">Matricule</label><div class="scw"><input id="fMat" autocapitalize="characters" spellcheck="false" placeholder="ex. 013601-124-16" enterkeyhint="next"><button type="button" class="scanb" data-scan="f" aria-label="Scanner le QR du véhicule"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg></button></div><div id="fMatH" class="hint"></div><div class="ac" id="fAc" hidden></div></div>
-      <div class="fld big"><label for="fKm">Kilométrage</label><div class="scw kmw"><div class="unit"><input id="fKm" inputmode="numeric" placeholder="Relevé du compteur" enterkeyhint="next"><span>km</span></div><button type="button" class="scanb" id="fKmC" aria-label="Lire le compteur avec la caméra"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div><div id="fKmH" class="hint"></div></div>
+      <div class="fld big"><label for="fKm">Kilométrage</label><div class="scw kmw"><div class="unit"><input id="fKm" inputmode="numeric" placeholder="Relevé du compteur" enterkeyhint="next"><span>km</span></div><button type="button" class="scanb" data-cam="fKm" aria-label="Lire le compteur avec la caméra"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div><div id="fKmH" class="hint"></div></div>
       <div class="fld big"><label for="fMnt">Montant</label><div class="unit"><input id="fMnt" inputmode="decimal" placeholder="Vide = à saisir plus tard" enterkeyhint="done"><span>DA</span></div><div id="fMntH" class="hint"></div></div>
       <div class="row2">
         <div class="fld"><label for="fDate">Date</label><input type="date" id="fDate"></div>
@@ -431,11 +431,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
       <div class="card">
         <div class="sec"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.2-3.5h5.6L16 11"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg></i>Véhicule</div>
         <div class="fld big"><label for="mMat">Matricule</label><div class="scw"><input id="mMat" autocapitalize="characters" spellcheck="false" placeholder="ex. 013601-124-16" enterkeyhint="next"><button type="button" class="scanb" data-scan="m" aria-label="Scanner le QR du véhicule"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg></button></div><div id="mMatH" class="hint"></div><div class="ac" id="mAc" hidden></div></div>
-        <div class="row2">
-          <div class="fld big" style="margin-bottom:0"><label for="mKm">Kilométrage</label><div class="unit"><input id="mKm" inputmode="numeric" placeholder="Vide = plus tard"><span>km</span></div></div>
-          <div class="fld" style="margin-bottom:0"><label for="mDate">Date</label><input type="date" id="mDate" style="min-height:58px"></div>
-        </div>
-        <div id="mKmH" class="hint"></div>
+        <div class="fld big"><label for="mKm">Kilométrage</label><div class="scw kmw"><div class="unit"><input id="mKm" inputmode="numeric" placeholder="Vide = plus tard"><span>km</span></div><button type="button" class="scanb" data-cam="mKm" aria-label="Lire le compteur avec la caméra"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div><div id="mKmH" class="hint"></div></div>
+        <div class="fld" style="margin-bottom:0"><label for="mDate">Date</label><input type="date" id="mDate"></div>
       </div>
       <div class="card">
         <div class="sec"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></i>Intervention</div>
@@ -598,7 +595,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}fieldset:disabled{opacity:.6}
   <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
   <h2>Données</h2>
   <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
-  <p class="foot">Fleet Control Mobile 5.1 · connexion obligatoire</p>
+  <p class="foot">Fleet Control Mobile 5.2 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>

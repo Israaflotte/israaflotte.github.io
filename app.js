@@ -631,7 +631,7 @@ function mRenderEch(){mRenderKmA();const rows=ech(),c=l=>rows.filter(r=>r.s.lvl=
 chipsBind('#mEF',d=>{mEF=d.f;mRenderEch()});
 document.addEventListener('click',async e=>{const k=e.target.closest('[data-ukm]'),vd=e.target.closest('[data-vid]');
   if(k){const m=k.dataset.ukm,ka=kmAct(m);
-    const a=await ask('Kilométrage actuel',`${m}${ka.km!=null?'\nDernier connu : '+fmt(ka.km)+' km':''}`,[['Enregistrer','ok','primary'],['Annuler','no']],'<div class="fld"><div class="unit"><input id="ukm" inputmode="numeric" placeholder="Compteur"><span>km</span></div></div>');
+    const a=await ask('Kilométrage actuel',`${m}${ka.km!=null?'\nDernier connu : '+fmt(ka.km)+' km':''}`,[['Enregistrer','ok','primary'],['Annuler','no']],'<div class="fld"><div class="scw kmw"><div class="unit"><input id="ukm" inputmode="numeric" placeholder="Compteur"><span>km</span></div>'+camB('ukm',m)+'</div></div>');
     if(a.v!=='ok')return;const v=pn(a.ukm);if(v==null||isNaN(v)||v<0){toast('Kilométrage invalide',true);return}if(ka.km!=null&&v<ka.km){toast(`Inférieur au dernier connu (${fmt(ka.km)} km)`,true);return}{const kk=await kmChk(m,v,today());if(kk.e)toast(kk.e,true);if(kk.e||kk.no)return}
     let veh=findVeh(m);if(veh&&!canEdit(veh)){toast('Seul le responsable peut modifier cette fiche véhicule',true);return}if(!veh){veh={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(veh)}veh.km=v;veh.kmDate=today();save();renderAll();toast('Kilométrage mis à jour')}
   if(vd){NV.fw=true;mReset();go('maint');mShow('saisie');MF.mat.value=vd.dataset.vid;mSetTyp('Vidange');mPrefill();const ka=kmAct(vd.dataset.vid);if(ka.km!=null)MF.km.value=ka.km;mHints();MF.km.focus();MF.km.select()}});
@@ -713,16 +713,17 @@ function panCard(r){const o=panOpen(r),v=findVeh(r.mat);
 function kP(l){return`<div class="kpi g"><small>Coût total</small><b>${fmt(sum(l,r=>r.cout))} DA</b></div><div class="kpi"><small>Pannes</small><b>${l.length}${l.filter(panOpen).length?' ('+l.filter(panOpen).length+')':''}</b></div><div class="kpi"><small>Jours d'arrêt</small><b>${fmt(sum(l,panJ))}</b></div>`}
 function panRender(){const q=key($('#pnQ').value),l=pans().filter(r=>(pnF==='all'||(pnF==='open')===panOpen(r))&&(!q||key(r.mat).includes(q))).sort((a,b)=>panOpen(b)-panOpen(a)||b.date.localeCompare(a.date));
   $('#pnK').innerHTML=kP(l);$('#pnL').innerHTML=l.length?l.map(panCard).join(''):`<div class="empty">${pnF==='open'?'Aucun véhicule en panne.':'Aucune panne pour ce filtre.'}</div>`}
+const camB=(f,x)=>`<button type="button" class="scanb" data-cam="${f}" data-x="${esc(x||'')}" aria-label="Lire le compteur avec la caméra"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button>`;
 const panForm=(v,e)=>`${e?`<p class="err">${esc(e)}</p>`:''}<div class="fld"><label for="pnMat">Matricule</label><input id="pnMat" list="pnMl" autocapitalize="characters" spellcheck="false" value="${esc(v.mat)}"><datalist id="pnMl">${allMats().map(m=>`<option value="${esc(m)}">`).join('')}</datalist></div>
   <div class="fld"><label for="pnOp">Nature de la panne</label><input id="pnOp" dir="auto" value="${esc(v.op||'')}" placeholder="ex. embrayage, démarreur, fuite d'huile"></div>
-  <div class="row2"><div class="fld"><label for="pnDate">Date de la panne</label><input type="date" id="pnDate" value="${esc(v.date)}"></div><div class="fld"><label for="pnKm">Kilométrage</label><div class="unit"><input id="pnKm" inputmode="numeric" value="${esc(typeof v.km==='number'&&isNaN(v.km)?'':v.km??'')}" placeholder="Facultatif"><span>km</span></div></div></div>
+  <div class="fld"><label for="pnDate">Date de la panne</label><input type="date" id="pnDate" value="${esc(v.date)}"></div><div class="fld"><label for="pnKm">Kilométrage</label><div class="scw kmw"><div class="unit"><input id="pnKm" inputmode="numeric" value="${esc(typeof v.km==='number'&&isNaN(v.km)?'':v.km??'')}" placeholder="Facultatif"><span>km</span></div>${camB('pnKm',v.id)}</div></div>
   <div class="row2"><div class="fld"><label for="pnPrest">Garage / réparateur</label><input id="pnPrest" dir="auto" value="${esc(v.prest||'')}"></div><div class="fld"><label for="pnCout">Coût</label><div class="unit"><input id="pnCout" inputmode="decimal" value="${esc(typeof v.cout==='number'&&isNaN(v.cout)?'':v.cout??'')}"><span>DA</span></div></div></div>
   <div class="fld"><label for="pnRem">Remis en service le (vide = toujours en panne)</label><input type="date" id="pnRem" value="${esc(v.rem||'')}"></div>
   <div class="fld"><label for="pnDesc">Description</label><input id="pnDesc" dir="auto" value="${esc(v.desc||'')}"></div><div class="ph maint" id="pnPh"></div>`;
 async function panDialog(r,pm){const isNew=!r,ro=!isNew&&!canEdit(r);if(isNew&&!canWrite()){toast('Votre compte est en lecture seule',true);return}
   let v=isNew?{mat:pm||(myMats&&myMats.size===1?allMats()[0]||'':''),type:'Panne',op:'',date:today(),km:null,prest:'',cout:null,rem:'',desc:'',ph:[]}:{...r,ph:[...(r.ph||[])]},e='';
   for(;;){const p=ask(isNew?'Signaler une panne':`Panne · ${r.mat}`,ro?'Saisi par un autre utilisateur : consultation seulement.':'',ro?[['Fermer','no','primary']]:isNew?[['Enregistrer','ok','primary'],['Annuler','no']]:[['Enregistrer','ok','primary'],['Supprimer','del','red'],['Annuler','no']],panForm(v,e));
-    const box=$('#pnPh');phMount(box,'Photo (panne ou facture)',true);phSet(box,'mm',isNew?null:r.id,v.ph,ro);if(ro)$$('#mdX input').forEach(i=>{if(i.type!=='file')i.disabled=true});
+    const box=$('#pnPh');phMount(box,'Photo (panne ou facture)',true);phSet(box,'mm',isNew?null:r.id,v.ph,ro);if(ro){$$('#mdX input').forEach(i=>{if(i.type!=='file')i.disabled=true});$$('#mdX .scanb').forEach(b=>b.remove())};
     const a=await p;if(a.v==='no'){phDiscard(box);return}
     if(a.v==='del'){phDiscard(box);if((await ask('Supprimer cette panne ?',`${r.mat} · ${r.op||''} · ${fd(r.date)}`,[['Supprimer','yes','red'],['Garder','no']])).v!=='yes')return;
       const sn=snapshot();S.maint=S.maint.filter(x=>x.id!==r.id);save();renderAll();toast('Panne supprimée',false,()=>restore(sn));return}
@@ -979,10 +980,10 @@ function kmPick(l,p,hi,cy){const o=[],inR=n=>p!=null&&n>=p&&n<=hi,add=(n,q,x)=>{
       let q=x.c+(km?.5:0)-(dc!=null?.4:0)+Math.min(a.length,6)*.12-(cy?Math.min(1,Math.abs((x.y+x.Y)/2-cy)/cy)*.8:0);if(!km&&n<=280&&n%10===0)q-=1;add(n,q,x);
       if(p!=null&&!inR(n))for(const L of new Set([String(p).length,String(hi).length]))if(a.length>L&&a.length<=L+3)for(const y of[+a.slice(0,L),+a.slice(-L)])if(inR(y))add(y,q-.6,x)}}
   o.sort((a,b)=>inR(b.n)-inR(a.n)||b.q-a.q);return o[0]?{...o[0],ok:inR(o[0].n)}:null}
-async function scanKm(mat,date,ex){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.OffscreenCanvas||!window.DecompressionStream){toast('Lecture par caméra indisponible sur ce navigateur',true);return null}
+async function scanKm(mat,date,ex,cls){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.OffscreenCanvas||!window.DecompressionStream){toast('Lecture par caméra indisponible sur ce navigateur',true);return null}
   let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}catch(e){toast(e&&e.name==='NotAllowedError'?'Autorisez la caméra pour lire le compteur (réglages du téléphone)':'Caméra inaccessible',true);return null}
   const{p,n}=kmNb(mat,date,ex),j=p?Math.max(0,daysTo(date)-daysTo(p.date)):0,hi=p?Math.min(p.km+1500*(j+1),n?n.km:KMX):null,lo=p?p.km:null;
-  const o=document.createElement('div');o.className='scan fuel';o.innerHTML='<video playsinline muted></video><div class="fr od"></div><div class="sb"><span id="kmS" role="status">Préparation…</span><div class="kp" id="kmP" hidden><i></i></div><button type="button" id="kmX">Annuler</button></div>';document.body.appendChild(o);navSoon();
+  const o=document.createElement('div');o.className='scan '+(cls||'fuel');o.innerHTML='<video playsinline muted></video><div class="fr od"></div><div class="sb"><span id="kmS" role="status">Préparation…</span><div class="kp" id="kmP" hidden><i></i></div><button type="button" id="kmX">Annuler</button></div>';document.body.appendChild(o);navSoon();
   const vd=o.querySelector('video'),fr=o.querySelector('.fr'),say=t=>{const e=o.querySelector('#kmS');if(e&&e.textContent!==t)e.textContent=t},cv=document.createElement('canvas'),cx=cv.getContext('2d');vd.srcObject=st;try{await vd.play()}catch(e){}
   return new Promise(res=>{let done=false,hold=false,k=0,t0=0,V=new Map();const end=v=>{if(done)return;done=true;kmPg=null;st.getTracks().forEach(x=>x.stop());o.remove();navSoon();kmFree();res(v)},AIDE='Placez le kilométrage total (ODO) dans le cadre';
     o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='kmX')end(null);else if(b.id==='kmO')end(+b.dataset.n);else if(b.id==='kmR'){o.querySelector('.kr').remove();fr.hidden=false;o.querySelector('.sb').hidden=false;vd.play().catch(()=>{});V=new Map();t0=performance.now();hold=false;loop()}});
@@ -1003,8 +1004,12 @@ async function scanKm(mat,date,ex){if(!navigator.mediaDevices||!navigator.mediaD
         if(performance.now()-t0>9e3)say('Approchez-vous, tenez le téléphone droit et évitez les reflets');else say(AIDE)}};
     kmPg=v=>{const b=o.querySelector('#kmP');if(v>=1){b.hidden=true;say('Démarrage de la lecture…');return}b.hidden=false;b.firstChild.style.width=(v*100).toFixed(0)+'%';say('Préparation de la lecture (une seule fois, 9 Mo) : '+(v*100).toFixed(0)+' %')};
     kmAsk({t:'i'}).then(d=>{if(done)return;o.querySelector('#kmP').hidden=true;if(d.err){kmW&&kmW.terminate();kmW=null;end(null);toast(navigator.onLine?'Lecture par caméra impossible : saisissez le km à la main':'Première utilisation : connexion internet nécessaire',true);return}t0=performance.now();say(AIDE);loop()})})}
-$('#fKmC').addEventListener('click',async()=>{const m=nm(FF.mat.value);if(!m){toast('Choisissez d\'abord le véhicule : le km lu est comparé à son dernier relevé',true);FF.mat.focus();return}
-  const v=await scanKm(m,FF.date.value||today(),fId);if(v==null)return;FF.km.value=v;fHints();FF.mnt.focus()});
+/* bouton caméra d'une case km : [matricule, date, relevé à ignorer] */
+const CAM={fKm:()=>[FF.mat.value,FF.date.value,fId],mKm:()=>[MF.mat.value,MF.date.value,mId],pnKm:b=>[$('#pnMat').value,$('#pnDate').value,b.dataset.x],ukm:b=>[b.dataset.x]};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cam]');if(!b)return;const f=b.dataset.cam,i=$('#'+f),c=CAM[f](b),m=nm(c[0]),T=$('#toast');if(!i||i.disabled)return;
+  T.style.zIndex=$('#modal').hidden?'':46;setTimeout(()=>T.style.zIndex='',4500);
+  if(!m){toast('Choisissez d\'abord le véhicule : le km lu est comparé à son dernier relevé',true);const x={fKm:FF.mat,mKm:MF.mat,pnKm:$('#pnMat')}[f];x&&x.focus();return}
+  const v=await scanKm(m,c[1]||today(),c[2]||null,f==='fKm'?'fuel':'maint');if(v==null||!i.isConnected)return;i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));if(f==='fKm')FF.mnt.focus()});
 async function qrPdf(mats){if(!window.jspdf)throw new Error('Module PDF non chargé');const{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
   const W=62,H=66,G=4,X0=(210-3*W-2*G)/2,Y0=10;let i=0;
   for(const m of mats){if(i&&i%12===0)doc.addPage();const c=i%3,r=Math.floor(i%12/3),x=X0+c*(W+G),y=Y0+r*(H+G),v=findVeh(m);
@@ -1760,7 +1765,7 @@ function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dar
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(t||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v5.1 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v5.2 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{theme=localStorage.getItem(THK)||'auto'}catch(e){}
 applyTheme(theme);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
