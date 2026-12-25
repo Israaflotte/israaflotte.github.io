@@ -1464,7 +1464,7 @@ async function docsPdfPh(l){const doc=makePdf2(l,true),W=297,H=210,cs=new Set(do
     doc.addImage(u,ip.fileType||'JPEG',x+(bw-w)/2,y0,w,h,undefined,'FAST');doc.setDrawColor(200,208,220);doc.setLineWidth(.2);doc.rect(x+(bw-w)/2,y0,w,h);n++}
   return{b:doc.output('blob'),n,ko}}
 
-function download(b,n){const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function download(b,n){const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
 async function share(b,n){const f=new File([b],n,{type:b.type});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(e){if(e&&e.name==='AbortError')return}download(b,n)}
 async function doExp(k,sh){if(rM==='bil'){try{const b=blExp(k),n=`bilan_${$('#blM').value}.${k==='x'?'xlsx':'pdf'}`;sh?share(b,n):(download(b,n),toast('Fichier créé : '+n))}catch(e){toast(e.message||'Export impossible',true)}return}const l=rList();if(!l.length){toast('Rien à exporter sur cette période',true);return}const inc=rM==='fuel'?l.filter(r=>r.mnt==null).length:0,inm=rM==='maint'?l.filter(kmA).length:0;
   if(k==='p'&&rM==='docs'&&$('#rPh').value==='1'){if(doExp.on)return;doExp.on=1;toast('Préparation du PDF avec les photos…');
@@ -1832,7 +1832,7 @@ let pubPdf=null,pubN=0;
 async function pubSheet(r){const P=pubP(r),E={...P,eco:1},id='e'+Date.now();await makeA4V(r.mat,P);
   /* version papier préparée juste après l'affichage */
   const j=pubPdf=new Promise(y=>setTimeout(y,80)).then(()=>makeA4V(r.mat,E)).then(b=>{const e=document.getElementById(id);if(e)e.innerHTML=E.svg;return{b,n:`fiche_vehicule_${key(r.mat)}_${today().replace(/-/g,'')}.pdf`}});j.catch(()=>{});
-  return`<div class="a4s" data-pub="z">${P.svg}</div><div class="a4e" id="${id}" aria-hidden="true"></div><div class="sc2 a4k"><button class="btn primary" type="button" data-pub="p">Imprimer / enregistrer (PDF)</button><button class="btn" type="button" data-pub="z" id="pubZ">Agrandir</button></div>`}
+  return`<div class="a4s" data-pub="z">${P.svg}</div><div class="a4e" id="${id}" aria-hidden="true"></div><div class="sc2 a4k"><button class="btn primary" type="button" data-pub="p">Télécharger le PDF · تحميل</button><button class="btn" type="button" data-pub="z" id="pubZ">Agrandir</button></div>`}
 async function pubShow(){const b=$('#pub'),x=$('#pubX'),m=pubQ,top=s=>`<div class="ptop"><span class="lg"><img src="${LOGO}" alt=""></span><div><b>${esc(s||'EL ISRAA Flotte')}</b><small>Fiche du véhicule</small></div></div>`,bt=(re)=>`<div class="sc2">${re?'<button class="btn" type="button" data-pub="r">Réessayer</button>':''}<button class="btn" type="button" data-pub="l">Personnel : se connecter</button></div>`;
   b.hidden=false;const no=++pubN,wait=t=>{if(no===pubN&&!x.dataset.ok&&!b.hidden)x.innerHTML=top()+`<div class="hero vh"><small role="status">${t}</small><div class="vt">${pM(m)}</div></div>`+bt()},fail=(t,d)=>{x.innerHTML=top()+`<div class="hero vh"><small>${t}</small><div class="vt">${pM(m)}</div></div><div class="empty">${d}</div>`+bt(true)};wait('Recherche…');
   const r=await pubGet(m,()=>wait('Connexion lente, nouvel essai…'));if(no!==pubN)return;if(user||!pubQ){pubHide();return}
@@ -1843,7 +1843,7 @@ async function pubShow(){const b=$('#pub'),x=$('#pubX'),m=pubQ,top=s=>`<div clas
   clearTimeout(pubT);pubT=setTimeout(()=>{if(!b.hidden&&!document.hidden)pubShow()},60000)}
 function pubHide(){$('#pub').hidden=true;pubQ='';clearTimeout(pubT)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#pub').hidden)pubShow()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(!b)return;const k=b.dataset.pub;if(k==='r')pubShow();else if(k==='p'){if(pubPdf)pubPdf.then(f=>share(f.b,f.n)).catch(()=>toast('PDF impossible',true))}else if(k==='z'){const a=$('.a4s'),z=a.classList.toggle('z'),t=$('#pubZ');t.textContent=z?'Réduire':'Agrandir';if(z&&b===a){const q=a.getBoundingClientRect(),f=(e.clientX-q.left)/q.width;a.scrollLeft=a.scrollWidth*f-q.width/2}}else{pubHide();setTimeout(()=>{try{$('#gE').focus()}catch(x){}},60)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(!b)return;const k=b.dataset.pub;if(k==='r')pubShow();else if(k==='p'){if(pubPdf&&!b.disabled){b.disabled=true;pubPdf.then(f=>{download(f.b,f.n);toast('Fiche téléchargée · تم التحميل')}).catch(()=>toast('PDF impossible',true)).finally(()=>setTimeout(()=>{b.disabled=false},1200))}}else if(k==='z'){const a=$('.a4s'),z=a.classList.toggle('z'),t=$('#pubZ');t.textContent=z?'Réduire':'Agrandir';if(z&&b===a){const q=a.getBoundingClientRect(),f=(e.clientX-q.left)/q.width;a.scrollLeft=a.scrollWidth*f-q.width/2}}else{pubHide();setTimeout(()=>{try{$('#gE').focus()}catch(x){}},60)}});
 function gate(st,msg){const g=$('#gate');g.hidden=!st;if(!st)pubHide();else if(st==='login'&&pubQ&&!user)pubShow();document.documentElement.style.overflow=st?'hidden':'';if(!st)return;
   $('#gSoc').textContent=S.set.soc||'Gestion de flotte';$('#gLoad').hidden=st!=='load';$('#gIn').hidden=st!=='login';$('#gWait').hidden=st!=='wait';
   if(st==='login'){const e=$('#gErr');e.hidden=!msg;e.textContent=msg||'';if($('#pub').hidden)setTimeout(()=>{const i=$('#gE').value?$('#gP'):$('#gE');try{i.focus()}catch(x){}},120)}
@@ -1876,7 +1876,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v6.7 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v6.8 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
