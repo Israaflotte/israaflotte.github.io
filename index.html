@@ -476,6 +476,126 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
 @media(max-width:339px){#nav button{font-size:10px;letter-spacing:-.03em}.hm_ b{font-size:14px;white-space:nowrap}.kpi b{font-size:12.5px}.kpi{padding-left:9px;padding-right:6px}}
 .btn.primary{background:var(--accB);color:var(--onb)}
 .gsc{position:fixed;inset:0;z-index:-1;overflow:hidden}.gsc>svg.bk_{position:absolute;inset:0;width:100%;height:100%}.gsc>div{position:absolute;right:16px;bottom:max(26px,3.4vh);width:min(230px,56vw)}
+/* ================= 6.1 : pages identiques à la maquette ================= */
+@font-face{font-family:Nd;src:url(data:font/woff2;base64,d09GMgABAAAAAAEgAAoAAAAAAmQAAADXAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAocNgE2AiQDCAsGAAQgBVEHJhvCAUieBc458li6PGRjjA0d3+L5/79P97nvJp3G5X95h1kLVsBQEQJWsGBptpK1IOXoDcdxHA76pcjjUkteHuf8p8bRyfF3ggBbrmHmAUDgkQcUYICYx5gyOLblDRuNvGRpplkCPJY4dz4miP4B4GQLA6fd4FSb0FpwvobBFgAFGkFjBmgQeme21zdvZ4AgnH3/mgf9b47xB7/BC31xQxYFQ4EwpnVk5cZNFgQAUFm6yQpBaQEFAID2ICAKAWVDGdJbom11Lvv2np5/UTcwzY1FpzxFX+IQAAAA) format("woff2");unicode-range:U+2D;font-weight:100 900}
+.old_{display:none}
+.bar{--hh:calc(206px + env(safe-area-inset-top,0px))}.bar[data-k=home]{--hh:calc(352px + env(safe-area-inset-top,0px))}.bar[data-k=fiche]{--hh:calc(330px + env(safe-area-inset-top,0px))}
+.bar .hr_{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-left:max(18px,env(safe-area-inset-left,0px))}.bar[data-k=home] .hr_{padding-top:calc(14px + env(safe-area-inset-top,0px));padding-left:max(16px,env(safe-area-inset-left,0px))}
+.bar b{font-size:17px}.bar small{font-size:12px}.sync{font-size:12px;min-height:32px;padding:6px 12px}.bar[data-k=home] img{height:34px;padding:3px}
+main{padding-top:18px}
+.k_{background:var(--sf);border-radius:24px;padding:15px 16px;box-shadow:0 1px 3px var(--sh);margin:0 0 11px}.k_.l_{padding:2px 16px}
+h2{font-size:18px;margin:20px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}h2>span{font-size:14px;margin-left:auto;flex:none;text-align:right}h2.f_{margin-top:6px}h2>button{margin-left:auto}
+.tabsub{margin-bottom:14px;padding-bottom:0}#fSub button,#mSub button,#vhS button,.tabsub button{min-height:40px;font-size:14px}
+.primary{border-radius:20px;font-size:17px;box-shadow:none}.gh_{width:100%;min-height:58px;border:0;border-radius:20px;background:var(--sf);color:var(--ink);font-weight:750;font-size:16.5px;box-shadow:0 1px 3px var(--sh);margin:0}
+.primary.rd_{background:#c9303f;color:#fff;margin:0}
+/* saisie */
+.lb_{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:650;color:var(--mut);margin:0}.lb_ label{font:inherit;color:inherit;margin:0}.lb_+*{margin-top:9px}
+.k_ .fld.big{margin-bottom:0}
+.k_ .big .scw,.k_ .big>.unit{display:flex;align-items:center;gap:8px;margin-top:3px}.k_ .big .scw>.unit{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.k_ .big .unit span{position:static;transform:none;font-size:15px;font-weight:700;flex:none}
+.k_ .big .unit input{flex:1;min-width:0;border:0!important;outline:0;background:none!important;border-radius:0;padding:0!important;min-height:50px;font-weight:740;font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k_ .big .unit input::placeholder{font-size:17px;font-weight:600;letter-spacing:0;color:var(--mut);opacity:.85}
+.k_ .big .scanb{position:static;transform:none;width:50px;height:50px;border-radius:16px;flex:none;display:grid;place-items:center}
+.k_ .big.xl_ .unit input{font-size:44px;min-height:58px}.k_ .big.xl_ .unit span{font-size:20px}.k_ .big.xl_ .unit input::placeholder{font-size:18px}
+.k_ .big .mi_{margin-top:9px;gap:10px}.k_ .big .mi_ input{flex:1;min-width:0;height:62px;min-height:62px;border-radius:16px;border:0;background:var(--sf2);text-align:center;font:740 23px/1 Nd,"InterApp","Inter",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;padding:0 14px!important;color:var(--ink)}.k_ .big .mi_ input:focus{outline:0;box-shadow:0 0 0 4px color-mix(in srgb,#7a8cf0 75%,transparent)}
+.k_ .big .mi_ input::placeholder{font:650 16px "InterApp",sans-serif;color:var(--mut)}
+.k_ .big .mi_ .scanb{width:62px;height:62px;border-radius:18px}
+.k_ .hint{margin-top:5px;font-weight:650;font-size:13.5px}.k_ .hint:empty{display:none}
+.vi_{margin:12px 0 0}.vi_ small{font-weight:570;margin-top:2px}.vi_ .ok_{background:var(--grn);color:var(--sf)}
+.ac{left:0;right:0}
+.k_ .tank{height:34px;border-radius:12px;margin-top:13px}.k_ .qk{margin:12px 0 0}.qk button{min-height:42px}
+.al_{border-radius:20px;padding:13px 15px;margin-bottom:11px}
+.under_{border:0;background:none;padding:0;margin:14px 0 6px}.under_>summary{list-style:none;text-align:center;color:var(--mut);font-size:13.5px;font-weight:560;padding:6px 0;cursor:pointer}.under_>summary::-webkit-details-marker{display:none}.under_>summary::before,.under_>summary::after{content:none!important}.under_>summary b{color:var(--ink);font-weight:680}.under_[open]>summary{margin-bottom:8px}
+/* champs en boîtes */
+.bx_{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:9px}.bx_ .w2{grid-column:1/-1}.bx_ .row2{display:contents}
+.bx_ .fld{background:var(--sf2);border-radius:15px;padding:9px 13px 8px;margin:0}.bx_ .fld:focus-within{box-shadow:inset 0 0 0 2px var(--ink)}
+.bx_ .fld>label,.bx_ .fld>.lab{font-size:12.5px;font-weight:640;margin:0;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx_ .fld input:not([type=checkbox]),.bx_ .fld select,.bx_ .fld textarea{background-color:transparent!important;border:0!important;outline:0!important;border-radius:0;padding:2px 0 0;min-height:27px;font-size:16px;font-weight:690;box-shadow:none}
+.bx_ .fld select{padding-right:20px}.bx_ .fld input::placeholder{color:var(--mut);opacity:.7;font-weight:600}
+.bx_ .unit input{padding-right:42px!important}.bx_ .unit span{right:0;top:calc(50% + 1px);font-size:14px}
+.bx_ .fld .seg{background:none;padding:0;min-height:0;margin-top:3px;gap:4px}.bx_ .fld .seg button{min-height:30px;border-radius:10px;font-size:13.6px;padding:0 6px}.bx_ .hint{font-size:12.4px}
+.k_ .ph{margin-top:11px}.k_ .ph .lab{margin-bottom:7px}
+/* règle des filtres */
+.vd_{background:var(--sf);border-radius:26px;padding:18px;box-shadow:0 8px 24px rgb(30 20 60/.09);margin:0 0 11px}.vd_ .pol{background:none;border-radius:0;padding:0;margin:0}
+.vd_ .pol h4,.vd_ h3{font-size:20px;letter-spacing:-.015em;margin:18px 0 2px;font-weight:730}.vd_ .pol p,.vd_>p{color:var(--mut);font-size:14px;margin:0}
+.vd_ .sp_ i{width:32px;height:32px;background:var(--sf2)}.vd_ .sp_ div+div::before{top:14px;right:calc(50% + 18px);width:calc(100% - 36px)}.vd_ .sp_ .d i{background:var(--grn);color:var(--sf)}.vd_ .sp_ .n i{background:var(--sf);box-shadow:inset 0 0 0 3px var(--grn)}.vd_ .sp_ .d::before,.vd_ .sp_ .n::before{background:var(--grn)!important}
+.vd_ .tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:14px 0 0}.vd_ .tile{flex-direction:row-reverse;justify-content:space-between;background:var(--sf2);border-radius:16px;min-height:50px;font-size:13.6px;font-weight:680;padding:9px 12px;box-shadow:none}.vd_ .tile .dp_{display:none}.vd_ .tile .ck{width:24px;height:24px;border-radius:8px}
+.vd_ .tile.due{grid-column:1/-1;order:-1;font-size:16px;font-weight:700;min-height:58px;border-radius:18px;padding:13px 14px;box-shadow:none}.vd_ .tile.due .ck{width:30px;height:30px;border-radius:10px;border-width:2.5px}.vd_ .tile.due .dp_{display:block;order:3;margin-right:12px;flex:none}.vd_ .tile.due .nm_{flex:1;text-align:left}
+.vd_ .tile.on{background:var(--sf2);color:var(--ink)}.vd_ .tile.on .ck{background:var(--grn);border-color:var(--grn);color:var(--sf);transform:scale(1.08)}.vd_ .tile.due.on{box-shadow:none}
+.vd_ .primary{margin-top:14px;min-height:58px;font-size:17px}.vd_ .dn_{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--grn);font-weight:700;margin-top:14px}
+.vd_ .fi_{display:flex;width:100%;align-items:center;gap:12px;background:var(--sf2);border:0;border-radius:18px;padding:13px 14px;margin:14px 0 0;font-weight:700;font-size:16px;color:var(--ink);text-align:left}.vd_ .fi_ u{margin-left:auto;width:30px;height:30px;border-radius:10px;border:2.5px solid var(--mut)}
+.vd_ .ln2{display:flex;gap:9px;margin-top:9px}.vd_ .ln2 button{flex:1;border:0;border-radius:14px;background:var(--sf2);min-height:44px;font-weight:700;font-size:13.6px}
+#mTyp{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 11px;padding:0 16px 3px;scrollbar-width:none;gap:7px}#mTyp::-webkit-scrollbar{display:none}#mTyp button{flex:none;font-weight:680;font-size:14px}
+.k_ .chips button{background:var(--sf2);box-shadow:none;border-radius:14px;min-height:42px;font-weight:700}.k_ .chips .on{background:#ffc61a;color:#17130a}.k_ .chips.sc{margin:0 -16px;padding:0 16px}
+.big_{font-size:30px;font-weight:740;letter-spacing:-.02em}
+.k_ .mst{background:none;padding:0;margin:11px 0 0}
+/* lignes */
+.q_+.q_,.hr_+.hr_,li+li>.hr_{border-top:1px solid var(--line)}.q1{display:grid;grid-template-columns:84px minmax(0,1fr);gap:13px;align-items:center;padding:13px 0;width:100%;border:0;background:none;text-align:left;color:inherit;font:inherit;cursor:pointer}.q1 .vc{width:84px}.q1.nc_{grid-template-columns:minmax(0,1fr) auto}
+.a_{display:flex;justify-content:space-between;align-items:center;gap:8px}.a_>b{font-size:15px;white-space:nowrap;font-weight:720}.a_ .pl{font-size:17.3px}.q1 small,.mu_{display:block;color:var(--mut);font-size:13px;font-weight:560;margin-top:4px;line-height:1.35}
+.ba_{height:8px;border-radius:9px;background:var(--sf2);margin:9px 0 8px;position:relative}.ba_ i{display:block;height:100%;border-radius:9px}.ba_ u{position:absolute;top:-4px;height:16px;width:3px;border-radius:3px;background:var(--ink)}
+.q1 .tgs{margin-top:0}.q1 .tgs span{color:var(--ink);background:var(--sf2);font-size:12.5px}
+.q_x{display:none;padding:0 0 14px}.op>.q_x{display:block}.q_x .vm{margin-top:4px}.q_x .vm:first-child{margin-top:0}.q_x .va{margin-top:11px}
+.it.hr_{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;border:0;border-radius:0;background:none;box-shadow:none;padding:12px 0;text-align:left;color:var(--ink);min-height:0}.hr_ .pl{font-size:17.5px}.hr_>span{display:block;min-width:0;grid-column:auto;grid-row:auto}.it.hr_ small{display:block;grid-column:auto;color:var(--mut);font-size:13px;font-weight:560;margin-top:4px}.it.hr_>b{text-align:right;font-size:16.5px;font-weight:720;white-space:nowrap}.it.hr_>b small{font-size:12.5px;font-weight:600;margin-top:1px}.it.hr_>.op_{grid-column:1/-1;font-weight:660;font-size:14.6px;line-height:1.35;margin-top:1px}
+ul.k_{list-style:none;padding:2px 16px}ul.k_>li{margin:0}.list.k_{display:block;gap:0}.list.k_ .empty{border:0;padding:20px 0;background:none}
+.more_{width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-weight:700;font-size:14.5px;min-height:50px}
+.bigc_{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.bigc_ strong{display:block;font-size:46px;letter-spacing:-.035em;line-height:1.05;font-weight:760;white-space:nowrap}.bigc_ strong small{font-size:16px;letter-spacing:0;color:var(--mut);margin-left:6px;font-weight:700}.bigc_>div:last-child{text-align:right}.bigc_>div:last-child b{font-size:20px;white-space:nowrap}
+.su2{margin:0 2px 11px}.su2 small{display:block;color:var(--mut);font-weight:600;font-size:13.5px;margin-top:1px}.su2 b{display:block}
+.tl_{margin-bottom:12px}.tl_ input[type=search]{border-radius:17px;padding-left:44px;font-weight:600;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237b7490' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='M16 16l4.500 4.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center}
+.ds_ button{gap:1px}
+.ring{width:54px;height:54px}
+/* panne */
+.cv_.w_{width:100%;flex:none;margin-bottom:11px}.cv_.w_ .g{height:140px}.cv_.w_ .g .vc{left:50%;margin-left:-118px;width:236px}.cv_ .x{gap:9px;padding:14px 16px 16px}.cv_ .x .pl{font-size:21px}.cv_.w_ .pl{font-size:22.5px}.cv_ em{font-size:17px;line-height:1.25}.cv_.w_ .primary{min-height:52px;font-size:15.5px;margin-top:5px}
+.cv_ .g{height:112px}.cv_ .g .vc{width:208px;bottom:8px}.cv_ .g .ico_{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-56%);width:66px;height:66px;border-radius:22px;background:rgb(255 255 255/.94);color:#1d1730;display:grid;place-items:center;box-shadow:0 8px 18px rgb(60 20 40/.22)}.cv_ .g .ico_ svg{width:32px;height:32px}
+.cv_ .x>strong{font-size:18.5px;font-weight:760;letter-spacing:-.01em;line-height:1.2}
+/* stock */
+.brl_{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}.brl_ button{border:0;background:none;text-align:center;color:var(--ink);padding:0}.brl_ svg{width:100%;max-width:92px;height:auto;margin:0 auto;display:block}.brl_ b{display:block;font-size:19px;letter-spacing:-.02em;margin-top:4px;font-weight:730}.brl_ small{color:var(--mut);font-weight:620;font-size:12.5px;display:block}
+/* rapports */
+.ln_{display:flex;align-items:center;gap:13px;padding:13px 0;font-weight:680;font-size:15.5px;width:100%;border:0;background:none;color:var(--ink);text-align:left}.ln_+.ln_{border-top:1px solid var(--line)}.ln_>i{width:42px;height:42px;border-radius:14px;background:var(--sf2);display:grid;place-items:center;flex:none}.ln_ span{min-width:0;flex:1}.ln_ small{display:block;color:var(--mut);font-size:13px;font-weight:560;margin-top:1px;overflow-wrap:anywhere}.ln_>svg{color:var(--mut);flex:none}
+.cg_{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:13px}.cg_ button{border:0;background:var(--sf);color:var(--ink);border-radius:14px;padding:0 15px;min-height:43px;font-weight:680;font-size:14.5px;box-shadow:0 1px 3px var(--sh)}.cg_ .on{background:var(--accB);color:var(--onb)}.h4_{font-size:13.5px;color:var(--mut);font-weight:660;margin:0 2px 8px}
+.rg_{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}.rg_ button{background:var(--sf);border:0;border-radius:24px;padding:15px;text-align:left;display:grid;gap:11px;font-weight:710;font-size:15.5px;line-height:1.25;box-shadow:0 1px 3px var(--sh);color:var(--ink)}.rg_ small{display:block;color:var(--mut);font-size:12.5px;font-weight:560;margin-top:3px}.rg_ svg{width:100%;height:104px;border-radius:15px;background:linear-gradient(var(--s3),var(--s4))}
+/* réglages */
+.sp6{display:none}.sp6.on{display:block}.spb_{display:flex;align-items:center;gap:6px;border:0;background:var(--sf);color:var(--ink);border-radius:99px;min-height:42px;padding:0 17px 0 12px;font-weight:700;font-size:14.5px;box-shadow:0 1px 3px var(--sh);margin:0 0 14px}
+.chs_{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:2px 0 13px}.chs_ button{border:0;background:var(--sf2);color:var(--ink);border-radius:14px;min-height:42px;font-weight:700;font-size:14.5px;padding:0 2px}.chs_ .on{background:#ffc61a;color:#17130a}.chs_.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.plc_{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.plc_ button{border:0;border-radius:18px;padding:15px 4px 12px;background:var(--sf);display:grid;justify-items:center;align-content:space-between;gap:11px;font-weight:660;font-size:13px;min-height:88px;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}.plc_ .on{box-shadow:inset 0 0 0 2.5px var(--ink);color:var(--ink)}.plc_ .pl{font-size:15.5px}
+:is([data-ps=a] .pl:not(.fx),.pl.fxa){background:#fff;color:#12141c;border:1.5px solid #12141c;border-radius:.42em;padding:.2em .5em;font-size:.95em;font-weight:740}:is([data-ps=a] .pl:not(.fx),.pl.fxa) var{color:#12141c;font-size:1em;font-weight:740}
+:is([data-ps=c] .pl:not(.fx),.pl.fxc){background:var(--sf2);border-radius:.42em;padding:.25em .5em;font-size:.95em}:is([data-ps=d] .pl:not(.fx),.pl.fxd){background:var(--ink);color:var(--bg);border-radius:.42em;padding:.25em .5em;font-size:.95em}:is([data-ps=d] .pl:not(.fx),.pl.fxd) var{color:inherit;opacity:.75}
+/* équipes */
+.eq_{background:var(--sf);border-radius:24px;padding:15px 16px;margin-bottom:11px;box-shadow:0 1px 3px var(--sh)}.eq_ .hd{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:12px;align-items:center;margin-bottom:13px}.eq_ .hd small{display:block;color:var(--mut);font-size:13px;font-weight:570;margin-top:4px}.eq_ .hd .pl{font-size:18.5px}.ped_{width:42px;height:42px;border:0;border-radius:14px;background:var(--sf2);display:grid;place-items:center;color:var(--ink)}
+.pr2_{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin:0 0 13px}.pe_{border:0;border-radius:18px;padding:12px 40px 12px 12px;background:var(--sf2);display:grid;gap:3px;font-weight:710;font-size:14.5px;position:relative;text-align:left;color:var(--ink);line-height:1.3;align-content:start}.pe_ small{color:var(--mut);font-size:12.5px;font-weight:600}.pe_.w{background:color-mix(in srgb,#1fa565 17%,var(--sf))}.pe_.w small{color:var(--grn)}.pe_ u{text-decoration:none;position:absolute;right:11px;top:11px;width:27px;height:27px;border-radius:50%;background:var(--sf);display:grid;place-items:center;font-size:13px;font-weight:760}.pe_.s{box-shadow:inset 0 0 0 2px var(--ink)}.pe_:only-child{grid-column:1/-1}
+.eq_ .d28{height:13px;margin:0}.d28t b{text-align:right}.ac3_{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:7px;margin-top:13px}.ac3_>*{border:0;border-radius:14px;background:var(--sf2);color:var(--ink);min-height:42px;display:grid;place-items:center;font-weight:700;font-size:13.5px;text-decoration:none;padding:0 4px;text-align:center}.ac3_ .g{background:var(--accB);color:var(--onb)}.ac3_>.no_{opacity:.42}
+.ch_{padding:12px 0;gap:11px}.ch_ b{font-size:15.5px}.ch_ small{font-weight:570;margin-top:2px}.ch_ a,.ch_ button{width:42px;height:42px}
+/* fiche */
+.f4_{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0 0}.f4_+.f4_{margin-top:8px}.f4_ button{border:0;background:var(--sf);color:var(--ink);border-radius:18px;padding:12px 2px;font-weight:690;font-size:13px;display:grid;justify-items:center;gap:6px;box-shadow:0 1px 3px var(--sh)}
+.st3_{display:grid;grid-template-columns:1fr 1fr 1fr;margin:20px 0 4px;text-align:center}.st3_ b{display:block;font-size:20px;letter-spacing:-.02em;font-weight:730}.st3_ small{color:var(--mut);font-size:12.5px;font-weight:600}.st3_ div+div{border-left:1px solid var(--line)}
+.cen_{text-align:center}.cen_ .pl{font-size:36px}.cen_ small{display:block;color:var(--mut);font-weight:570;font-size:13.5px;margin-top:6px}.back{top:-290px;display:flex;align-items:center;gap:6px}
+/* accueil */
+.dp_6{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;background:var(--sf);border:0;border-radius:24px;padding:16px 18px;box-shadow:0 1px 3px var(--sh);width:100%;margin-top:12px;text-align:left;color:var(--ink)}.dp_6 .big{font-size:27px;letter-spacing:-.02em;font-weight:740;white-space:nowrap}.dp_6>div>small{color:var(--mut);font-weight:600;font-size:13.5px}.dp_6 .spark{display:flex;gap:6px;height:46px;align-items:flex-end;width:auto;flex:none}.dp_6 .spark>div{display:flex;align-items:flex-end;height:46px;width:10px;flex:none;padding:0}.dp_6 .spark i{width:10px;border-radius:5px;background:var(--d2)!important;opacity:.45;display:block}.dp_6 .spark i.on{opacity:1}.dp_6 .spark small{display:none}
+.t4_{margin:4px 0 0}.t4_ button{box-shadow:0 1px 3px var(--sh)}.ac_ button{height:62px;border-radius:20px;font-size:13.5px;box-shadow:0 1px 3px var(--sh)}.ac_ .p{font-size:16px}.br_{margin-top:20px}
+.prep{border-radius:24px;padding:15px 16px;margin-bottom:11px}.prep b{font-size:16px}
+.nav button{font-size:11px;font-weight:650}
+/* fenêtres : elles montent du bas */
+.modal{padding:0;background:rgb(15 8 35/.55);animation:fa6 .2s both}@keyframes fa6{from{opacity:0}}
+.sheet{max-width:560px;border-radius:30px 30px 0 0;max-height:92dvh;padding:26px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:none;position:relative;animation:sl6 .32s cubic-bezier(.2,.8,.2,1) both}@keyframes sl6{from{transform:translateY(100%)}}
+.sheet::before{content:"";position:absolute;left:50%;top:11px;width:44px;height:5px;margin-left:-22px;border-radius:9px;background:var(--line)}
+.sheet h3{padding-right:52px;min-height:40px;display:flex;align-items:center;margin:0 0 6px;font-size:21px;line-height:1.2}#mdC{position:absolute;right:16px;top:26px;width:40px;height:40px;border:0;border-radius:50%;background:var(--sf2);color:var(--ink);display:grid;place-items:center}
+.sheet>p:empty{display:none}.sheet .k_{margin-bottom:11px}.sheet .rfh,.sheet .lab{font-size:14px;font-weight:660;color:var(--mut)}
+.sheet .btn{border-radius:20px;min-height:55px;box-shadow:0 1px 3px var(--sh)}.mb:has(>:nth-child(2):last-child){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mb:has(>:nth-child(2):last-child)>:first-child{order:2}.mb:has(>:nth-child(2):last-child)>*{min-height:55px;font-size:16px;padding:6px 8px;line-height:1.2}
+.sheet .chips button{border-radius:14px;box-shadow:0 1px 3px var(--sh);font-weight:680;font-size:14.5px;min-height:43px}
+.sheet .k_ .md_ button{background:var(--sf2)}.md_{margin:9px 0 0}.md_ button{font-size:13px;padding:11px 5px 9px;border-radius:16px;color:var(--ink)}.md_ .w3{grid-column:1/-1;align-content:center;min-height:46px}
+@media(min-width:700px){.modal{padding:20px}.sheet{border-radius:30px}}
+@media(max-width:350px){.q1{grid-template-columns:66px minmax(0,1fr);gap:10px}.q1 .vc{width:66px}.a_ .pl{font-size:15.6px}.a_>b{font-size:13.6px}.k_ .big .mi_ input{font-size:20px;padding:0 6px!important}.bigc_ strong{font-size:38px}.chs_ button{font-size:13px}.f4_ button{font-size:11.6px}}
+
+.bar .hr_{padding-top:calc(20px + env(safe-area-inset-top,0px))}.bar[data-k=home] .hr_{padding-top:calc(14px + env(safe-area-inset-top,0px))}.bar[data-k=fiche] .sync{display:none}.bar[data-k=fiche] .hr_{padding-top:calc(22px + env(safe-area-inset-top,0px))}
+.k_.l_>.it.hr_+.it.hr_{border-top:1px solid var(--line)}.q1,.q1.it,.q1.wi{border-radius:0;box-shadow:none;border:0;background:none;padding:13px 0}.wi.q1.q_+.wi.q1.q_{border-top:1px solid var(--line)}
+#spT:empty{display:none}#mEch>h2:first-child,#dList>h2:first-child,#fList>h2:first-child,#mList>h2:first-child{margin-top:6px}
+#rMod button{padding:0 16px;flex:none;min-width:0}
+.bx_ .fld select{background-position:calc(100% - 6px) 62%,calc(100% - 1px) 62%}
+.it.hr_>.op_ small{display:inline;font-size:13px;margin:0 0 0 7px}
+.pe_ small+small{color:var(--mut)!important}
+.plc_ .pl{font-size:17px}.plc_ .pl.fxa,.plc_ .pl.fxd,.plc_ .pl.fxc{font-size:15.4px}
+.ca_{padding-bottom:14px}#watch+h2{margin-top:8px}
+.lk_{font-weight:700;font-size:13.5px;color:var(--ink);background:var(--sf2);border-radius:12px;padding:9px 12px;align-self:center}
+.q_x .cpg{margin-top:2px}.q_x .fld>label{font-size:12.5px}
 </style>
 </head>
 <body>
@@ -490,20 +610,14 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
   <div class="ac_"><button type="button" class="p" data-scan="h"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg>Scanner</button><button type="button" data-go="fuel"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14M3 20h12M7 8h4M14 11h2a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/></svg>Plein</button><button type="button" data-go="maint"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7a1.9 1.9 0 0 0 2.7 2.7L12 14.2a4 4 0 0 0 5-5.3l-2.3 2.3-2.2-.6-.6-2.2z"/></svg>Entretien</button></div>
   <div id="hBr"></div>
   <div id="hMine" hidden></div>
-  <h2>À traiter <button type="button" data-goech="1">Tout voir</button></h2>
+  <h2 id="hAt">À traiter aujourd'hui</h2>
   <div id="watch"></div>
   <h2>Le parc</h2>
-  <div class="t4_"><button type="button" id="hVeh"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4M4 12h16M4 16h16M6 16v2.500M18 16v2.500"/></svg></i><span><b>Fiches véhicules</b><small id="hVehS"></small></span></button><button type="button" id="hEq"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.400"/><path d="M3 20c0-3.600 2.600-6 6-6s6 2.400 6 6M16 5.200a3.400 3.400 0 0 1 0 5.600M18 14.600c1.900.8 3 2.700 3 5.400"/></svg></i><span><b>Équipes 28/28</b><small id="hEqS">Chauffeurs et relèves</small></span></button><button type="button" data-newpan="1"><i style="background:var(--redS);color:var(--red)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg></i><span><b>Signaler une panne</b><small id="hPaS">Aucune en cours</small></span></button><button type="button" data-rj="1" id="hRj"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 12h6M9 16h6"/></svg></i><span><b>Rapport journalier A4</b><small>PDF à envoyer</small></span></button></div>
-  <div class="hero">
-    <div class="ht"><div>
-    <small id="hMon">Dépenses de décembre</small>
-    <div class="big" id="hTot">0 <span>DA</span></div>
-    <small id="hSub">carburant et entretien</small>
-    </div><div class="spark" id="hSpark" aria-label="Dépenses des 7 derniers jours"></div></div>
-    <div class="hk" id="hK"></div>
-  </div>
+  <div class="t4_"><button type="button" id="hVeh"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4M4 12h16M4 16h16M6 16v2.500M18 16v2.500"/></svg></i><span><b>Fiches véhicules</b><small id="hVehS"></small></span></button><button type="button" id="hEq"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.400"/><path d="M3 20c0-3.600 2.600-6 6-6s6 2.400 6 6M16 5.200a3.400 3.400 0 0 1 0 5.600M18 14.600c1.900.8 3 2.700 3 5.400"/></svg></i><span><b>Équipes 28/28</b><small id="hEqS">Chauffeurs et relèves</small></span></button><button type="button" data-newpan="1"><i style="background:var(--redS);color:var(--red)"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></svg></i><span><b>Signaler une panne</b><small id="hPaS">Aucune en cours</small></span></button><button type="button" data-rj="1" id="hRj"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 12h6M9 16h6"/></svg></i><span><b>Rapport journalier</b><small>PDF A4 du jour</small></span></button></div>
+  <button type="button" class="dp_6" data-gobil="1"><div><small id="hMon">Dépenses de décembre</small><div class="big" id="hTot">0 <span>DA</span></div></div><div class="spark" id="hSpark" aria-label="Dépenses des 7 derniers jours"></div></button>
+  <div class="old_"><small id="hSub"></small><div class="hk" id="hK"></div></div>
   <h2>Activité récente</h2>
-  <ul class="list" id="recent"></ul>
+  <div id="recent"></div>
 </section>
 
 <!-- ================= CARBURANT ================= -->
@@ -511,162 +625,143 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
   <div class="seg tabsub" id="fSub"><button type="button" data-s="saisie" class="on">Saisie</button><button type="button" data-s="att">En attente<span class="n" id="fN" hidden></span></button><button type="button" data-s="conso">Conso<span class="n" id="fC" hidden></span></button><button type="button" data-s="hist">Historique</button></div>
   <div id="f-saisie">
     <div class="edit" id="fEdit" hidden><span id="fEditT"></span><button type="button" id="fDel">Supprimer</button><button type="button" id="fCancel">Annuler</button></div>
-    <form id="ff" class="card" autocomplete="off" novalidate>
-      <div class="fld big"><label for="fMat">Matricule</label><div class="scw"><input id="fMat" inputmode="numeric" autocapitalize="characters" spellcheck="false" placeholder="Écrire ou scanner" enterkeyhint="next"><button type="button" class="scanb" data-scan="f" aria-label="Scanner le QR ou la plaque du véhicule"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg></button></div><div id="fMatH" class="hint"></div><div class="ac" id="fAc" hidden></div></div><div id="fVi"></div>
-      <div class="fld big"><label for="fKm">Kilométrage</label><div class="scw kmw"><div class="unit"><input id="fKm" inputmode="numeric" placeholder="Écrire ou photographier" enterkeyhint="next"><span>km</span></div><button type="button" class="scanb" data-cam="fKm" aria-label="Lire le compteur avec la caméra"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div><div id="fKmH" class="hint"></div></div>
-      <div class="fld big"><label for="fMnt">Montant</label><div class="unit"><input id="fMnt" inputmode="decimal" placeholder="Vide = à saisir plus tard" enterkeyhint="done"><span>DA</span></div><div id="fMntH" class="hint"></div><div class="tank" id="fTk" hidden></div><div class="qk" id="fQk"></div></div>
+    <form id="ff" autocomplete="off" novalidate>
+      <div class="k_"><div class="fld big"><div class="lb_"><label for="fMat">Matricule</label><span>écrire ou scanner</span></div><div class="scw mi_"><input id="fMat" inputmode="numeric" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Écrire le numéro" enterkeyhint="next"><button type="button" class="scanb" data-scan="f" aria-label="Scanner le QR ou la plaque du véhicule"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></button></div><div id="fMatH" class="hint"></div><div class="ac" id="fAc" hidden></div></div><div id="fVi"></div></div>
+      <div class="k_"><div class="fld big"><div class="lb_"><label for="fKm">Kilométrage</label><span>écrire ou photographier</span></div><div class="scw kmw"><div class="unit"><input id="fKm" inputmode="numeric" autocomplete="off" placeholder="Compteur" enterkeyhint="next"><span>km</span></div><button type="button" class="scanb" data-cam="fKm" aria-label="Lire le compteur avec la caméra"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.500h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/></svg></button></div><div id="fKmH" class="hint"></div></div></div>
+      <div class="k_"><div class="fld big xl_"><div class="lb_"><label for="fMnt">Montant</label><span id="fPu"></span></div><div class="unit"><input id="fMnt" inputmode="decimal" autocomplete="off" placeholder="Vide = plus tard" enterkeyhint="done"><span>DA</span></div></div><div class="tank" id="fTk" hidden></div><div id="fMntH" class="hint"></div><div class="qk" id="fQk"></div></div>
       <div class="al_" id="fVa" hidden></div>
-      <div class="row2">
-        <div class="fld"><label for="fDate">Date</label><input type="date" id="fDate"></div>
-        <div class="fld"><span class="lab">Type</span><div class="seg" id="fTyp"><button type="button" data-v="Plein" class="on">Plein</button><button type="button" data-v="Partiel">Partiel</button></div></div>
-      </div>
-      <div class="row2">
-        <div class="fld"><label for="fBon">N° de bon</label><input id="fBon" inputmode="numeric" spellcheck="false" placeholder="Facultatif"></div>
-        <div class="fld"><label for="fSta">Station</label><input id="fSta" spellcheck="false"></div>
-      </div>
-      <div class="ph" id="fPh"></div>
-      <details id="fMore"><summary>Plus de détails (heure, litres, carburant, facture, note)</summary>
-        <div class="row2"><div class="fld"><label for="fHeure">Heure</label><input type="time" id="fHeure"></div><div class="fld"><label for="fLit">Litres</label><input id="fLit" inputmode="decimal" placeholder="calculé"></div></div>
-        <div class="fld"><label for="fCarb">Carburant</label><select id="fCarb"></select></div>
-        <div class="fld"><label for="fFac">N° de facture (facultatif)</label><input id="fFac" spellcheck="false"></div>
-        <div class="fld"><label for="fObs">Observation</label><input id="fObs"></div>
-      </details>
       <p id="fErr" class="err" hidden></p>
-      <button class="primary" type="submit"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="fGo">Enregistrer le plein</span></button>
+      <button class="primary" type="submit"><span id="fGo">Enregistrer le plein</span></button>
+      <details class="under_" id="fMore"><summary><b id="fSum">Aujourd'hui</b><br>Bon, station, photo et détails</summary>
+        <div class="k_"><div class="bx_" style="margin-top:0">
+          <div class="fld"><label for="fDate">Date</label><input type="date" id="fDate"></div>
+          <div class="fld"><label for="fHeure">Heure</label><input type="time" id="fHeure"></div>
+          <div class="fld w2"><span class="lab">Type</span><div class="seg" id="fTyp"><button type="button" data-v="Plein" class="on">Plein</button><button type="button" data-v="Partiel">Partiel</button></div></div>
+          <div class="fld"><label for="fBon">N° de bon</label><input id="fBon" inputmode="numeric" spellcheck="false" placeholder="Facultatif"></div>
+          <div class="fld"><label for="fSta">Station</label><input id="fSta" spellcheck="false"></div>
+          <div class="fld"><label for="fLit">Litres</label><input id="fLit" inputmode="decimal" placeholder="calculé"></div>
+          <div class="fld"><label for="fCarb">Carburant</label><select id="fCarb"></select></div>
+          <div class="fld w2"><label for="fFac">N° de facture (facultatif)</label><input id="fFac" spellcheck="false"></div>
+          <div class="fld w2"><label for="fObs">Observation</label><input id="fObs"></div>
+        </div><div class="ph" id="fPh"></div></div>
+      </details>
     </form>
     <h2>Aujourd'hui <span id="fTdS" style="color:var(--ink);font-weight:700"></span></h2>
-    <ul class="list" id="fToday"></ul>
+    <div id="fToday"></div>
   </div>
   <div id="f-att" hidden>
-    <p class="sub">Pleins enregistrés sans montant : complétez-les après le passage à la station. Ils sont classés dans l'ordre des pleins.</p>
+    <h2 class="f_">Montants à compléter<span id="fAttN"></span></h2>
     <ul class="list" id="fAtt"></ul>
     <div id="fAttA" hidden style="margin-top:14px"><button class="primary" type="button" id="fAttGo">Valider</button></div>
   </div>
   <div id="f-conso" hidden>
-    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="cQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" class="pd_" data-lst="conso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
-    <div class="kpis" id="cK"></div>
-    <h2>Anomalies · 60 derniers jours</h2>
-    <div class="wl" id="cAn"></div>
-    <div id="cDrvW"><h2>Classement des chauffeurs · 60 jours</h2><div class="card" id="cDrv"></div></div>
-    <h2>Consommation par véhicule</h2>
+    <div class="tl_"><input id="cQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" data-mf6="c" aria-label="Filtres"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><em id="mf6_c" hidden></em></button><button type="button" class="pd_" data-lst="conso"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
+    <div id="cK"></div>
+    <div id="cAnW" hidden><h2 class="f_">À vérifier<span id="cAnN"></span></h2><div class="k_ l_" id="cAn"></div></div>
     <div id="cList"></div>
-    <p class="note">Le réservoir n'est pas toujours rempli à fond : l'application additionne donc tous les litres sur au moins 1 500 km, puis divise par les km parcourus. La référence est la conso constructeur saisie dans la fiche, sinon la valeur médiane des autres véhicules du même modèle. Seuil d'alerte réglable dans Réglages.</p>
+    <div id="cDrvW"><h2>Consommation par chauffeur<span>60 jours</span></h2><div class="k_ l_" id="cDrv"></div></div>
+    <p class="note">Le réservoir n'est pas toujours rempli à fond : l'application additionne donc tous les litres sur au moins 1 500 km, puis divise par les km parcourus. La référence est la conso constructeur saisie dans la fiche, sinon la valeur médiane des autres véhicules du même modèle.</p>
   </div>
   <div id="f-hist" hidden>
     <div class="tl_"><input id="fQ" type="search" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" data-hxf="f" aria-label="Filtres"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><em id="fFN" hidden></em></button><button type="button" class="pd_" data-hxp="f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
     <div id="fHX"></div>
-    <div class="chips sc" id="fPer" style="margin-bottom:10px"><button type="button" data-p="j">Aujourd'hui</button><button type="button" data-p="7">7 jours</button><button type="button" data-p="m" class="on">Ce mois</button><button type="button" data-p="pm">Mois dernier</button><button type="button" data-p="all">Tout</button></div>
-    <div class="kpis" id="fK"></div>
+    <div class="old_"><div class="chips sc" id="fPer"><button type="button" data-p="h">Hier</button><button type="button" data-p="3m">3 mois</button><button type="button" data-p="y">Cette année</button><button type="button" data-p="j">Aujourd'hui</button><button type="button" data-p="7">7 jours</button><button type="button" data-p="m" class="on">Ce mois</button><button type="button" data-p="pm">Mois dernier</button><button type="button" data-p="all">Tout</button></div>
+    <div class="kpis" id="fK"></div></div>
     <div id="fList"></div>
   </div>
 </section>
 
 <!-- ================= ENTRETIEN ================= -->
 <section id="v-maint" class="view maint" hidden>
-  <div class="seg tabsub" id="mSub"><button type="button" data-s="saisie" class="on">Saisie</button><button type="button" data-s="ech">Échéances<span class="n" id="mN" hidden></span></button><button type="button" data-s="docs">Documents<span class="n" id="mD" hidden></span></button><button type="button" data-s="pan">Pannes<span class="n" id="mPn" hidden></span></button><button type="button" data-s="stk" id="mSkB">Stock<span class="n" id="mSn" hidden></span></button><button type="button" data-s="hist">Historique</button></div>
-  <div id="m-saisie">
+  <div class="seg tabsub" id="mSub"><button type="button" data-s="ech" class="on">Échéances<span class="n" id="mN" hidden></span></button><button type="button" data-s="saisie">Saisie</button><button type="button" data-s="docs">Documents<span class="n" id="mD" hidden></span></button><button type="button" data-s="pan">Pannes<span class="n" id="mPn" hidden></span></button><button type="button" data-s="stk" id="mSkB">Stock<span class="n" id="mSn" hidden></span></button><button type="button" data-s="hist">Historique</button></div>
+  <div id="m-saisie" hidden>
     <div class="edit" id="mEdit" hidden><span id="mEditT"></span><button type="button" id="mDel">Supprimer</button><button type="button" id="mCancel">Annuler</button></div>
     <form id="mf" autocomplete="off" novalidate>
-      <div class="card">
-        <div class="sec"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17M8 11l1.2-3.5h5.6L16 11"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/></svg></i>Véhicule</div>
-        <div class="fld big"><label for="mMat">Matricule</label><div class="scw"><input id="mMat" inputmode="numeric" autocapitalize="characters" spellcheck="false" placeholder="Écrire ou scanner" enterkeyhint="next"><button type="button" class="scanb" data-scan="m" aria-label="Scanner le QR ou la plaque du véhicule"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 13v3"/></svg></button></div><div id="mMatH" class="hint"></div><div class="ac" id="mAc" hidden></div></div><div id="mVi"></div>
-        <div class="fld big"><label for="mKm">Kilométrage</label><div class="scw kmw"><div class="unit"><input id="mKm" inputmode="numeric" placeholder="Vide = plus tard"><span>km</span></div><button type="button" class="scanb" data-cam="mKm" aria-label="Lire le compteur avec la caméra"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg></button></div><div id="mKmH" class="hint"></div></div>
-        <div class="fld" style="margin-bottom:0"><label for="mDate">Date</label><input type="date" id="mDate"></div>
-      </div>
-      <div class="card">
-        <div class="sec"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></i>Intervention</div>
-        <div class="chips" id="mTyp"></div>
-        <div class="fld" id="mOpW" hidden style="margin:14px 0 0"><label for="mOp">Opération effectuée</label><input id="mOp" list="mOpL" placeholder="ex. Réparation roue, soudure, embrayage…"><datalist id="mOpL"></datalist></div>
-        <div id="mVid" style="margin-top:16px">
-          <div class="pol" id="mPol" hidden></div>
-          <div class="row2">
+      <div class="k_"><div class="fld big"><div class="lb_"><label for="mMat">Matricule</label><span>écrire ou scanner</span></div><div class="scw mi_"><input id="mMat" inputmode="numeric" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Écrire le numéro" enterkeyhint="next"><button type="button" class="scanb" data-scan="m" aria-label="Scanner le QR ou la plaque du véhicule"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></button></div><div id="mMatH" class="hint"></div><div class="ac" id="mAc" hidden></div></div><div id="mVi"></div></div>
+      <div class="k_"><div class="fld big"><div class="lb_"><label for="mKm">Kilométrage</label><span>écrire ou photographier</span></div><div class="scw kmw"><div class="unit"><input id="mKm" inputmode="numeric" autocomplete="off" placeholder="Vide = plus tard" enterkeyhint="next"><span>km</span></div><button type="button" class="scanb" data-cam="mKm" aria-label="Lire le compteur avec la caméra"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.600-2.500h6.800L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.400"/></svg></button></div><div id="mKmH" class="hint"></div></div></div>
+      <div class="chips" id="mTyp"></div>
+      <div class="k_" id="mOpW" hidden><div class="bx_" style="margin-top:0"><div class="fld w2"><label for="mOp">Opération effectuée</label><input id="mOp" list="mOpL" placeholder="ex. Réparation roue, soudure, embrayage…"><datalist id="mOpL"></datalist></div></div></div>
+      <div class="vd_"><div class="pol" id="mPol" hidden></div>
+        <div class="tiles" id="mFilt"><button type="button" class="tile" data-k="fh"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm_">Filtre à huile</span><span class="dp_"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500s6 6.300 6 10.700a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500z"/></svg></span></button><button type="button" class="tile" data-k="fc"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm_">Filtre à carburant</span><span class="dp_"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500s6 6.300 6 10.700a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500z"/></svg></span></button><button type="button" class="tile" data-k="fa"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm_">Filtre à air</span><span class="dp_"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500s6 6.300 6 10.700a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500z"/></svg></span></button><button type="button" class="tile" data-k="fx"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="nm_">Autres filtres</span><span class="dp_"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.500s6 6.300 6 10.700a6 6 0 0 1-12 0C6 9.800 12 3.500 12 3.500z"/></svg></span></button></div><div id="mPolB"></div></div>
+      <div class="k_" id="mVid"><div class="lb_"><span>Huile moteur</span><span id="mQteH"></span></div>
+          <div class="chips sc" id="mHuis"></div>
+          <div class="bx_"><div class="fld"><label for="mQte">Quantité d'huile</label><div class="unit"><input id="mQte" inputmode="decimal" placeholder="6,5"><span>L</span></div></div>
+            <div class="fld"><label for="mHui">Autre huile</label><input id="mHui" placeholder="ex. 20W50"></div>
             <div class="fld"><label for="mInt">Intervalle vidange</label><div class="unit"><input id="mInt" inputmode="numeric" placeholder="8000"><span>km</span></div></div>
-            <div class="fld"><label for="mQte">Quantité d'huile</label><div class="unit"><input id="mQte" inputmode="decimal" placeholder="6,5"><span>L</span></div><div id="mQteH" class="hint"></div></div>
+            <div class="fld"><span class="lab">Prochaine vidange</span><b id="mNext" style="display:block;font-size:16px;font-weight:720;min-height:27px;padding-top:2px">—</b></div></div>
+          <div id="mRefH" class="hint"></div>
           </div>
-          <div class="fld"><span class="lab">Huile</span><div class="chips sc" id="mHuis"></div><input id="mHui" placeholder="Autre huile" style="margin-top:8px" aria-label="Autre huile"><div id="mRefH" class="hint"></div></div>
-          <div class="nextk"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i><div><small>Prochaine vidange</small><b id="mNext">—</b></div></div>
-        </div>
-        <span class="lab">Filtres remplacés</span>
-        <div class="tiles" id="mFilt">
-          <button type="button" class="tile" data-k="fh"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Filtre à huile</button>
-          <button type="button" class="tile" data-k="fc"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Filtre à carburant</button>
-          <button type="button" class="tile" data-k="fa"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Filtre à air</button>
-          <button type="button" class="tile" data-k="fx"><span class="ck"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Autres filtres</button>
-        </div>
-        <div class="mst" id="mStk" hidden><label><input type="checkbox" id="mNst" checked>Pris dans notre stock</label><small id="mStkT"></small></div>
-      </div>
-      <div class="card">
-        <div class="sec"><i><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></i>Coût et prestataire</div>
-        <div class="row2">
+      <div class="k_" id="mStk" hidden><div class="mst" style="margin:0"><label><input type="checkbox" id="mNst" checked>Pris dans notre stock</label><small id="mStkT"></small></div></div>
+      <div class="k_"><div class="lb_"><span>Prestataire et coût</span><span>facultatif</span></div>
+        <div class="bx_"><div class="fld w2"><label for="mPrest">Prestataire / garage</label><input id="mPrest"></div>
           <div class="fld"><label for="mCout">Coût</label><div class="unit"><input id="mCout" inputmode="decimal" placeholder="0"><span>DA</span></div></div>
           <div class="fld"><label for="mRef">N° facture</label><input id="mRef" spellcheck="false"></div>
-        </div>
-        <div class="fld"><label for="mPrest">Prestataire / garage</label><input id="mPrest"></div>
-        <div class="ph" id="mPh"></div>
-        <details id="mMore"><summary>Plus (prochain km manuel, date d'échéance, description)</summary>
-          <div class="row2"><div class="fld"><label for="mPkm">Prochain km (manuel)</label><div class="unit"><input id="mPkm" inputmode="numeric" placeholder="auto"><span>km</span></div></div><div class="fld"><label for="mPdate">Prochaine échéance</label><input type="date" id="mPdate"></div></div>
-          <div class="fld"><label for="mDesc">Description</label><textarea id="mDesc"></textarea></div>
-        </details>
-      </div>
+          <div class="fld w2"><label for="mDate">Date de l'intervention</label><input type="date" id="mDate"></div></div>
+        <div class="ph" id="mPh"></div></div>
       <p id="mErr" class="err" hidden></p>
-      <button class="primary" type="submit"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span id="mGo">Enregistrer l'intervention</span></button>
+      <button class="primary" type="submit"><span id="mGo">Enregistrer la vidange</span></button>
+      <details class="under_" id="mMore"><summary>Prochain km manuel, date d'échéance, description</summary>
+        <div class="k_"><div class="bx_" style="margin-top:0"><div class="fld"><label for="mPkm">Prochain km (manuel)</label><div class="unit"><input id="mPkm" inputmode="numeric" placeholder="auto"><span>km</span></div></div><div class="fld"><label for="mPdate">Prochaine échéance</label><input type="date" id="mPdate"></div>
+          <div class="fld w2"><label for="mDesc">Description</label><textarea id="mDesc"></textarea></div></div></div>
+      </details>
     </form>
   </div>
-  <div id="m-ech" hidden>
+  <div id="m-ech">
     <div class="kma" id="mKmA" hidden></div>
-    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="eQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" class="pd_" data-lst="ech"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
+    <div class="tl_"><input id="eQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" data-mf6="e" aria-label="Filtres"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><em id="mf6_e" hidden></em></button><button type="button" class="pd_" data-lst="ech"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
     <div id="mPrep"></div>
-    <div class="lv" id="mLv"></div>
-    <div class="chips sc" id="mEF" style="margin-bottom:12px"><button type="button" data-f="todo" class="on">À prévoir</button><button type="button" data-f="all">Tous les véhicules</button></div>
+    <div class="old_"><div class="lv" id="mLv"></div>
+    <div class="chips sc" id="mEF"><button type="button" data-f="todo">À prévoir</button><button type="button" data-f="all" class="on">Tous les véhicules</button></div></div>
     <div id="mEch"></div>
   </div>
   <div id="m-docs" hidden>
-    <div class="lv" id="dLv"></div>
-    <button class="primary" type="button" id="dNew" style="margin-bottom:14px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nouveau document</button>
-    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="dQ" type="search" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" class="pd_" data-lst="docs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
-    <div class="chips sc" id="dF" style="margin-bottom:12px"><button type="button" data-f="todo" class="on">À renouveler</button><button type="button" data-f="cur">Documents en cours</button><button type="button" data-f="all">Historique complet</button></div>
+    <button class="primary" type="button" id="dNew" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Nouveau document</button>
+    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="dQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" class="pd_" data-lst="docs"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
+    <div class="old_"><div class="lv" id="dLv"></div><div class="chips sc" id="dF"><button type="button" data-f="todo">À renouveler</button><button type="button" data-f="cur" class="on">Documents en cours</button><button type="button" data-f="all">Historique complet</button></div></div>
     <div id="dList"></div>
   </div>
   <div id="m-pan" hidden>
-    <button class="primary" type="button" data-newpan="1" style="margin-bottom:14px;--accB:#c8202f"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Signaler une panne</button>
-    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="pnQ" type="search" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" class="pd_" data-lst="pan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
-    <div class="chips sc" id="pnF" style="margin-bottom:12px"><button type="button" data-f="open" class="on">En cours</button><button type="button" data-f="done">Réparées</button><button type="button" data-f="all">Toutes</button></div>
-    <div class="kpis" id="pnK"></div>
+    <button class="primary" type="button" data-newpan="1" style="margin-bottom:12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Signaler une panne</button>
+    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="pnQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" class="pd_" data-lst="pan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
+    <div class="old_"><div class="chips sc" id="pnF"><button type="button" data-f="open">En cours</button><button type="button" data-f="done">Réparées</button><button type="button" data-f="all" class="on">Toutes</button></div><div class="kpis" id="pnK"></div></div>
     <div id="pnL"></div>
   </div>
-  <div id="m-stk" hidden><div class="btns" style="margin:0 0 14px" id="skB"></div><div id="skL"></div></div>
+  <div id="m-stk" hidden><div id="skL"></div><div id="skB" style="display:grid;gap:9px"></div></div>
   <div id="m-hist" hidden>
     <div class="tl_"><input id="mQ" type="search" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="Matricule" aria-label="Rechercher un matricule"><button type="button" data-hxf="m" aria-label="Filtres"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><em id="mFN" hidden></em></button><button type="button" class="pd_" data-hxp="m"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
     <div id="mHX"></div>
-    <div class="chips sc" id="mPer" style="margin-bottom:8px"><button type="button" data-p="m">Ce mois</button><button type="button" data-p="3m">3 mois</button><button type="button" data-p="y">Cette année</button><button type="button" data-p="all" class="on">Tout</button></div>
+    <div class="old_"><div class="chips sc" id="mPer"><button type="button" data-p="j">Aujourd'hui</button><button type="button" data-p="7">7 jours</button><button type="button" data-p="pm">Mois dernier</button><button type="button" data-p="m">Ce mois</button><button type="button" data-p="3m">3 mois</button><button type="button" data-p="y">Cette année</button><button type="button" data-p="all" class="on">Tout</button></div>
     <div class="chips sc" id="mHT" style="margin-bottom:10px"></div>
-    <div class="kpis" id="mK"></div>
+    <div class="kpis" id="mK"></div></div>
     <div id="mList"></div>
   </div>
 </section>
 
 <!-- ================= VÉHICULES ================= -->
 <section id="v-veh" class="view" hidden>
-  <div id="vhL"><h1>Véhicules</h1><div class="seg tabsub" id="vhS"><button type="button" data-s="v" class="on">Fiches</button><button type="button" data-s="e">Équipes 28/28</button><button type="button" data-s="c">Chauffeurs</button><button type="button" data-s="m" id="vhMb">À compléter<span class="n" id="vhMn" hidden></span></button></div><p class="sub" id="vhLs"></p>
+  <div id="vhL"><h1>Véhicules</h1><div class="seg tabsub" id="vhS"><button type="button" data-s="v" class="on">Fiches</button><button type="button" data-s="e">Équipes 28/28</button><button type="button" data-s="c">Chauffeurs</button><button type="button" data-s="m" id="vhMb">À compléter<span class="n" id="vhMn" hidden></span></button></div><p class="sub old_" id="vhLs"></p>
     <button class="primary" type="button" id="vhNew" style="margin-bottom:12px"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un véhicule</button>
-    <div class="tl_" style="grid-template-columns:minmax(0,1fr) auto"><input id="vhQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Rechercher un matricule, un modèle, un chauffeur" aria-label="Rechercher un véhicule"><button type="button" class="pd_" data-lst="veh" id="vhPdf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
+    <div class="tl_"><input id="vhQ" type="search" autocapitalize="characters" spellcheck="false" placeholder="Rechercher un matricule, un modèle, un chauffeur" aria-label="Rechercher un véhicule"><button id="vhFb" type="button" data-mf6="v" aria-label="Filtres"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><em id="mf6_v" hidden></em></button><button type="button" class="pd_" data-lst="veh" id="vhPdf"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>PDF</button></div>
     <div id="eqB" hidden></div><div id="chB" hidden></div><div id="cpB" hidden></div><div id="rqB" hidden></div>
     <ul class="list" id="vhList"></ul>
-    <button class="btn" type="button" id="vhQrAll" style="margin-top:14px">Étiquettes QR de tous les véhicules (PDF)</button></div>
+    <button class="gh_" type="button" id="vhQrAll">Étiquettes QR de tous les véhicules</button></div>
   <div id="vhD" hidden></div>
 </section>
 
 <!-- ================= RAPPORTS ================= -->
 <section id="v-rep" class="view" hidden>
   <h1>Rapports</h1>
-  <p class="sub">Excel ou PDF à envoyer, ou à importer dans Fleet Control Pro (boutons Importer des feuilles Carburant, Maintenance, Documents et Parc).</p>
-  <button type="button" class="btn a4b" data-rj="1" id="rRj" style="margin:0 0 12px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg><span>Rapport journalier A4</span></button>
-  <div class="card" id="rCard">
-    <div class="seg" id="rMod" style="margin-bottom:14px"><button type="button" data-m="bil">Bilan</button><button type="button" data-m="fuel" class="on">Carburant</button><button type="button" data-m="maint">Entretien</button><button type="button" data-m="pan">Pannes</button><button type="button" data-m="docs">Documents</button><button type="button" data-m="veh">Véhicules</button></div>
+  <div class="seg tabsub" id="rMod"><button type="button" data-m="fuel" class="on">Carburant</button><button type="button" data-m="maint">Entretien</button><button type="button" data-m="pan">Pannes</button><button type="button" data-m="docs">Documents</button><button type="button" data-m="veh">Véhicules</button><button type="button" data-m="bil">Bilan</button></div>
+  <div class="k_ l_" id="rN1"><button type="button" class="ln_" id="rNd"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500V19a1.500 1.500 0 0 1-1.500 1.500H5A1.500 1.500 0 0 1 3.500 19V6.500A1.500 1.500 0 0 1 5 5zM3.500 10h17M8 3v4M16 3v4"/></svg></i><span>Période<small id="rNdT"></small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button><button type="button" class="ln_" id="rNf"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg></i><span>Filtres<small id="rNfT"></small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.500 5.500L16 12l-6.500 6.500"/></svg></button></div>
+  <div id="rGpW"><div class="h4_">Regrouper par</div><div class="cg_" id="rGp"></div></div>
+  <div class="k_ bigc_" id="rN3"><div><div class="lb_">Résultat</div><strong style="font-size:34px" id="rNt"></strong></div><small class="mu_" id="rNs" style="margin:0;text-align:right"></small></div>
+    <p class="sub" id="rInfo" hidden></p>
+    <div id="blW" class="k_" hidden><div class="fld"><label for="blM">Mois à comparer avec le précédent</label><select id="blM"></select></div><div id="blB"></div></div>
+    <div class="prv" id="rPv" hidden></div>
+  <button type="button" class="primary rd_" id="rPrev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM12 10v7M9 14.500l3 3 3-3"/></svg>Aperçu PDF ou Excel</button>
+  <div class="old_">  <div class="card" id="rCard">
     <div id="rDt"><div class="chips sc" id="rPer" style="margin-bottom:12px"><button type="button" data-p="j">Aujourd'hui</button><button type="button" data-p="h">Hier</button><button type="button" data-p="s">Cette semaine</button><button type="button" data-p="7">7 jours</button><button type="button" data-p="m" class="on">Ce mois</button><button type="button" data-p="pm">Mois dernier</button><button type="button" data-p="3m">3 mois</button><button type="button" data-p="y">Cette année</button><button type="button" data-p="all">Tout</button></div>
     <div class="row2"><div class="fld"><label for="rFrom">Du</label><input type="date" id="rFrom"></div><div class="fld"><label for="rTo">Au</label><input type="date" id="rTo"></div></div></div>
-    <p class="sub" id="rInfo" hidden></p>
-    <div id="blW" hidden><div class="fld"><label for="blM">Mois à comparer avec le précédent</label><select id="blM"></select></div><div id="blB"></div></div>
     <div class="fld" id="rMatW"><label for="rMat">Matricule (facultatif)</label><input id="rMat" autocapitalize="characters" spellcheck="false" placeholder="Tous les véhicules"></div>
     <div class="row2" id="rGW"><div class="fld"><label for="rGrp">Regrouper par</label><select id="rGrp"><option value="">Sans regroupement</option><option value="veh">Véhicule</option><option value="mod">Modèle</option><option value="day">Jour</option><option value="mo">Mois</option><option value="drv">Chauffeur</option><option value="who">Utilisateur</option></select></div>
      <div class="fld"><label for="rDet">Présentation</label><select id="rDet"><option value="d">Détail</option><option value="s">Résumé (totaux)</option></select></div></div>
@@ -675,11 +770,69 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
     <button class="btn" type="button" id="rFb" style="margin-bottom:12px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></svg><span id="rFn">Filtres</span></button>
     <div class="flt" id="rFl" hidden></div>
     <div class="kpis" id="rK" style="margin-bottom:10px"></div>
-    <div class="prv" id="rPv" hidden></div>
     <div class="btns"><button class="primary" type="button" id="xX">Excel (.xlsx)</button><button class="btn dark" type="button" id="xP">PDF</button></div>
     <div class="btns" id="rShare" hidden><button class="btn" type="button" id="sX">Partager Excel</button><button class="btn" type="button" id="sP">Partager PDF</button></div>
   </div>
-  <h2>Sauvegarde du téléphone</h2>
+</div>
+  <h2>Prêts à imprimer</h2>
+  <div class="rg_"><button type="button" data-rj="1" id="rRj"><svg viewBox="0 0 160 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M44 10H116V104H44Z" fill="#fff"/><path d="M52 20H90" stroke="#1d1730" stroke-width="5"/><path d="M52 34H108M52 43H108M52 52H96" stroke="#c9c5d6" stroke-width="3.500"/><path d="M54 92V76M66 92V66M78 92V72M90 92V62M102 92V80" stroke="#e8925c" stroke-width="7"/></svg><span>Rapport journalier<small>Choisir le jour</small></span></button><button type="button" data-rx="fv"><svg viewBox="0 0 160 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M44 10H116V104H44Z" fill="#fff"/><path d="M53 20H107V36H53Z" fill="#ffc61a" stroke="#14120a" stroke-width="1.600"/><path d="M52 48H108M52 58H108M52 68H90" stroke="#c9c5d6" stroke-width="3.500"/><path d="M52 80H76V94H52Z" fill="#1fa565"/><path d="M82 80H106V94H82Z" fill="#f59a23"/></svg><span>Fiche véhicule<small>PDF A4</small></span></button><button type="button" data-rx="xl"><svg viewBox="0 0 160 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M30 16H130V104H30Z" fill="#fff"/><path d="M30 16H130V32H30Z" fill="#157a4a"/><path d="M30 50H130M30 68H130M30 86H130M63 32V104M97 32V104" stroke="#d5d2de" stroke-width="2.200"/></svg><span>Tableau complet<small>Excel</small></span></button><button type="button" data-rx="qr"><svg viewBox="0 0 160 112" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M42 12H118V104H42Z" fill="#fff"/><path d="M58 24H76V42H58ZM84 24H102V42H84ZM58 50H76V68H58Z" fill="none" stroke="#1d1730" stroke-width="5.500"/><path d="M86 52H92V58H86ZM96 60H102V68H96ZM86 64H91V69H86Z" fill="#1d1730"/><path d="M58 86H102" stroke="#ffc61a" stroke-width="10"/></svg><span>Étiquettes QR<small>Tous les véhicules</small></span></button></div>
+</section>
+
+<!-- ================= RÉGLAGES ================= -->
+<section id="v-set" class="view" hidden>
+  <h1>Réglages</h1>
+  <button type="button" class="spb_" id="spB" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg>Réglages</button><h2 id="spT" class="f_" style="font-size:21px"></h2>
+  <div id="setL"><div class="k_ l_" id="sL1"></div>
+  <h2 class="f_">Apparence</h2><div class="k_"><div class="ln_" style="padding-top:0"><i><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></svg></i><span>Paysage<small id="scT"></small></span></div><div class="chs_" id="scC"><button type="button" data-c="aube">Aube</button><button type="button" data-c="jour">Jour</button><button type="button" data-c="soir">Coucher</button><button type="button" data-c="nuit">Nuit</button><button type="button" data-c="auto" style="grid-column:1/-1">Automatique, selon l'heure</button></div>
+   <div class="lb_" style="margin-bottom:9px"><span>Fond des pages</span></div><div class="chs_ t3" id="thm" style="margin-bottom:0"><button type="button" data-t="auto">Paysage</button><button type="button" data-t="light">Clair</button><button type="button" data-t="dark">Sombre</button></div></div>
+  <h2>Style du matricule</h2><div class="k_"><div class="plc_" id="sPs"></div></div>
+  <h2>Société</h2><div class="k_ l_" id="sL2"></div>
+  <h2>Données et compte</h2><div class="k_ l_" id="sL3"></div></div>
+<div class="sp6" data-sp="acct">  <div class="card" id="acct"></div>
+</div>
+<div class="sp6" data-sp="ntf">  <div class="card nt" id="ntf"></div>
+</div>
+<div class="sp6" data-sp="usr">  <div id="usrW" hidden><div class="card"><p class="sub" style="margin-bottom:6px">Le rôle « Chauffeur » ne voit et ne saisit que les véhicules qui lui sont affectés.</p><div id="usrL"></div><button class="btn" type="button" id="usrR" style="margin-top:10px">Actualiser la liste</button></div></div>
+</div>
+  <fieldset id="setFs">
+<div class="sp6" data-sp="soc">  <div class="card">
+    <div class="fld"><label for="sSoc">Nom de la société</label><input id="sSoc"></div>
+    <div class="row2"><div class="fld"><label for="sSta">Station habituelle</label><input id="sSta"></div><div class="fld"><label for="sPrest">Garage habituel</label><input id="sPrest"></div></div>
+  </div>
+</div>
+<div class="sp6" data-sp="pol">  <div class="card maint">
+    <div class="row2"><div class="fld"><label for="sPol">Règle des filtres</label><select id="sPol"><option value="1">Activée</option><option value="0">Désactivée</option></select></div><div class="fld"><label for="sHf">Huile en plus avec filtre</label><div class="unit"><input id="sHf" inputmode="decimal"><span>L</span></div></div></div>
+    <p class="note" style="margin:0 2px 14px">Règle : vidange simple, puis vidange + filtre à huile, puis vidange + filtres carburant et air, et on recommence.</p>
+  </div>
+</div>
+<div class="sp6" data-sp="carb">  <div class="card fuel">
+    <div class="row2"><div class="fld"><label for="sCarb">Carburant par défaut</label><select id="sCarb"></select></div><div class="fld"><label for="sSaut">Alerte écart de km</label><div class="unit"><input id="sSaut" inputmode="numeric"><span>km</span></div></div></div>
+    <div class="fld"><label for="sSeuil">Alerte surconsommation</label><div class="unit"><input id="sSeuil" inputmode="numeric"><span>%</span></div></div>
+    <span class="lab">Prix du litre (DA)</span>
+    <div class="row2" id="sPrix" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
+    <p class="note">Prix officiels au 01/01/2026. Un changement ne modifie pas les pleins déjà enregistrés.</p>
+  </div>
+</div>
+<div class="sp6" data-sp="ent">  <div class="card maint">
+    <div class="row2"><div class="fld"><label for="sInt">Intervalle vidange</label><div class="unit"><input id="sInt" inputmode="numeric"><span>km</span></div></div><div class="fld"><label for="sTol">Tolérance retard</label><div class="unit"><input id="sTol" inputmode="numeric"><span>km</span></div></div></div>
+    <div class="row2"><div class="fld"><label for="sT1">Avertissement à</label><div class="unit"><input id="sT1" inputmode="numeric"><span>km</span></div></div><div class="fld"><label for="sT2">Alerte importante à</label><div class="unit"><input id="sT2" inputmode="numeric"><span>km</span></div></div></div>
+    <div class="row2"><div class="fld"><label for="sDj">Documents : alerte à</label><div class="unit"><input id="sDj" inputmode="numeric"><span>jours</span></div></div><div class="fld"><label for="sDu">Alerte urgente à</label><div class="unit"><input id="sDu" inputmode="numeric"><span>jours</span></div></div></div>
+    <div class="fld"><label for="sHui">Huiles proposées</label><input id="sHui"></div>
+    <div class="fld"><label for="sTyp">Types d'intervention</label><input id="sTyp"></div>
+  </div>
+</div>
+<div class="sp6" data-sp="pub">  <div class="card">
+    <div class="fld"><label for="sPub">Qui peut voir la fiche en scannant le QR</label><select id="sPub"><option value="1">Tout le monde, sans compte</option><option value="0">Seulement les comptes de la société</option></select></div>
+    <div class="fld" id="sPubF"><label for="sPubD">Chauffeurs montrés aux visiteurs</label><select id="sPubD"><option value="0">Aucun nom</option><option value="1">Les noms</option><option value="2">Les noms et les téléphones</option></select></div>
+    <div class="fld" id="sPubG"><label for="sPubN">Numéros de châssis et des documents</label><select id="sPubN"><option value="0">Masqués</option><option value="1">Affichés</option></select></div>
+    <p class="note">Le visiteur voit une fiche A4 en français et en arabe, et peut l'imprimer. Jamais les prix ni les photos des documents.</p>
+  </div>
+</div>
+  </fieldset>
+  <p class="note" id="setNote" hidden>Ces réglages sont gérés par le responsable et partagés avec tous les téléphones.</p>
+<div class="sp6" data-sp="veh"><h2 class="old_">Véhicules <span id="vCnt"></span></h2>  <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
+</div>
+<div class="sp6" data-sp="bk">  
   <div class="card">
     <p class="sub" id="bkI" style="margin-bottom:12px"></p>
     <div class="btns" style="margin-top:0"><button class="btn" type="button" id="bkS">Sauvegarder</button><button class="btn" type="button" id="bkL">Restaurer</button></div>
@@ -687,61 +840,10 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
     <p class="note">La restauration accepte aussi les sauvegardes des anciennes applis Plein Rapide et Entretien Rapide.</p>
     <input type="file" id="bkF" accept=".json,application/json" hidden>
   </div>
-</section>
-
-<!-- ================= RÉGLAGES ================= -->
-<section id="v-set" class="view" hidden>
-  <h1>Réglages</h1>
-  <h2>Apparence</h2>
-  <div class="card"><div class="thm" id="thm">
-    <button type="button" data-t="auto"><span class="pv"><b></b><i style="background:linear-gradient(90deg,#f6f4f8 50%,#181b30 50%)"></i></span>Automatique</button>
-    <button type="button" data-t="light"><span class="pv"><b></b><i style="background:#f6f4f8"></i></span>Clair</button>
-    <button type="button" data-t="dark"><span class="pv"><b></b><i style="background:#181b30"></i></span>Sombre</button>
-  </div><p class="note" style="margin-top:12px">« Automatique » suit le réglage du téléphone (mode nuit).</p>
-    <span class="lab" style="margin-top:14px">Paysage</span><div class="chips" id="scC"><button type="button" data-c="auto">Selon l'heure</button><button type="button" data-c="aube">Aube</button><button type="button" data-c="jour">Jour</button><button type="button" data-c="soir">Coucher</button><button type="button" data-c="nuit">Nuit</button></div></div>
-  <h2>Synchronisation cloud</h2>
-  <div class="card" id="acct"></div>
-  <h2>Notifications sur ce téléphone</h2>
-  <div class="card nt" id="ntf"></div>
-  <div id="usrW" hidden><h2>Comptes et chauffeurs</h2><div class="card"><p class="sub" style="margin-bottom:6px">Le rôle « Chauffeur » ne voit et ne saisit que les véhicules qui lui sont affectés.</p><div id="usrL"></div><button class="btn" type="button" id="usrR" style="margin-top:10px">Actualiser la liste</button></div></div>
-  <fieldset id="setFs">
-  <h2>Société</h2>
-  <div class="card">
-    <div class="fld"><label for="sSoc">Nom de la société</label><input id="sSoc"></div>
-    <div class="row2"><div class="fld"><label for="sSta">Station habituelle</label><input id="sSta"></div><div class="fld"><label for="sPrest">Garage habituel</label><input id="sPrest"></div></div>
-  </div>
-  <h2>Fiche par QR</h2>
-  <div class="card">
-    <div class="fld"><label for="sPub">Qui peut voir la fiche en scannant le QR</label><select id="sPub"><option value="1">Tout le monde, sans compte</option><option value="0">Seulement les comptes de la société</option></select></div>
-    <div class="fld" id="sPubF"><label for="sPubD">Chauffeurs montrés aux visiteurs</label><select id="sPubD"><option value="0">Aucun nom</option><option value="1">Les noms</option><option value="2">Les noms et les téléphones</option></select></div>
-    <div class="fld" id="sPubG"><label for="sPubN">Numéros de châssis et des documents</label><select id="sPubN"><option value="0">Masqués</option><option value="1">Affichés</option></select></div>
-    <p class="note">Le visiteur voit une fiche A4 en français et en arabe, et peut l'imprimer. Jamais les prix ni les photos des documents.</p>
-  </div>
-  <h2>Carburant</h2>
-  <div class="card fuel">
-    <div class="row2"><div class="fld"><label for="sCarb">Carburant par défaut</label><select id="sCarb"></select></div><div class="fld"><label for="sSaut">Alerte écart de km</label><div class="unit"><input id="sSaut" inputmode="numeric"><span>km</span></div></div></div>
-    <div class="fld"><label for="sSeuil">Alerte surconsommation</label><div class="unit"><input id="sSeuil" inputmode="numeric"><span>%</span></div></div>
-    <span class="lab">Prix du litre (DA)</span>
-    <div class="row2" id="sPrix" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
-    <p class="note">Prix officiels au 01/01/2026. Un changement ne modifie pas les pleins déjà enregistrés.</p>
-  </div>
-  <h2>Entretien</h2>
-  <div class="card maint">
-    <div class="row2"><div class="fld"><label for="sInt">Intervalle vidange</label><div class="unit"><input id="sInt" inputmode="numeric"><span>km</span></div></div><div class="fld"><label for="sTol">Tolérance retard</label><div class="unit"><input id="sTol" inputmode="numeric"><span>km</span></div></div></div>
-    <div class="row2"><div class="fld"><label for="sT1">Avertissement à</label><div class="unit"><input id="sT1" inputmode="numeric"><span>km</span></div></div><div class="fld"><label for="sT2">Alerte importante à</label><div class="unit"><input id="sT2" inputmode="numeric"><span>km</span></div></div></div>
-    <div class="row2"><div class="fld"><label for="sDj">Documents : alerte à</label><div class="unit"><input id="sDj" inputmode="numeric"><span>jours</span></div></div><div class="fld"><label for="sDu">Alerte urgente à</label><div class="unit"><input id="sDu" inputmode="numeric"><span>jours</span></div></div></div>
-    <div class="row2"><div class="fld"><label for="sPol">Règle des filtres</label><select id="sPol"><option value="1">Activée</option><option value="0">Désactivée</option></select></div><div class="fld"><label for="sHf">Huile en plus avec filtre</label><div class="unit"><input id="sHf" inputmode="decimal"><span>L</span></div></div></div>
-    <p class="note" style="margin:0 2px 14px">Règle : vidange simple, puis vidange + filtre à huile, puis vidange + filtres carburant et air, et on recommence.</p>
-    <div class="fld"><label for="sHui">Huiles proposées</label><input id="sHui"></div>
-    <div class="fld"><label for="sTyp">Types d'intervention</label><input id="sTyp"></div>
-  </div>
-  </fieldset>
-  <p class="note" id="setNote" hidden>Ces réglages sont gérés par le responsable et partagés avec tous les téléphones.</p>
-  <h2>Véhicules <span id="vCnt" style="color:var(--ink)"></span></h2>
-  <div class="card"><div id="vList"></div><button class="btn" type="button" id="vAdd" style="margin-top:12px">Ajouter un véhicule</button></div>
-  <h2>Données</h2>
-  <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
-  <p class="foot">Fleet Control Mobile 6.0 · connexion obligatoire</p>
+</div>
+<div class="sp6" data-sp="dat">  <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
+</div>
+  <p class="foot">Fleet Control Mobile 6.1 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>
@@ -754,7 +856,7 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
   <button type="button" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
 </div></nav>
 
-<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mdT"><h3 id="mdT"></h3><p id="mdM"></p><div id="mdX"></div><div class="mb" id="mdB"></div></div></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mdT"><button type="button" id="mdC" aria-label="Fermer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3 id="mdT"></h3><p id="mdM"></p><div id="mdX"></div><div class="mb" id="mdB"></div></div></div>
 <div class="pub" id="pub" hidden><div class="pbx" id="pubX"></div></div>
 <div class="gate" id="gate">
   <div class="gh"><img src="data:image/png;base64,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" alt=""><b>Fleet Control</b><small id="gSoc">SARL M S EL ISRAA</small></div>
