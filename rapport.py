@@ -66,6 +66,7 @@ def oper(r): return r['op'] if r.get('type') == 'Autre' and r.get('op') else ('P
 ordre = lambda r: (r.get('date') or '', r.get('heure') or '99', r.get('ts') or 0)
 def modele(t): return ' '.join(w.upper() if re.search(r'\d', w) else w[:1].upper() + w[1:].lower() for w in str(t or '').split())
 
+ETAPES = [[], ['fh'], ['fc', 'fa']]; FILTRE = {'fh': 'filtre à huile', 'fc': 'filtre à carburant', 'fa': 'filtre à air'}; PREP = 1500
 class Parc:
     def __init__(s, o, avant=None):
         """avant=(ts_ms, date) : etat connu a ce moment-la"""
@@ -107,8 +108,33 @@ class Parc:
         l = [F(r['km']) for r in s.par[k] if num(r.get('km'))]; v = s.veh.get(k) or {}
         if num(v.get('km')): l.append(F(v['km']))
         return max(l) if l else None
+    def filtres(s, k):
+        """regle des filtres : vidange simple, puis + filtre a huile, puis + filtres carburant et air, puis simple... (meme calcul que l'application)"""
+        l = sorted((r for r in s.mm if key(r.get('mat')) == k and not ispan(r)), key=lambda r: (r['date'], round(F(r.get('km'))), r.get('ts') or 0))
+        vd = {r['date'] for r in l if isvid(r)}; o = (s.veh.get(k) or {}).get('pol'); fait = not o; n, f = None, []
+        for r in l:
+            if not isvid(r) and r['date'] in vd: continue
+            if o and not fait and (r.get('ts') or 0) > o['ts']: n, f, fait = o['n'], list(ETAPES[o['n']]), True
+            d = [x for x in ('fh', 'fc', 'fa') if (any(y.get(x) for y in l if y['date'] == r['date']) if isvid(r) else r.get(x))]
+            if isvid(r):
+                if 'fc' in d or 'fa' in d:
+                    mq = [x for x in ('fc', 'fa') if x not in d]
+                    n, f = (2, mq) if mq else (1, ['fh']) if n == 1 and 'fh' not in d else (0, [])
+                elif n == 2: pass
+                elif 'fh' in d: n, f = 2, ['fc', 'fa']
+                else: n, f = 1, ['fh']
+            elif d and n is not None and f:
+                x = [y for y in f if y not in d]
+                if len(x) != len(f):
+                    f = x
+                    if not f: n = (n + 1) % 3; f = list(ETAPES[n])
+        if o and not fait: n, f = o['n'], list(ETAPES[o['n']])
+        return n, f
+    def afaire(s, k):
+        if s.set.get('pol') is False: return 'Faire la vidange'
+        n, f = s.filtres(k); return 'Vidange' if n is None else 'Vidange + ' + ' + '.join(FILTRE[x] for x in f) if f else 'Vidange simple'
     def points(s, j):
-        o = []; S = s.set
+        o = []; S = s.set; s.prep = []
         add = lambda c, i, m, t, x, l, dep='': o.append(dict(c=c, i=f'{c}|{i}', m=m, t=t, x=x, l=l, dep=dep))
         for r in s.mm:
             if ispan(r) and not r.get('rem'):
@@ -123,13 +149,15 @@ class Parc:
             if not lv: continue
             nx, ka, lvl, t, dep = nextkm(lv), s.kmact(k), 0, '', ''
             if nx is not None and ka is not None:
-                re_ = nx - ka; lvl = 4 if re_ < -S['tol'] else 3 if re_ <= 0 else 2 if re_ <= S['t2'] else 1 if re_ <= S['t1'] else 0
+                re_ = nx - ka
+                if re_ <= PREP and s.set.get('pol') is not False: s.prep.append(s.filtres(k)[1])
+                lvl = 4 if re_ < -S['tol'] else 3 if re_ <= 0 else 2 if re_ <= S['t2'] else 1 if re_ <= S['t1'] else 0
                 t = (f'Dépassée de {km(-re_)}' if re_ < 0 else f'Reste {km(re_)}') + f', prévue à {km(nx)}'
                 d = [r['date'] for r in s.par[k] if num(r.get('km')) and nx - F(r['km']) <= S['t1'] and r['date'] >= lv['date']]; dep = min(d) if d else ''
             if lv.get('pdate'):
                 n = (D(lv['pdate']) - D(j)).days; l2 = 4 if n < 0 else 3 if n == 0 else 2 if n <= 7 else 1 if n <= 30 else 0
                 if l2 > lvl: lvl, t, dep = l2, f"Prévue le {fd(lv['pdate'])}", (D(lv['pdate']) - timedelta(30)).isoformat()
-            if lvl: add('Vidange', k, m, t, 'Faire la vidange', lvl, dep)
+            if lvl: add('Vidange', k, m, t, s.afaire(k), lvl, dep)
         cur = {}
         for d in s.md:
             k = (key(d['mat']), d.get('type'), nm(d.get('lib')) if d.get('type') == 'Autre' else '')
@@ -247,13 +275,15 @@ def faire(o, sortie, auj, maint):
     npan = len({key(r['mat']) for r in parc.mm if ispan(r) and not r.get('rem')}); nv = len(parc.lab); urg = sum(p['l'] >= 3 for p in pts)
     mois = parc.bilan(h[:7] + '-01', h); jr = parc.bilan(h, h); ctl = parc.controles(j); ref = 'RJ-' + h.replace('-', ''); Lt = jr['L']; dim = auj.weekday() == 6
     JR = 'lundi mardi mercredi jeudi vendredi samedi dimanche'.split(); MO = 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre'.split(); dh = D(h); long_ = f'{JR[dh.weekday()]} {dh.day} {MO[dh.month - 1]} {dh.year}'
+    q = [(t, sum(x in f for f in parc.prep)) for x, t in (('fh', 'à huile'), ('fc', 'à carburant'), ('fa', 'à air'))]; q = ', '.join(f'{c} {t}' for t, c in q if c)
+    prepa = f'{pl(len(parc.prep), "vidange")} (moins de {km(PREP)} ou en retard)' + (f'. Filtres : {q}' if q else '') if parc.prep else ''
     n = [0]
     def ti(t): n[0] += 1; return Paragraph(tx(f'{n[0]}. {t}'), H2)
     sec = lambda t, *c: [KeepTogether([ti(t), *c])] if len(c) == 1 and isinstance(c[0], Table) and len(c[0]._cellvalues) < 14 else [ti(t), *c]
     E = [Paragraph('RAPPORT JOURNALIER DE LA FLOTTE', sty(fontName='Helvetica-Bold', fontSize=15, leading=19, textColor=N)), Paragraph(tx('Journée du ' + long_), sty(fontSize=11, leading=15, textColor=G, spaceAfter=5))]
     E.append(Table([[P(a, B), P(b)] for a, b in (('Destinataire :', 'La direction'), ('Émetteur :', f'{FLT}, {LIEU}'), ('Objet :', 'Activité de la journée et points à surveiller' + (', bilan de la semaine' if dim else '')))], colWidths=[27 * mm, CW - 27 * mm], style=TableStyle([('LEFTPADDING', (0, 0), (-1, -1), 0), ('TOPPADDING', (0, 0), (-1, -1), 1), ('BOTTOMPADDING', (0, 0), (-1, -1), 1.5)])))
     E += sec('Synthèse', kv([('Véhicules', str(nv), 'En panne', str(npan) if npan else 'Aucun'), ('Disponibilité', f'{fmt((nv - npan) / max(nv, 1) * 100, 1 if npan else 0)} % ({nv - npan} véhicules)', 'Points à surveiller', f'{len(pts)}' + (f' dont {pl(urg, "urgent")}' if urg else '') if pts else 'Aucun'),
-        ('Pleins', f'{len(f)} · {fmt(Lt, 1)} L' if f else 'Aucun', 'Interventions', str(len(m)) if m else 'Aucune'), ('Dépenses du jour', da(jr['tot']), 'Cumul du mois', da(mois['tot'])), ('Depuis hier', f'{pl(len(regl), "point réglé", "points réglés")} · {pl(len(neuf), "nouveau", "nouveaux")} · {encours} toujours en cours')]))
+        ('Pleins', f'{len(f)} · {fmt(Lt, 1)} L' if f else 'Aucun', 'Interventions', str(len(m)) if m else 'Aucune'), ('Dépenses du jour', da(jr['tot']), 'Cumul du mois', da(mois['tot'])), ('Depuis hier', f'{pl(len(regl), "point réglé", "points réglés")} · {pl(len(neuf), "nouveau", "nouveaux")} · {encours} toujours en cours')] + ([('À préparer', prepa)] if prepa else [])))
     pr = lambda l: P('Urgente', sty(fontName='Helvetica-Bold', textColor=RED, alignment=1)) if l >= 3 else P('Haute', sty(fontName='Helvetica-Bold', textColor=ORG, alignment=1)) if l == 2 else P('À prévoir', CE)
     NK = {p['i'] for p in neuf}
     sv = sum(not any(isvid(r) for r in l) for l in parc.par.values()); sa = sum(t.startswith('Véhicules sans assurance') and len(l) for t, l, _ in ctl)
@@ -313,6 +343,7 @@ def faire(o, sortie, auj, maint):
         R += [f"- {'🔴' if p['l'] >= 3 else '🟠' if p['l'] == 2 else '🟡'} {p['m']} · {p['c']} : {p['t']}" + (' *(nouveau)*' if p['i'] in NK else '') for p in pts[:8]]
         if len(pts) > 8: R.append(f'- et {len(pts) - 8} de plus dans le PDF')
     else: R.append('**Aucune alerte dans les données enregistrées.**')
+    if prepa: R += ['', '**À préparer** : ' + prepa]
     if lim: R.append(f'Limites : {lim}.')
     if regl: R += ['', f'**Réglés depuis hier : {len(regl)}**'] + [f"- {p['m']} · {com(p)}" for p in regl[:6]]
     R += ['', f"**Hier** : {pl(len(f), 'plein')}, {fmt(Lt, 1)} L, {da(jr['tf'])} · {pl(len(m), 'intervention')}" + (f", {da(jr['tm'])}" if jr['tm'] else ' (coût non saisi)' if m else '')]
