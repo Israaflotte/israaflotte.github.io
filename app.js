@@ -1691,6 +1691,8 @@ async function vHero(k,h){const id=k+h.toFixed(1);if(vhC.has(id))return vhC.get(
   const u=cv.toDataURL('image/jpeg',.9);vhC.set(id,u);return u}
 /* fiche A4 du visiteur. Chaque trait est écrit deux fois : dans le PDF et dans le SVG montré à l'écran */
 const VK=[[22,132,78],[250,190,60],[217,82,10],[198,28,44],[198,28,44]],arP=n=>n===1?'نقطة واحدة للمتابعة':n===2?'نقطتان للمتابعة':arN(n)+(n<=10?' نقاط للمتابعة':' نقطة للمتابعة');
+/* logo à l'encre foncée, pour le papier */
+let ecL=null;const ecoLogo=()=>ecL||(ecL=imL(LOGO).then(i=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.height=360;c.width=Math.round(360*i.width/i.height);x.drawImage(i,0,0,c.width,c.height);x.globalCompositeOperation='source-in';x.fillStyle='#1d1730';x.fillRect(0,0,c.width,c.height);return{u:c.toDataURL('image/png'),w:c.width,h:c.height}}).catch(e=>{ecL=null;throw e}));
 async function makeA4V(m,P){const[,vf]=await Promise.all([arL(),vfL()]);if(!window.jspdf)throw new Error('Module PDF non chargé');
   const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),W=210,X=14,CW=182,INK=[29,23,48],MUT=[106,99,125],SF=[245,243,248],LN=[221,216,230],WH=[255,255,255],D=P.D,v=D.v,st=D.st,R=P.R,I=matInf(m),gk=(/^\d{1,6}[\s-]+([1-9])\d\d/.exec(m)||[])[1],PT=.35278;
   if(vf)[['Inter','normal'],['Inter','bold'],['InterX','normal']].forEach(([f,s],i)=>{doc.addFileToVFS(`i${i}.ttf`,vf[i]);doc.addFont(`i${i}.ttf`,f,s)});
@@ -1727,10 +1729,14 @@ async function makeA4V(m,P){const[,vf]=await Promise.all([arL(),vfL()]);if(!wind
   {const l=P.dvis?drvL(v):[];if(l.length){const t=l.length>1?rotAt(v,today()):null,a=l.map(d=>({f:l.length>1?'Chauffeur '+'AB'[d.i]:'Chauffeur',a:l.length>1?'السائق '+'أب'[d.i]:'السائق',v:d.n,s:[P.tvis&&telF(telN(d.t)),t?d.i===t.w?"en service jusqu'au "+fd(t.next):'en repos, reprise le '+fd(t.next):''].filter(Boolean).join(' · '),w:1}));a.n=a.length;BR.push(a)}}
   /* ---- place disponible : le paysage se réduit d'abord, puis les cartes ---- */
   const CR=[];C.slice(1).forEach((x,i)=>i%2?CR[CR.length-1].push(x):CR.push([x]));const LIM=283,cH=(q,k)=>28.7-4*k-(q.every(z=>!z.r[0])?4.6-.8*k:0)+(q.some(z=>z.sb)?3.4:0),vH=k=>C[0].r[0]?32.3-3*k-(C[0].p==null?2.6:0):28.7-4.6-3*k,need=k=>41.5+12.9+vH(k)+CR.reduce((t,q)=>t+3.3+cH(q,k),0)+6.6+12.4+BR.reduce((t,q)=>t+2.4+(q.some(z=>z.s)?17.8:14),0)-2.4;
-  let k=0,Y=Math.min(68,LIM-need(0));if(Y<54){k=Math.min(1,(54-Y)/(need(0)-need(1)));Y=Math.max(52,LIM-need(k))}Y=Math.min(68,Y);
+  let k=0,Y=Math.min(68,LIM-need(0));if(Y<54){k=Math.min(1,(54-Y)/(need(0)-need(1)));Y=Math.max(52,LIM-need(k))}Y=Math.min(68,Y);const ECO=!!P.eco;if(ECO){Y=30;k=Math.max(0,Math.min(1,(Y+need(0)-LIM)/(need(0)-need(1))))}
+  if(ECO){const h=14;let w=0;try{const z=await ecoLogo();w=h*z.w/z.h;doc.addImage(z.u,'PNG',X,11,w,h,undefined,'FAST');O().push(`<image href="${z.u}" x="${X}" y="11" width="${n2(w)}" height="${h}"/>`);w+=4.5}catch(e){}
+    fit(P.soc,X+w,17.2,13,'b',INK,85);tx(FLT+' · '+LIEU,X+w,22.3,8.8,'n',MUT);tx('Fiche du véhicule',W-X,17.2,13,'b',INK,'r');tx('بطاقة المركبة',W-X,22.9,10.5,'b',INK,'r');
+    doc.setDrawColor(...INK);doc.setLineWidth(.5);doc.line(X,29,W-X,29);O().push(`<path d="M14 29H196" stroke="${colH(INK)}" stroke-width=".5"/>`)}else{
   const hh=Y+8,hero=await vHero(carK(m,v.mod||null),hh);doc.addImage(hero,'JPEG',0,0,W,hh,undefined,'FAST');O().push(`<image href="${hero}" x="0" y="0" width="210" height="${n2(hh)}" preserveAspectRatio="none"/>`);
   {const t=Math.max(5.5,10-(68-Y)*.3);fit(P.soc,33,t+6.6,13,'b',WH,75);tx(FLT+' · '+LIEU,33,t+11.6,8.8,'n',WH);const z=(t+15+Y)/2;tx('Fiche du véhicule',X,z+.6,Y<58?18:22,'x',WH,'',-.1);tx('بطاقة المركبة',X,z+(Y<58?8.2:9.6),Y<58?14.5:17,'b',WH)}
   doc.setFillColor(...WH);doc.roundedRect(0,Y,W,40,9,9,'F');O().push(`<rect x="0" y="${n2(Y)}" width="210" height="40" rx="9" fill="#fff"/>`);doc.rect(0,Y+20,W,30,'F');
+  }
   /* matricule, modèle, résumé, QR */
   {const p=/^(\d{4,6})[-\s](\d{2,3})[-\s](\d{2})$/.exec(nm(m)),y=Y+18;if(p){let x=X+tx(p[1],X-.4,y,37,'x',INK,'',-.32);x+=2.6;x+=tx(p[2],x,y,30.5,'b',MUT,'',-.22);tx(p[3],x+3.2,y,30.5,'b',MUT,'',-.22)}else fit(m,X,y,37,'x',INK,135);
    const w=fit(modF(v.mod)||'Modèle non renseigné',X,Y+27,13,'b',INK,110),g=[I.g,!v.mec&&I.a].filter(Boolean).join(' · ');if(g){const a=GENA[gk]||'';fit(g+(a?' · ':''),X+w+3.5,Y+27,9,'n',MUT,130-w)&&a&&tx(a,X+w+3.5+Math.min(wd(g+' · ',9,'n'),130-w),Y+27,9,'n',MUT)}}
@@ -1752,8 +1758,10 @@ async function makeA4V(m,P){const[,vf]=await Promise.all([arL(),vfL()]);if(!wind
   {const t=new Date(),a=`${P.soc} · ${m} · données au ${fd(P.auj||iso(t))} à ${pad(t.getHours())}:${pad(t.getMinutes())}`,ref='Réf. FV-'+key(m)+'-'+today().replace(/-/g,''),all=pages.slice(),n=all.length;all.forEach((o,i)=>{doc.setPage(i+1);pages.length=0;pages.push(o);doc.setDrawColor(...LN);doc.setLineWidth(.3);doc.line(X,285,W-X,285);o.push(`<path d="M14 285H196" stroke="${colH(LN)}" stroke-width=".3"/>`);fit(a,X,289.6,7.8,'n',MUT,115);tx(ref+' · Page '+(i+1)+' / '+n,W-X,289.6,7.8,'n',MUT,'r')});P.svg=all.map((o,i)=>`<svg class="a4p" viewBox="0 0 210 297" role="img" aria-label="Fiche A4, page ${i+1}" font-family="InterApp,Inter,Arial,sans-serif" style="font-kerning:none;font-feature-settings:'calt' 0;white-space:pre"><rect width="210" height="297" fill="#fff"/>${o.join('')}</svg>`).join('')}
   doc.setProperties({title:'Fiche véhicule '+m,author:P.soc});return doc.output('blob')}
 let pubPdf=null,pubN=0;
-async function pubSheet(r){const P=pubP(r),b=await makeA4V(r.mat,P);pubPdf={b,n:`fiche_vehicule_${key(r.mat)}_${today().replace(/-/g,'')}.pdf`};
-  return`<div class="a4s" data-pub="z">${P.svg}</div><div class="sc2 a4k"><button class="btn primary" type="button" data-pub="p">Imprimer / enregistrer (PDF)</button><button class="btn" type="button" data-pub="z" id="pubZ">Agrandir</button></div>`}
+async function pubSheet(r){const P=pubP(r),E={...P,eco:1},id='e'+Date.now();await makeA4V(r.mat,P);
+  /* version papier préparée juste après l'affichage */
+  const j=pubPdf=new Promise(y=>setTimeout(y,80)).then(()=>makeA4V(r.mat,E)).then(b=>{const e=document.getElementById(id);if(e)e.innerHTML=E.svg;return{b,n:`fiche_vehicule_${key(r.mat)}_${today().replace(/-/g,'')}.pdf`}});j.catch(()=>{});
+  return`<div class="a4s" data-pub="z">${P.svg}</div><div class="a4e" id="${id}" aria-hidden="true"></div><div class="sc2 a4k"><button class="btn primary" type="button" data-pub="p">Imprimer / enregistrer (PDF)</button><button class="btn" type="button" data-pub="z" id="pubZ">Agrandir</button></div>`}
 async function pubShow(){const b=$('#pub'),x=$('#pubX'),m=pubQ,top=s=>`<div class="ptop"><span class="lg"><img src="${LOGO}" alt=""></span><div><b>${esc(s||'EL ISRAA Flotte')}</b><small>Fiche du véhicule</small></div></div>`,bt=(re)=>`<div class="sc2">${re?'<button class="btn" type="button" data-pub="r">Réessayer</button>':''}<button class="btn" type="button" data-pub="l">Personnel : se connecter</button></div>`;
   b.hidden=false;const no=++pubN,wait=t=>{if(no===pubN&&!x.dataset.ok&&!b.hidden)x.innerHTML=top()+`<div class="hero vh"><small role="status">${t}</small><div class="vt">${pM(m)}</div></div>`+bt()},fail=(t,d)=>{x.innerHTML=top()+`<div class="hero vh"><small>${t}</small><div class="vt">${pM(m)}</div></div><div class="empty">${d}</div>`+bt(true)};wait('Recherche…');
   const r=await pubGet(m,()=>wait('Connexion lente, nouvel essai…'));if(no!==pubN)return;if(user||!pubQ){pubHide();return}
@@ -1764,7 +1772,7 @@ async function pubShow(){const b=$('#pub'),x=$('#pubX'),m=pubQ,top=s=>`<div clas
   clearTimeout(pubT);pubT=setTimeout(()=>{if(!b.hidden&&!document.hidden)pubShow()},60000)}
 function pubHide(){$('#pub').hidden=true;pubQ='';clearTimeout(pubT)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#pub').hidden)pubShow()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(!b)return;const k=b.dataset.pub;if(k==='r')pubShow();else if(k==='p'){if(pubPdf)share(pubPdf.b,pubPdf.n)}else if(k==='z'){const a=$('.a4s'),z=a.classList.toggle('z'),t=$('#pubZ');t.textContent=z?'Réduire':'Agrandir';if(z&&b===a){const q=a.getBoundingClientRect(),f=(e.clientX-q.left)/q.width;a.scrollLeft=a.scrollWidth*f-q.width/2}}else{pubHide();setTimeout(()=>{try{$('#gE').focus()}catch(x){}},60)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pub]');if(!b)return;const k=b.dataset.pub;if(k==='r')pubShow();else if(k==='p'){if(pubPdf)pubPdf.then(f=>share(f.b,f.n)).catch(()=>toast('PDF impossible',true))}else if(k==='z'){const a=$('.a4s'),z=a.classList.toggle('z'),t=$('#pubZ');t.textContent=z?'Réduire':'Agrandir';if(z&&b===a){const q=a.getBoundingClientRect(),f=(e.clientX-q.left)/q.width;a.scrollLeft=a.scrollWidth*f-q.width/2}}else{pubHide();setTimeout(()=>{try{$('#gE').focus()}catch(x){}},60)}});
 function gate(st,msg){const g=$('#gate');g.hidden=!st;if(!st)pubHide();else if(st==='login'&&pubQ&&!user)pubShow();document.documentElement.style.overflow=st?'hidden':'';if(!st)return;
   $('#gSoc').textContent=S.set.soc||'Gestion de flotte';$('#gLoad').hidden=st!=='load';$('#gIn').hidden=st!=='login';$('#gWait').hidden=st!=='wait';
   if(st==='login'){const e=$('#gErr');e.hidden=!msg;e.textContent=msg||'';if($('#pub').hidden)setTimeout(()=>{const i=$('#gE').value?$('#gP'):$('#gE');try{i.focus()}catch(x){}},120)}
@@ -1797,7 +1805,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v6.5 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v6.6 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
