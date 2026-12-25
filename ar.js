@@ -1688,7 +1688,8 @@ Béjaïa => بجاية
 Constantine => قسنطينة
 Skikda => سكيكدة
 Annaba => عنابة
-Oran => وهران`;
+Oran => وهران
+Compteur estimé indisponible : le boîtier ne répond plus. => العداد المقدّر غير متاح: الجهاز لا يستجيب.`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;

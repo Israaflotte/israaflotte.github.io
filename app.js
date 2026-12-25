@@ -1877,7 +1877,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v7.1 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v7.2 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -2222,7 +2222,7 @@ const gpAg=t=>{if(!t)return'jamais de signal';const n=Math.max(0,Math.round((Dat
 /* la distance du jour n'est valable que si elle a été lue aujourd'hui */
 const gpKm=g=>g.maj&&iso(new Date(g.maj))===today()?+g.km_jour||0:0;
 /* compteur estimé = dernier relevé réel + distance GPS depuis la fin de ce jour-là */
-function gpEst(m){const g=gpOf(m),k=kmAct(m);if(!g||k.km==null||!k.date||g.km_total==null)return null;const j=(GPJ.get(g.car_id)||[]).find(x=>x.jour===k.date);if(!j)return null;const d=Math.max(0,+g.km_total-+j.km_total);return{km:Math.round(k.km+d),d,date:k.date}}
+function gpEst(m){const g=gpOf(m),k=kmAct(m);if(!g||gpMu(g)||k.km==null||!k.date||g.km_total==null)return null;const j=(GPJ.get(g.car_id)||[]).find(x=>x.jour===k.date);if(!j)return null;const d=Math.max(0,+g.km_total-+j.km_total);return{km:Math.round(k.km+d),d,date:k.date}}
 async function gpsLoad(f){if(!gpAdm()){GP=[];GPJ=new Map();gpT=0;return}if(!sb||!navigator.onLine||gpB||(!f&&Date.now()-gpT<3e5))return;gpB=true;gpT=Date.now();
   try{const{data,error}=await sb.from('gps_boitier').select('*');if(error)throw error;const J=new Map();for(let i=0;;i+=1000){const{data:d,error:e}=await sb.from('gps_jour').select('car_id,jour,km_jour,km_total').gte('jour',iso(new Date(Date.now()-35*864e5))).order('jour').order('car_id').range(i,i+999);if(e)throw e;for(const x of d||[])(J.get(x.car_id)||J.set(x.car_id,[]).get(x.car_id)).push(x);if(!d||d.length<1000)break}
     if(!gpAdm())return;GP=(data||[]).map(g=>({...g,mat:g.mat||g.plaque||g.nom||g.car_id,p:gpPl(g)}));GPJ=J;gpE=''}catch(e){gpE=String(e&&e.message||e)}finally{gpB=false}
@@ -2245,7 +2245,7 @@ function gpRender(){const box=$('#gpBx');if(!GP.length){box.innerHTML=`<div clas
 function gpCard(m){const g=gpOf(m);if(!g)return'';const s=gpSt(g),e=gpEst(m),u=gpMap(g),h=(GPJ.get(g.car_id)||[]).filter(x=>x.jour>iso(new Date(Date.now()-7*864e5))),mu=gpMu(g);
   return`<h2>Suivi GPS<span>${mu?'boîtier muet':s[0]}</span></h2><div class="k_"><div class="st3_" style="margin:2px 0 14px"><div><b>${mu?'—':fmt(gpKm(g))}</b><small>km aujourd'hui</small></div><div><b>${h.length>1?fmt(sum(h,x=>x.km_jour)):'—'}</b><small>km en 7 jours</small></div><div><b>${e?fmt(e.km):'—'}</b><small>km estimés</small></div></div>
   <p class="gpl_">${IC6(GPIN,20)}<span>${esc(gpPt(g))}<small>Dernier signal : ${esc(gpAg(g.vu_at).replace('jamais de signal','jamais reçu'))}</small></span></p>
-  <p class="mu_" style="margin:0 0 12px">${e?`Compteur estimé : relevé du ${fd(e.date)} + ${fmt(e.d)} km GPS.`:'Compteur estimé : disponible après le prochain relevé réel du compteur.'}</p>${u?`<a class="btn" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Voir sur la carte</a>`:''}</div>`}
+  <p class="mu_" style="margin:0 0 12px">${e?`Compteur estimé : relevé du ${fd(e.date)} + ${fmt(e.d)} km GPS.`:mu?'Compteur estimé indisponible : le boîtier ne répond plus.':'Compteur estimé : disponible après le prochain relevé réel du compteur.'}</p>${u?`<a class="btn" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Voir sur la carte</a>`:''}</div>`}
 /* un matricule changé dans l'application suit son boîtier */
 async function gpMat(a,b){const g=gpOf(a);if(!g||!gpAdm()||!navigator.onLine)return;try{const{error}=await sb.from('gps_boitier').update({mat:b}).eq('car_id',g.car_id);if(!error)g.mat=b}catch(e){}}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-gpf]'),p=e.target.closest('[data-gpp]');if(f){gpF=gpF===f.dataset.gpf?'all':f.dataset.gpf;gpP='';gpRender()}if(p){gpP=p.dataset.gpp;const x=$('#gpPl').scrollLeft;gpRender();const w=$('#gpPl');if(w)w.scrollLeft=x}
