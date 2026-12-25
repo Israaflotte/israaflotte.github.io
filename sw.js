@@ -1,4 +1,4 @@
-const C='fleet-mobile-v44';
+const C='fleet-mobile-v45';
 const A=['./','./index.html','./app.js','./theme.js','./lib/supabase.js','./lib/qrcode.js','./lib/jsQR.js','./ocr1/km-worker2.js','./manifest.webmanifest','./lib/xlsx.full.min.js','./lib/jspdf.umd.min.js','./lib/jspdf.plugin.autotable.min.js','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/icon-180.png','./fonts/inter.woff2','./fonts/inter-500.ttf','./fonts/inter-700.ttf','./fonts/inter-800.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!=='km-ocr1').map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

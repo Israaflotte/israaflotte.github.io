@@ -46,7 +46,7 @@ function load(){
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
 function persist(){anC=lgC=null;try{localStorage.setItem(KEY,JSON.stringify(S));memOnly=false;return true}catch(e){memOnly=true;toast('Stockage indisponible : exportez vos données',true);return false}}
-function save(){const ok=persist();if(typeof schedule==='function')schedule();return ok}
+function save(){ancFix();const ok=persist();if(typeof schedule==='function')schedule();return ok}
 
 /* ---------- modale / toast ---------- */
 function ask(title,msg,btns,extra){return new Promise(res=>{
@@ -240,7 +240,7 @@ async function phGC(){try{const used=new Set();for(const c of['fuel','maint','do
   for(const k of await PH.keys()){if(used.has(k))continue;const e=await PH.get(k);if(e&&(e.up||Date.now()-(e.t||0)>864e5))await PH.del(k)}}catch(e){}}
 
 /* ---------- véhicules ---------- */
-const findVeh=m=>S.veh.find(v=>key(v.mat)===key(m));
+const findVeh=m=>S.veh.find(v=>key(v.mat)===key(m))||ancDe(m);
 /* marque et modèle : écriture unique (Toyota Hilux), choix dans une liste */
 const MB={Toyota:['Coaster','Hiace','Hilux','Hilux Revo','Fortuner','Land Cruiser','Corolla','Yaris'],Fiat:['Doblo','Tipo','Titano','Ducato','Scudo','500'],Peugeot:['Expert','Partner','Boxer','208','301','2008','3008'],Tata:['Xenon','Xenon XT'],Higer:[],Hyundai:['Elantra','Accent','i10','i20','H1','Tucson'],Renault:['Clio','Symbol','Kangoo','Express','Trafic','Master'],'Citroën':['Berlingo','Jumpy','Jumper','C3'],Isuzu:['D-Max','NPR'],Mitsubishi:['L200','Pajero'],Nissan:['Navara','Patrol'],Ford:['Ranger','Transit'],Volkswagen:['Caddy','Golf','Transporter'],'Mercedes-Benz':['Sprinter','Actros','Vito'],Kia:['Picanto','Rio','K2700'],Chevrolet:['Aveo','Optra'],Dacia:['Logan','Sandero','Duster'],Skoda:['Octavia'],Seat:['Ibiza'],Iveco:['Daily'],Hino:[],MAN:[],DFSK:[],JAC:[],Chery:[],Geely:[],Opel:[],'Land Rover':['Defender'],'Great Wall':['Wingle'],JMC:[],Hafei:[],Suzuki:['Alto','Swift']};
 const MW=new Map();for(const[b,l]of Object.entries(MB))for(const w of[b,...l].flatMap(x=>x.split(' ')))MW.set(key(w),w);
@@ -321,7 +321,7 @@ async function newVehicle(mat,carb){
 }
 function acSetup(inp,box,after){let idx=[];
   const show=()=>{const q=key(inp.value);if(!q){box.hidden=true;return}
-    const all=allMats().filter(m=>key(m).includes(q)&&key(m)!==q).sort((a,b)=>(key(b).startsWith(q)-key(a).startsWith(q))||a.localeCompare(b));
+    const all=allMats().filter(m=>key(m)!==q&&(key(m).includes(q)||((findVeh(m)||{}).anc||[]).some(a=>key(a.m).includes(q)))).sort((a,b)=>(key(b).startsWith(q)-key(a).startsWith(q))||a.localeCompare(b));
     idx=all.slice(0,50);if(!idx.length){box.hidden=true;return}
     box.innerHTML=(all.length>3?`<div class="ah">${all.length} véhicule${all.length>1?'s':''}${all.length>50?' · 50 premiers, précisez la saisie':' · faites défiler'}</div>`:'')+
       idx.map((m,i)=>{const v=findVeh(m),k=kmAct(m);return`<button type="button" tabindex="-1" data-i="${i}">${carS(m)}<b>${pM(m)}</b><small>${esc(modF(v&&v.mod))}${k.km!=null?'<br>'+fmt(k.km)+' km':''}</small></button>`}).join('');
@@ -639,7 +639,7 @@ async function docDialog(d,renew,pm){const isNew=!d||!!renew,ro=!isNew&&!canEdit
     if(a.v==='no'){phDiscard(box);return}
     if(a.v==='del'){phDiscard(box);if((await ask('Supprimer ce document ?',`${d.mat} · ${dLab(d)} · expire le ${fd(d.dexp)}`,[['Supprimer','yes','red'],['Garder','no']])).v!=='yes')return;
       const snap=snapshot();S.docs=S.docs.filter(x=>x.id!==d.id);save();renderAll();toast('Document supprimé',false,()=>restore(snap));return}
-    v={...v,mat:nm(a.ddMat),type:a.ddType,lib:a.ddType==='Autre'?(a.ddLib||'').trim():'',ref:(a.ddRef||'').trim(),org:(a.ddOrg||'').trim(),dem:a.ddDem||'',dexp:a.ddExp||'',cout:pn(a.ddCout),obs:(a.ddObs||'').trim(),ph:phTake(box)};
+    v={...v,mat:cM(a.ddMat),type:a.ddType,lib:a.ddType==='Autre'?(a.ddLib||'').trim():'',ref:(a.ddRef||'').trim(),org:(a.ddOrg||'').trim(),dem:a.ddDem||'',dexp:a.ddExp||'',cout:pn(a.ddCout),obs:(a.ddObs||'').trim(),ph:phTake(box)};
     e=!v.mat?'Saisissez le matricule.':!isMine(v.mat)?"Ce véhicule ne vous est pas affecté.":!v.dexp?"Saisissez la date d'expiration.":v.dem&&v.dem>v.dexp?"La date d'expiration doit être après la date d'émission.":v.cout!=null&&(isNaN(v.cout)||v.cout<0)?'Coût invalide.':v.type==='Autre'&&!v.lib?'Précisez le libellé du document (type « Autre »).':'';
     if(e)continue;
     const snap=snapshot();
@@ -893,9 +893,9 @@ async function scanMat(neuf){if(!navigator.mediaDevices||!navigator.mediaDevices
   const o=document.createElement('div');o.className='scan';o.innerHTML='<video playsinline muted></video><div class="fr pq"></div><div class="sb"><span id="pqS" role="status"></span><div class="kp" id="kmP" hidden><i></i></div><button type="button" id="pqX">Annuler</button>'+(pq&&!lu?'<button type="button" class="pl" id="pqL">Lire la plaque (9 Mo, une seule fois)</button>':'')+'</div>';document.body.appendChild(o);navSoon();
   const vd=o.querySelector('video'),fr=o.querySelector('.fr'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true}),pc=document.createElement('canvas'),px=pc.getContext('2d'),say=t=>{const e=o.querySelector('#pqS');if(e.textContent!==t)e.textContent=t};say(pq&&lu?'Visez le QR ou la plaque d\'immatriculation':'Visez l\'étiquette QR collée sur le véhicule');vd.srcObject=st;try{await vd.play()}catch(e){}
   return new Promise(res=>{let done=false,hold=false,t=0,k=0,t0=0,V=new Map();const end=v=>{if(done)return;done=true;kmPg=null;st.getTracks().forEach(x=>x.stop());o.remove();navSoon();if(kmW)kmFree();res(v)};
-    const know=new Map(allMats().map(m=>[key(m),m]));
+    const know=new Map([...S.veh.flatMap(v=>isMine(v.mat)?(v.anc||[]).map(a=>[key(a.m),v.mat]):[]),...allMats().map(m=>[key(m),m])]);
     const show=(m,x,neu)=>{hold=true;vd.pause();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}const h=x.Y-x.y,a=Math.max(0,x.x-h*.4),b=Math.max(0,x.y-h*.5),w=Math.min(pc.width-a,x.X-x.x+h*.8),g=Math.min(pc.height-b,h*2),c=document.createElement('canvas');c.width=w;c.height=g;c.getContext('2d').drawImage(pc,a,b,w,g,0,0,w,g);
-      const v=findVeh(m),y=neu&&matNear(m),n=document.createElement('div'),yt=y?` Un seul chiffre de différence avec ${esc(y.mat)}${y.mod?' ('+esc(modF(y.mod))+')':''}.`:'';n.className='kr';n.innerHTML=`<b id="pqN" style="font-size:27px">${esc(m)}</b><small${(neuf?!neu||y:neu)?' class="w"':''}>${neuf?(neu?(y?yt+' Vérifiez chaque chiffre.':'Nouveau matricule : comparez avec la plaque'):'Déjà enregistré'+(v&&v.mod?' : '+esc(modF(v.mod)):'')):neu?'Cette plaque n\'est pas dans la liste des véhicules.'+yt+' Vérifiez chaque chiffre.':esc(modF(v&&v.mod)||'Véhicule de la liste')+' · comparez avec la plaque'}</small>${neuf?(neu?'<button type="button" class="go" id="pqO">Utiliser ce matricule</button><button type="button" id="pqR">Reprendre</button>':'<button type="button" class="go" id="pqR">Reprendre</button><button type="button" id="pqA">Annuler</button>'):neu?'<button type="button" class="go" id="pqR">Reprendre</button><button type="button" id="pqO">C\'est un nouveau véhicule</button>':'<button type="button" class="go" id="pqO">Choisir ce véhicule</button><button type="button" id="pqR">Reprendre</button>'}`;
+      const v=findVeh(m),y=neu&&matNear(m),n=document.createElement('div'),yt=y?` Un seul chiffre de différence avec ${esc(y.mat)}${y.mod?' ('+esc(modF(y.mod))+')':''}.`:'';n.className='kr';n.innerHTML=`<b id="pqN" style="font-size:27px">${esc(m)}</b><small${(neuf?!neu||y:neu)?' class="w"':''}>${neuf?(neu?(y?yt+' Vérifiez chaque chiffre.':'Nouveau matricule : comparez avec la plaque'):'Déjà enregistré'+(v&&v.mod?' : '+esc(modF(v.mod)):'')):neu?'Cette plaque n\'est pas dans la liste des véhicules.'+yt+' Vérifiez chaque chiffre.':esc(modF(v&&v.mod)||'Véhicule de la liste')+(v&&v.anc?' · ancien numéro : '+esc(v.anc.map(a=>a.m).join(', ')):'')+' · comparez avec la plaque'}</small>${neuf?(neu?'<button type="button" class="go" id="pqO">Utiliser ce matricule</button><button type="button" id="pqR">Reprendre</button>':'<button type="button" class="go" id="pqR">Reprendre</button><button type="button" id="pqA">Annuler</button>'):neu?'<button type="button" class="go" id="pqR">Reprendre</button><button type="button" id="pqO">C\'est un nouveau véhicule</button>':'<button type="button" class="go" id="pqO">Choisir ce véhicule</button><button type="button" id="pqR">Reprendre</button>'}`;
       n.prepend(c);n.style.cssText='position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))';fr.hidden=true;o.querySelector('.sb').hidden=true;o.appendChild(n);{const O=n.querySelector('#pqO'),A=n.querySelector('#pqA');if(O)O.onclick=()=>end(m);if(A)A.onclick=()=>end(null)}
       n.querySelector('#pqR').onclick=()=>{n.remove();fr.hidden=false;o.querySelector('.sb').hidden=false;vd.play().catch(()=>{});V=new Map();k=0;hold=false;requestAnimationFrame(tick);plate()}};
     const plate=async()=>{t0=performance.now();while(!done&&!hold){if(document.hidden||vd.readyState<2||!vd.videoWidth){await new Promise(r=>setTimeout(r,150));continue}
@@ -994,6 +994,41 @@ async function qrPdf(mats){if(!window.jspdf)throw new Error('Module PDF non char
 async function qrExport(mats){if(!mats.length){toast('Aucun véhicule',true);return}toast('Préparation des étiquettes…');try{const b=await qrPdf(mats);const n=`etiquettes_qr_${mats.length===1?key(mats[0]):'vehicules'}.pdf`;
   if(navigator.canShare){try{const f=new File([b],n,{type:'application/pdf'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(x){if(x&&x.name==='AbortError')return}}download(b,n);toast('Fichier créé : '+n)}catch(e){toast(e.message||'Étiquettes impossibles',true)}}
 
+/* =============== MATRICULE DÉFINITIF : le véhicule change de numéro, tout son dossier suit ===============
+   v.anc = [{m:ancien numéro, d:date du changement}] : l'ancien numéro (étiquette QR, saisie, sauvegarde) mène toujours au véhicule. */
+const isProv=m=>{const k=key(m);return/^\d{5,8}$/.test(k)||/^\d{6}00\d\d$/.test(k)};
+const ancDe=m=>{const k=key(m);return k?S.veh.find(v=>(v.anc||[]).some(a=>key(a.m)===k)):undefined};
+const ancTx=v=>(v&&v.anc||[]).map(a=>`${a.m}${a.d?' (jusqu\'au '+fd(a.d)+')':''}`).join(', ');
+const recN=m=>{const k=key(m),n=c=>S[c].filter(r=>key(r.mat)===k).length;return[n('fuel'),n('maint'),n('docs')]};
+const recT=([f,m,d])=>[`${f} plein${f>1?'s':''}`,`${m} intervention${m>1?'s':''}`,`${d} document${d>1?'s':''}`].join(', ');
+const mdAdm=()=>!user||role==='admin';
+/* opérations encore enregistrées sous un ancien numéro (téléphone hors ligne, sauvegarde) : rattachées au véhicule */
+function ancFix(){const A=new Map();for(const v of S.veh)for(const a of v.anc||[])A.set(key(a.m),v.mat);if(!A.size)return 0;for(const v of S.veh)A.delete(key(v.mat));let n=0;
+  for(const c of['fuel','maint','docs'])for(const r of S[c]){const m=A.get(key(r.mat));if(m&&canEdit(r)){r.mat=m;n++}}return n}
+function matMove(old,neu){const v=findVeh(old),k0=key(old),k1=key(neu),x=S.veh.find(w=>w!==v&&key(w.mat)===k1);
+  for(const c of['fuel','maint','docs'])for(const r of S[c])if(key(r.mat)===k0||key(r.mat)===k1)r.mat=neu;
+  const w={...(v||{mod:'',carb:carbOf(old),int:null})};
+  if(x)for(const[k,y]of Object.entries(x))if(k==='km'?y!=null&&(w.km==null||y>w.km):!['mat','anc','rel','kmDate','by','ts','upd'].includes(k)&&(w[k]==null||w[k]==='')){w[k]=y;if(k==='km')w.kmDate=x.kmDate}
+  w.mat=neu;const s=new Set([k1]);w.anc=[...(v&&v.anc||[]),...(x&&x.anc||[]),{m:old,d:today()}].reverse().filter(a=>!s.has(key(a.m))&&s.add(key(a.m))).reverse();if(!w.anc.length)delete w.anc;
+  S.veh=S.veh.filter(y=>y!==v&&y!==x);S.veh.push(w);
+  for(const o of[S.rqD,rqD])if(o&&o[k0]){o[k1]=o[k0];delete o[k0]}}
+async function profMat(a,b){if(!user||role!=='admin'||!navigator.onLine)return;try{const{data}=await sb.from('profiles').select('id,role,vehicules');for(const u of data||[])if((u.vehicules||[]).includes(a))await sb.from('profiles').update({vehicules:[...new Set(u.vehicules.map(k=>k===a?b:k))]}).eq('id',u.id).select('id')}catch(e){}}
+async function matDialog(m){if(!canWrite()||!mdAdm()){toast('Seul le responsable peut changer un matricule',true);return}const v=findVeh(m);if(v)m=v.mat;let e='',t='';
+  for(;;){const p=ask('Matricule définitif',`${m}${v&&v.mod?' · '+modF(v.mod):''}`,[['Continuer','ok','primary'],['Annuler','no']],`${e?`<p class="err">${esc(e)}</p>`:''}<div class="k_"><div class="fld big"><div class="lb_"><label for="vdMat">Nouveau matricule</label><span>écrire ou scanner</span></div><div class="scw mi_"><input id="vdMat" inputmode="numeric" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ex. 012345-126-16" value="${esc(t)}"><button type="button" class="scanb" data-scan="n" aria-label="Scanner la nouvelle plaque">${IC6(I6.sc||'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',27)}</button></div><div id="vdMatH" class="hint" role="status"></div></div></div><p class="sub">Tout le dossier passe au nouveau numéro : pleins, entretien, pannes, documents, chauffeurs. L'ancien numéro reste noté et l'étiquette QR déjà collée fonctionne toujours.</p>`);
+    const a=await p;if(a.v!=='ok')return;t=nm(a.vdMat);const k=key(t);
+    const n=/^\d{11}$/.test(k)?`${k.slice(0,6)}-${k.slice(6,9)}-${k.slice(9)}`:/^\d{6}00\d\d$/.test(k)?`${k.slice(0,6)}-00-${k.slice(8)}`:t;
+    const an=ancDe(n);e=!k?'Saisissez le nouveau matricule.':k===key(m)?'C\'est déjà le matricule de ce véhicule.':k.length<5||k.length>14||!/\d{4}/.test(k)?'Matricule incorrect : vérifiez.':an&&an!==v?`Ce numéro est l'ancien matricule de ${an.mat}.`:'';if(e)continue;
+    const x=S.veh.find(w=>key(w.mat)===k);if(x&&x.mod&&v&&v.mod&&modF(x.mod)!==modF(v.mod)){e=`${x.mat} est déjà un autre véhicule : ${modF(x.mod)}.`;continue}
+    const r0=recN(m),r1=recN(n),au=r1.some(Boolean)||x,w=[];
+    if(!/^\d{11}$/.test(k))w.push('Ce numéro n\'a pas la forme habituelle (6 chiffres, 3 chiffres, 2 chiffres).');
+    if(au)w.push(`${n} existe déjà dans l'application (${recT(r1)}) : les deux dossiers seront réunis et ne pourront plus être séparés.`);
+    const c=await ask('Confirmer le changement',`${m}  →  ${n}\n${v&&v.mod?modF(v.mod)+'\n':''}${recT(r0)} passent au nouveau matricule.${w.length?'\n\nAttention : '+w.join('\n'):''}`,[[au?'Réunir les deux dossiers':'Changer le matricule','ok',au?'red':'primary'],['Corriger le numéro','re'],['Annuler','no']]);
+    if(c.v==='re')continue;if(c.v!=='ok')return;
+    const sn=snapshot(),vc=vhCur;matMove(m,n);if(vhCur&&key(vhCur)===key(m))vhCur=n;for(const f of[FF.mat,MF.mat])if(key(f.value)===key(m))f.value=n;save();loadSet();renderAll();if(cur==='veh')vhShow();scrollTo(0,0);profMat(key(m),k);
+    okFx('Matricule changé',n);toast(`${m} → ${n}`,false,()=>{vhCur=vc;restore(sn);loadSet();if(cur==='veh')vhShow();profMat(k,key(m))});return}}
+const mdCard=(m,v)=>!canWrite()||!mdAdm()||!isProv(m)?'':`<div class="k_" style="margin-top:14px"><b style="font-size:16.5px">Numéro provisoire</b><p class="sub" style="margin:4px 0 12px">Quand la plaque définitive arrive, changez le numéro ici : tout l'historique est conservé.</p><button type="button" class="primary" data-va="mat">Matricule définitif</button></div>`;
+const mdBtn=m=>!canWrite()||!mdAdm()||isProv(m)?'':`<button type="button" class="gh_" data-va="mat" style="margin-top:11px">Changer le matricule</button>`;
+document.addEventListener('change',e=>{const i=e.target;if(!['fMat','mMat','pnMat','ddMat'].includes(i.id))return;const v=!S.veh.some(x=>key(x.mat)===key(i.value))&&ancDe(i.value);if(!v)return;toast(`${nm(i.value)} s'appelle maintenant ${v.mat}`);i.value=v.mat;i.dispatchEvent(new Event('input',{bubbles:true}))},true);
 /* =============== FICHE VÉHICULE =============== */
 let vhCur=null,vhPrev='home';
 const ICPR='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>';
@@ -1001,7 +1036,7 @@ const ICV='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="c
 function openVeh(m){if(cur!=='veh')vhPrev=cur;vhQr=false;vhCur=m||null;go('veh')}
 /* =============== FICHE APRÈS SCAN : toujours lue dans les données à jour =============== */
 let vhQr=false;
-function openScan(m){const x=allMats().find(y=>key(y)===key(m));if(cur!=='veh')vhPrev=cur;vhQr=true;vhCur=x||nm(m);go('veh');schedule(0)}
+function openScan(m){const x=allMats().find(y=>key(y)===key(m));if(cur!=='veh')vhPrev=cur;vhQr=true;vhCur=x||(ancDe(m)||{}).mat||nm(m);go('veh');schedule(0)}
 function scStat(){const e=$('#scSt');if(!e)return;const d=lastOk,t=d?(iso(d)===today()?'':fd(iso(d))+' ')+pad(d.getHours())+':'+pad(d.getMinutes()):'';
   const c=!user?'off':syncing?'run':!navigator.onLine||lastErr?'off':'ok';e.className='scs '+c;
   e.innerHTML='<i></i><span>'+(c==='run'?'Mise à jour…':c==='ok'?'Données à jour'+(t?' · '+t:''):(!user?'Non connecté':navigator.onLine?'Mise à jour impossible':'Hors ligne')+(t?' · données du '+t:' · dernières données de ce téléphone'))+'</span>'}
@@ -1012,7 +1047,7 @@ function scRender(){const m=vhCur,b0=`<button type="button" class="back" id="vhB
   const v=findVeh(m),st=state(m),ka=st.ka,pc=panCur(m),docs=[...docCur().values()].filter(d=>key(d.mat)===key(m)).map(d=>({d,lvl:dLvl(d),n:daysTo(d.dexp)})).sort((a,b)=>(a.n??1e9)-(b.n??1e9));
   const lf=lastF(m),lm=recsM(m).filter(r=>r.type!=='Panne').pop(),wd=docs.filter(x=>x.lvl>0),tags=[pc?'<span class="st l4">En panne</span>':'',st.lvl?`<span class="st l${st.lvl}">Vidange : ${esc(st.why.toLowerCase())}</span>`:'',...wd.map(x=>`<span class="st l${x.lvl}">${esc(dLab(x.d))} : ${DST[x.lvl].toLowerCase()}</span>`)].filter(Boolean);
   if(!tags.length)tags.push('<span class="st l0" style="background:#d8f5e3;color:#0c5c34">Rien à signaler</span>');
-  box.innerHTML=`${b0}<div class="cen_">${pM(m)}<small>${esc([modF(v&&v.mod),carbOf(m),v&&v.cap?fmt(v.cap)+' L':''].filter(Boolean).join(' · ')||'Fiche à compléter')}</small></div><div class="sct" style="margin-top:12px">${tags.join('')}</div>
+  box.innerHTML=`${b0}<div class="cen_">${pM(m)}<small>${esc([modF(v&&v.mod),carbOf(m),v&&v.cap?fmt(v.cap)+' L':''].filter(Boolean).join(' · ')||'Fiche à compléter')}</small>${v&&v.anc?`<small>Ancien matricule : ${esc(ancTx(v))}</small>`:''}</div><div class="sct" style="margin-top:12px">${tags.join('')}</div>
    <div class="st3_" style="grid-template-columns:1fr 1fr"><div><b>${ka.km!=null?fmt(ka.km):'—'}</b><small>km${ka.date?' au '+fd(ka.date).slice(0,5):''}</small></div><div><b>${st.rest==null?'—':st.rest<0?'−'+fmt(-st.rest):fmt(st.rest)}</b><small>${st.rest!=null&&st.rest<0?'km de dépassement vidange':'km avant vidange'}</small></div></div>
   <p class="scs" id="scSt" aria-live="polite"></p>
   ${canWrite()?`<div class="f4_"><button type="button" data-va="f">${IC6(I6.fu,22)}Plein</button><button type="button" data-va="v">${IC6(I6.dr,22)}Vidange</button><button type="button" data-newpan="${esc(m)}">${IC6(I6.al,22)}Panne</button><button type="button" data-va="d">${IC6(I6.dc,22)}Document</button></div>`:''}
@@ -1043,11 +1078,11 @@ async function vhRender(){const m=vhCur,D=vhData(m),v=D.v,cs=D.cs;
   const mx=Math.max(1,...D.mo.map(x=>x.f+x.m)),iv=cs.iv.slice(-8),cm=Math.max(1,...iv.map(x=>x.c),cs.ref||0)*1.15;
   const hist=[...D.f.map(r=>({r,k:r.date+' '+(r.heure||'')+' '+(r.ts||0),f:1})),...D.mt.map(r=>({r,k:r.date+' 99:99 '+(r.ts||0),f:0}))].sort((a,b)=>b.k.localeCompare(a.k)).slice(0,25);
   $('#vhD').innerHTML=`<button type="button" class="back" id="vhBack">${IC6(I6.l,20)}${myMats&&myMats.size===1?'Retour':vhPrev==='home'?'Véhicules':'Véhicules'}</button>
-  <div class="cen_">${pM(m)}${v&&v.mod?'':'<small>Fiche à compléter</small>'}</div>
+  <div class="cen_">${pM(m)}${v&&v.mod?'':'<small>Fiche à compléter</small>'}${v&&v.anc?`<small>Ancien matricule : ${esc(ancTx(v))}</small>`:''}</div>
   <div class="st3_"><div><b>${D.ka.km!=null?fmt(D.ka.km):'—'}</b><small>km</small></div><div><b>${cs.avg!=null?fmt(cs.avg,1):'—'}</b><small>L/100 km</small></div><div><b>${D.f.length}</b><small>plein${D.f.length>1?'s':''}</small></div></div>
   <div class="f4_"><button type="button" data-va="a4">${IC6(I6.pd,22)}PDF A4</button><button type="button" data-va="q">${IC6(I6.qr,22)}QR</button><button type="button" data-va="p">${IC6(I6.hi,22)}Historique</button><button type="button" data-va="e">${IC6(I6.ed,22)}Modifier</button></div>
   <div class="f4_" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-va="f">${IC6(I6.fu,22)}Plein</button><button type="button" data-va="m">${IC6(I6.wr,22)}Entretien</button><button type="button" data-va="d">${IC6(I6.dc,22)}Document</button></div>
-  ${panCur(m)?`<h2>Panne en cours</h2>${pBig(panCur(m))}`:''}
+  ${mdCard(m,v)}${panCur(m)?`<h2>Panne en cours</h2>${pBig(panCur(m))}`:''}
   <h2>Prochaine vidange</h2>${vdCard(m,D.st,v)}
   <h2>Équipe 28/28</h2>${teamCard(v||{mat:m},true)}
   <h2>Documents</h2>${D.docs.length?`<div class="k_ l_">${D.docs.map(x=>dRow(x,true)).join('')}</div>`:'<div class="k_"><p class="mu_" style="margin:0">Aucun document pour ce véhicule.</p></div>'}
@@ -1058,7 +1093,7 @@ async function vhRender(){const m=vhCur,D=vhData(m),v=D.v,cs=D.cs;
   <h2>Dépenses par mois<span>${fmt(D.tot12)} DA en 12 mois${cs.cpk!=null?' · '+fmt(cs.cpk,1)+' DA/km':''}</span></h2><div class="card">${D.mo.map(x=>`<div class="mrow"><span>${mLab(x.k)}</span><div class="bb"><i style="width:${(x.f/mx*100).toFixed(1)}%"></i><u style="width:${(x.m/mx*100).toFixed(1)}%"></u></div><span>${x.f+x.m?fmt(x.f+x.m):'—'}</span></div>`).join('')}
    <div class="lg"><span><i style="background:var(--fuelB)"></i>Carburant ${fmt(sum(D.mo,x=>x.f))} DA</span><span><i style="background:var(--grnB)"></i>Entretien ${fmt(sum(D.mo,x=>x.m))} DA</span></div></div>
   <h2>Huile et réservoir<span>${esc(carbOf(m))}${v&&v.cap?' · '+fmt(v.cap)+' L':''}</span></h2>${refCard(m)}
-  <h2>Étiquette QR</h2><div class="card"><div class="qrb"><div id="vhQr"></div><div><b>Collez cette étiquette sur le véhicule</b><p class="sub" style="margin:4px 0 10px">Scannez-la depuis l'accueil ou avec l'appareil photo : la fiche à jour s'affiche. L'étiquette ne change jamais.</p><button class="btn" type="button" data-va="q">Imprimer l'étiquette (PDF)</button></div></div></div>
+  <h2>Étiquette QR</h2><div class="card"><div class="qrb"><div id="vhQr"></div><div><b>Collez cette étiquette sur le véhicule</b><p class="sub" style="margin:4px 0 10px">Scannez-la depuis l'accueil ou avec l'appareil photo : la fiche à jour s'affiche. L'étiquette ne change jamais.</p><button class="btn" type="button" data-va="q">Imprimer l'étiquette (PDF)</button></div></div></div>${mdBtn(m)}
   <h2>Historique <span>${D.f.length} plein${D.f.length>1?'s':''} · ${D.mt.length} intervention${D.mt.length>1?'s':''}</span></h2><div class="k_ l_">${hist.length?hist.map(x=>x.f?hrF(x.r,1):hrM(x.r,1)).join(''):'<p class="mu_" style="text-align:center;padding:12px 0">Aucune activité.</p>'}</div>`;
   try{const q=await qrOf(m);const el=$('#vhQr');if(el&&vhCur===m)el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){const el=$('#vhQr');if(el)el.innerHTML='<p class="sub">QR disponible en ligne</p>'}}
 function vhShow(){navSoon();const one=myMats&&myMats.size===1&&!vhCur?allMats()[0]:null;if(one)vhCur=one;$('#vhL').hidden=!!vhCur;$('#vhD').hidden=!vhCur;scn();if(vhCur)vhQr?scRender():vhRender();else vhList()}
@@ -1071,7 +1106,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-vh]'
   else if(k==='v'){mReset();go('maint');mShow('saisie');mSetTyp('Vidange');MF.mat.value=m;mPrefill();mHints();MF.km.focus()}
   else if(k==='full')openVeh(m);
   else if(k==='d')docDialog(null,false,m);
-  else if(k==='q')qrExport([m]);
+  else if(k==='q')qrExport([m]);else if(k==='mat')matDialog(m);
   else if(k==='a4'){if(b.disabled)return;b.disabled=true;try{await share(await makeA4(m),`fiche_vehicule_${key(m)}_${today().replace(/-/g,'')}.pdf`)}catch(x){toast(x.message||'PDF impossible',true)}b.disabled=false}
   else if(k==='e'){let v=findVeh(m);if(!v){v={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(v)}vehDialog(v)}
   else if(k==='p'){try{const bl=makeFiche(m),n=`fiche_${key(m)}_${today().replace(/-/g,'')}.pdf`;share(bl,n)}catch(x){toast(x.message||'PDF impossible',true)}}});
@@ -1551,7 +1586,7 @@ async function pull(){let all=[],from=0;
   persist();return setChanged}
 async function syncNow(){if(!user||!sb)return;if(syncing){again=true;return}if(!navigator.onLine){setPill();return}
   syncing=true;setPill();
-  try{const sc=await pull();pulledOnce=true;await flush();renderAll();await phUpload();lastErr='';lastOk=new Date();try{localStorage.setItem('fleetMobile.lok',+lastOk)}catch(e){}
+  try{const sc=await pull();pulledOnce=true;ancFix();await flush();renderAll();await phUpload();lastErr='';lastOk=new Date();try{localStorage.setItem('fleetMobile.lok',+lastOk)}catch(e){}
     if(sc){fillSel();mRenderTypes();mRenderHuis();mSetTyp(S.set.types.includes(mTyp)?mTyp:'Vidange')}
     renderAll();if(!$('#v-set').hidden)loadSet();if(!fId&&!FF.mat.value)FF.sta.value=S.set.sta||'';
     if(myMats&&myMats.size===1){const m0=allMats()[0];if(m0&&!fId&&!FF.km.value&&FF.mat.value!==m0){FF.mat.value=m0;fHints()}if(m0&&!mId&&!MF.km.value&&MF.mat.value!==m0){MF.mat.value=m0;mPrefill();mHints()}}
@@ -1587,7 +1622,7 @@ const TK={mf:'Plein',mm:'Entretien',mv:'Véhicule',md:'Document',mk:'Stock'};
 const trLab=(k,d)=>k==='mf'?`${d.mat} · ${d.mnt!=null?fmt(d.mnt)+' DA · ':''}${d.km!=null?fmt(d.km)+' km · ':''}${fd(d.date)}`:k==='mm'?`${d.mat} · ${mLabT(d)} · ${fd(d.date)}`:k==='md'?`${d.mat} · ${dLab(d)}${d.dexp?' · expire le '+fd(d.dexp):''}`:k==='mv'?`${d.mat} · ${modF(d.mod)}`:d.t==='a'?d.nom:`${d.inv?'Inventaire':'Mouvement'} · ${fmt(d.q,1)} · ${fd(d.date)}`;
 async function trashDialog(){if(!user||!navigator.onLine){toast('Connexion Internet nécessaire',true);return}if(pending())await syncNow();
   const{data,error}=await sb.from('trash').select('kind,id,data,deleted_at,deleted_email').order('deleted_at',{ascending:false}).limit(300);if(error){toast('Corbeille indisponible : '+error.message,true);return}
-  const l=(data||[]).filter(r=>KC[r.kind]&&Date.now()-Date.parse(r.deleted_at)<30*864e5&&!S[KC[r.kind]].some(x=>rid(r.kind,x)===r.id));
+  const l=(data||[]).filter(r=>KC[r.kind]&&Date.now()-Date.parse(r.deleted_at)<30*864e5&&!S[KC[r.kind]].some(x=>rid(r.kind,x)===r.id)&&!(r.kind==='mv'&&ancDe(r.id)));
   const nmE=e=>{const u=usrs.find(x=>x.email===e);return u&&u.nom||e||'inconnu'};
   const p=ask('Corbeille',l.length?`${l.length} élément${l.length>1?'s':''} supprimé${l.length>1?'s':''} depuis 30 jours. Ensuite, ils disparaissent définitivement.`:'La corbeille est vide.',[['Fermer','no','primary']],l.map((r,i)=>{const d=new Date(r.deleted_at);return`<div class="vrow"><span><b>${TK[r.kind]}</b><small><bdi>${esc(trLab(r.kind,r.data))}</bdi><br>Supprimé le ${fd(iso(d))} à ${pad(d.getHours())}:${pad(d.getMinutes())} par ${esc(nmE(r.deleted_email))}</small></span><button class="sg" type="button" data-tr="${i}" style="min-height:44px">Restaurer</button></div>`}).join('')+'<div style="height:14px"></div>');
   $('#mdX').onclick=e=>{const b=e.target.closest('[data-tr]');if(!b)return;const r=l[+b.dataset.tr],c=S[KC[r.kind]];if(!canWrite()||(r.kind==='mk'&&!skAdm())){toast('Seul le responsable peut restaurer cet élément',true);return}
@@ -1762,7 +1797,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v6.4 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v6.5 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -1775,7 +1810,7 @@ function renderSpark(){const J=['D','L','M','M','J','V','S'],d=new Date(),days=[
 /* le tiret reste dans le texte (copie, lecteurs d'écran) mais ne s'affiche pas */
 const pM=m=>{const t=nm(m),x=/^(\d{4,6})[-\s](\d{2,3})[-\s](\d{2})$/.exec(t);return x?`<span class="pl"><span>${x[1]}</span><s>-</s><var>${x[2]}</var><s>-</s><var>${x[3]}</var></span>`:`<span class="pl"><span>${esc(m)}</span></span>`};
 /* matricule tapé sans tirets : on reprend celui de la liste, sinon 6-3-2 */
-const cM=t=>{const k=key(t),x=k&&allMats().find(m=>key(m)===k);return x||(/^\d{11}$/.test(k)?`${k.slice(0,6)}-${k.slice(6,9)}-${k.slice(9)}`:nm(t))};
+const cM=t=>{const k=key(t),x=k&&(allMats().find(m=>key(m)===k)||(ancDe(k)||{}).mat);return x||(/^\d{11}$/.test(k)?`${k.slice(0,6)}-${k.slice(6,9)}-${k.slice(9)}`:nm(t))};
 const CARW=(x,r)=>`<circle cx="${x}" cy="87" r="${r+3.5}" fill="#171420"/><g class="w_"><circle cx="${x}" cy="87" r="${r}" fill="#24212e"/><circle cx="${x}" cy="87" r="${(r*.62).toFixed(1)}" fill="#c9ccd6" stroke="#8b8fa0" stroke-width="1.2"/>${[0,60,120,180,240,300].map(a=>`<path d="M${x} ${(87-r*.2).toFixed(1)}V${(87-r*.52).toFixed(1)}" stroke="#6d7183" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a} ${x} 87)"/>`).join('')}<circle cx="${x}" cy="87" r="2.2" fill="#6d7183"/></g>`;
 const HD='stroke="#7f8394" stroke-width="2.6" stroke-linecap="round"',LG='stroke="#a9adbb" stroke-width="1.3"';
 /* dessins originaux, vus de profil */
@@ -2027,7 +2062,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-skz]
   const a=await ask(x.a.nom,`${!x.b?'Inventaire à faire':x.lvl===2?(x.q<0?'Quantité à vérifier':'Épuisé'):x.lvl?'Stock bas':'Stock suffisant'} : ${fmt(x.q,x.q%1?1:0)} ${x.a.u}${x.a.min!=null?'\nMinimum : '+fmt(x.a.min)+' '+x.a.u:''}\nUtilisé en 30 jours : ${fmt(c,c%1?1:0)} ${x.a.u}`,[...(canWrite()?[['Entrée','in','primary']]:[]),...(skAdm()?[['Inventaire','inv']]:[]),['Mouvements et réglages','det'],['Fermer','no']]);
   if(a.v==='in')skMv(x.a.id);else if(a.v==='inv')skMv(x.a.id,true);else if(a.v==='det')skDet(x.a.id)});
 /* =============== VÉHICULES, ÉQUIPES =============== */
-function vhLs_(q){mfN('v');const ms=allMats().filter(m=>mfOk('v',m)).sort((a,b)=>a.localeCompare(b)),l=ms.filter(m=>{if(!q)return true;const v=findVeh(m);return key(m).includes(q)||key(v&&v.mod||'').includes(q)||key(v&&v.cond||'').includes(q)}),dl=new Map(docAlerts().filter(x=>x.lvl>=3).map(x=>[key(x.d.mat),x]));
+function vhLs_(q){mfN('v');const ms=allMats().filter(m=>mfOk('v',m)).sort((a,b)=>a.localeCompare(b)),l=ms.filter(m=>{if(!q)return true;const v=findVeh(m);return key(m).includes(q)||(v&&v.anc||[]).some(a=>key(a.m).includes(q))||key(v&&v.mod||'').includes(q)||key(v&&v.cond||'').includes(q)}),dl=new Map(docAlerts().filter(x=>x.lvl>=3).map(x=>[key(x.d.mat),x]));
   $('#vhLs').textContent='';$('#vhList').innerHTML=l.length?`<li><h2 class="f_">Fiches<span>${l.length}</span></h2><div class="k_ l_">${l.map(m=>{const v=findVeh(m),k=kmAct(m),st=state(m),cs=vStat(m),d=dl.get(key(m)),pn=panCur(m),T=(t,r)=>`<span style="background:var(--${r?'red':'warn'}S);color:var(--${r?'red':'warn'})">${t}</span>`,tg=(pn?T('En panne',1):'')+(st.lvl?T('Vidange',st.lvl>=3):'')+(d?T(esc(dLab(d.d)),1):'')+(cs.lvl?T('Conso',cs.lvl>1):'');
     return`<div class="q_"><button type="button" class="q1 it v" data-vh="${esc(m)}">${carS(m)}<div><div class="a_">${pM(m)}</div><small>${esc(modF(v&&v.mod)||'Fiche à compléter')}${k.km!=null?' · '+fmt(k.km)+' km':''}</small>${tg?`<div class="tgs" style="margin-top:7px">${tg}</div>`:''}</div></button></div>`}).join('')}</div></li>`:'<li class="empty">Aucun véhicule ne correspond.</li>'}
 const eqS={};
