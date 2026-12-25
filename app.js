@@ -882,7 +882,7 @@ const qrUrl=m=>location.origin+location.pathname+'?v='+encodeURIComponent(m);
 async function qrOf(m){const q=(await loadLib('qrcode.js','qrcode'))(0,'M');q.addData(qrUrl(m));q.make();return q}
 function matFromQR(t){t=String(t||'').trim();try{const u=new URL(t);const v=u.searchParams.get('v');if(v)return nm(v)}catch(e){}return t.length<=30?nm(t):''}
 /* véhicule connu dont le matricule ne diffère que d'un chiffre */
-const matNear=m=>{const k=key(m);return k.length<8?null:S.veh.find(v=>{const q=key(v.mat);if(q===k||q.length!==k.length)return false;let d=0;for(let i=0;i<k.length&&d<2;i++)if(k[i]!==q[i])d++;return d===1})};
+const matNear=m=>{const k=key(m);return k.length<6?null:S.veh.find(v=>{const q=key(v.mat);if(q===k||q.length!==k.length)return false;let d=0;for(let i=0;i<k.length&&d<2;i++)if(k[i]!==q[i])d++;return d===1})};
 document.addEventListener('input',e=>{if(e.target.id!=='vdMat')return;const m=nm(e.target.value),v=m&&findVeh(m),n=!v&&m&&matNear(m);
   hint('#vdMatH',v?`Déjà enregistré${v.mod?' : '+modF(v.mod):''}`:n?`Un seul chiffre de différence avec ${n.mat}${n.mod?' ('+modF(n.mod)+')':''} : vérifiez`:'',v?'bad':n?'warn':'')});
 async function scanMat(neuf){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Caméra indisponible sur ce navigateur',true);return null}kmLu().then(l=>l&&kmAsk({t:'i'}).then(()=>{if(!kmQ.size&&!document.querySelector('.scan'))kmFree()}));
@@ -902,9 +902,9 @@ async function scanMat(neuf){if(!navigator.mediaDevices||!navigator.mediaDevices
         const a=vd.getBoundingClientRect(),f=fr.getBoundingClientRect(),z=Math.max(a.width/vd.videoWidth,a.height/vd.videoHeight),ox=a.left+(a.width-vd.videoWidth*z)/2,oy=a.top+(a.height-vd.videoHeight*z)/2,mx=f.width*.06,my=f.height*.06,x0=Math.max(0,(f.left-mx-ox)/z),y0=Math.max(0,(f.top-my-oy)/z),sw=Math.min(vd.videoWidth-x0,(f.width+2*mx)/z),sh=Math.min(vd.videoHeight-y0,(f.height+2*my)/z),q=Math.min(1,960/sw);
         pc.width=Math.round(sw*q);pc.height=Math.round(sh*q);px.imageSmoothingQuality='high';px.drawImage(vd,x0,y0,sw,sh,0,0,pc.width,pc.height);const bm=await createImageBitmap(pc),[ex,gr,side]=[[.35,1,384],[.35,0,384],[.35,1,640],[.7,0,384]][k++%4],d=await kmAsk({bm,side,px:ex,gr,pl:1},[bm]);if(done||hold)return;
         if(d.err){if(k>4)return;continue}
-        const r=pqPick(d.l,know);if(!r){if(performance.now()-t0>6e3)say('Approchez-vous : la plaque doit remplir la largeur du cadre');continue}const c=(V.get(r.k)||0)+1;V.set(r.k,c);const riv=Math.max(0,...[...V].filter(([x])=>x!==r.k&&(!r.m||know.has(x))).map(([,c])=>c));
-        if(r.m?(c>=2||r.x.c>.9&&r.x.mi>.6&&r.x.n===r.k.length&&(r.x.mi>.97||!matNear(r.m)))&&c>riv:c>=4&&c>riv+1){show(r.m||r.k.slice(0,6)+'-'+r.k.slice(6,9)+'-'+r.k.slice(9),r.x,!r.m);return}
-        say('Lecture : '+(r.m||r.k.slice(0,6)+'-'+r.k.slice(6,9)+'-'+r.k.slice(9))+' … ne bougez pas')}};
+        const r=pqPick(d.l,know,pc.width);if(!r){if(performance.now()-t0>6e3)say('Approchez-vous : la plaque doit remplir la largeur du cadre');continue}const c=(V.get(r.k)||0)+1;V.set(r.k,c);const riv=Math.max(0,...[...V].filter(([x])=>x!==r.k&&(!r.m||know.has(x))).map(([,c])=>c));
+        if(r.m?(c>=2||r.x.c>.9&&r.x.mi>.6&&r.x.n===r.k.length&&(r.x.mi>.97||r.k.length>9&&!matNear(r.m)))&&c>riv:c>=(r.p?6:4)&&c>riv+1){show(r.m||pqF(r.k),r.x,!r.m);return}
+        say('Lecture : '+(r.m||pqF(r.k))+' … ne bougez pas')}};
     const go=()=>{const b=o.querySelector('#pqL');if(b)b.remove();kmPg=v=>{const e=o.querySelector('#kmP');e.hidden=v>=1;e.firstChild.style.width=(v*100).toFixed(0)+'%';if(!lu)say(v>=1?'Démarrage de la lecture…':'Téléchargement : '+(v*100).toFixed(0)+' % · le QR fonctionne déjà')};
       kmAsk({t:'i'}).then(d=>{if(done)return;o.querySelector('#kmP').hidden=true;if(d.err){kmW&&kmW.terminate();kmW=null;say(navigator.onLine?'Lecture de la plaque impossible : visez le QR':'Connexion internet nécessaire pour la plaque : visez le QR');return}say('Visez le QR ou la plaque d\'immatriculation');plate()})};
     o.querySelector('#pqX').onclick=()=>end(null);if(pq&&lu)go();else if(pq)o.querySelector('#pqL').onclick=go;
@@ -913,11 +913,19 @@ async function scanMat(neuf){if(!navigator.mediaDevices||!navigator.mediaDevices
         else{const k=Math.min(1,640/Math.max(vd.videoWidth,vd.videoHeight));cv.width=Math.round(vd.videoWidth*k);cv.height=Math.round(vd.videoHeight*k);cx.drawImage(vd,0,0,cv.width,cv.height);const c=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height,{inversionAttempts:'dontInvert'});if(c)txt=c.data}
         if(txt&&!hold){const m=matFromQR(txt);if(m){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}end(m);return}}}catch(e){}}
       requestAnimationFrame(tick)};requestAnimationFrame(tick)})}
-/* plaque algérienne : 6 chiffres, 3 chiffres (type + année), 2 chiffres (wilaya). know = véhicules connus ; correspondance exacte uniquement, jamais « le plus proche » */
-function pqPick(l,know){const L=l.map(x=>({...x,s:x.s.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1')})),A=[...L];
+/* plaque algérienne : 6 chiffres, 3 chiffres (type + année), 2 chiffres (wilaya) ; véhicule neuf : numéro provisoire de 6 ou 7 chiffres. know = véhicules connus ; correspondance exacte uniquement, jamais « le plus proche » */
+const pqF=k=>k.length===11?k.slice(0,6)+'-'+k.slice(6,9)+'-'+k.slice(9):k.length===10?k.slice(0,6)+'-'+k.slice(6,8)+'-'+k.slice(8):k;
+function pqPick(l,know,W){const L=l.map(x=>({...x,s:x.s.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1')})),A=[...L];
   for(const a of L){let g=[a];for(const b of L)if(b!==a&&b.x>a.x&&Math.abs((a.y+a.Y-b.y-b.Y)/2)<(a.Y-a.y)*.6&&(b.Y-b.y)/(a.Y-a.y)>.6&&(b.Y-b.y)/(a.Y-a.y)<1.6)g.push(b);if(g.length>1){g.sort((p,q)=>p.x-q.x);A.push({s:g.map(z=>z.s).join(' '),c:Math.min(...g.map(z=>z.c)),mi:Math.min(...g.map(z=>z.mi)),x:a.x,y:Math.min(...g.map(z=>z.y)),X:Math.max(...g.map(z=>z.X)),Y:Math.max(...g.map(z=>z.Y))})}}
   let neu=null;for(const x of A){const d=x.s.replace(/\D/g,'');if(d.length<10||d.length>14)continue;for(const[k,m]of know)if(k.length>=10&&(d===k||d.length>k.length&&d.includes(k)))return{k,m,x:{...x,n:d.length}};
-    if(!neu&&d.length===11&&x.c>.8&&!/[A-Za-z:%°]/.test(x.s)&&d[6]!=='0'&&+d.slice(9)>=1&&+d.slice(9)<=69)neu={k:d,m:null,x}}
+    if(!neu&&(d.length===11&&d[6]!=='0'||d.length===10&&d.slice(6,8)==='00')&&x.c>.8&&!/[A-Za-z:%°]/.test(x.s)&&+d.slice(-2)>=1&&+d.slice(-2)<=69)neu={k:d,m:null,x}}
+  const D=A.map(x=>x.s.replace(/\D/g,'')),court=[];for(const[k,m]of know)if(/^\d{5,8}$/.test(k))court.push([k,m]);
+  /* provisoire connu : le numéro entier, seul ou suivi de 00 + wilaya, jamais le début d'une plaque à 11 chiffres */
+  for(const[k,m]of court){if(D.some(d=>d.length>10&&d.includes(k)))continue;const i=A.findIndex((x,i)=>D[i]===k||D[i].length===k.length+4&&D[i].startsWith(k+'00')||D[i].length<=k.length+4&&D[i].slice(k.length,k.length+2)==='00'&&x.s.split(/\D+/).includes(k));if(i>=0)return{k,m,x:{...A[i],n:D[i]===k?k.length:99}}}
+  if(neu)return neu;
+  /* provisoire inconnu : un seul nombre net de 6 ou 7 chiffres, bien dans le cadre, sans autre nombre à côté */
+  for(const x of L){const d=x.s.trim(),h=x.Y-x.y,w=x.X-x.x;if(!/^\d{6,7}$/.test(d)||x.c<.9||(x.mi??1)<.6||w/h<1.8||w/h>7||W&&(x.x<h*.5||x.X>W-h*.5||w<W*.2))continue;
+    if(L.some(b=>b!==x&&/\d.*\d/.test(b.s)&&b.Y-b.y>h*.45))continue;return{k:d,m:null,x,p:1}}
   return neu}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-scan]');if(!b)return;const q=b.dataset.scan,T=$('#toast');T.style.zIndex=$('#modal').hidden?'':46;setTimeout(()=>T.style.zIndex='',4500);const m=await scanMat(q==='n');if(!m)return;
   if(q==='n'||q==='p'){const i=$(q==='n'?'#vdMat':'#pnMat');if(i){i.value=m;i.dispatchEvent(new Event('input',{bubbles:true}))}return}
@@ -1754,7 +1762,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v6.3 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v6.4 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
