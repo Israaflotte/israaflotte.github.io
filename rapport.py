@@ -66,7 +66,7 @@ def oper(r): return r['op'] if r.get('type') == 'Autre' and r.get('op') else ('P
 ordre = lambda r: (r.get('date') or '', r.get('heure') or '99', r.get('ts') or 0)
 def modele(t): return ' '.join(w.upper() if re.search(r'\d', w) else w[:1].upper() + w[1:].lower() for w in str(t or '').split())
 
-ETAPES = [[], ['fh'], ['fc', 'fa']]; FILTRE = {'fh': 'filtre à huile', 'fc': 'filtre à carburant', 'fa': 'filtre à air'}; PREP = 1500
+ETAPES = [[], ['fh'], ['fc', 'fa'], ['fh']]; FILTRE = {'fh': 'filtre à huile', 'fc': 'filtre à carburant', 'fa': 'filtre à air'}; PREP = 1500
 class Parc:
     def __init__(s, o, avant=None):
         """avant=(ts_ms, date) : etat connu a ce moment-la"""
@@ -109,7 +109,7 @@ class Parc:
         if num(v.get('km')): l.append(F(v['km']))
         return max(l) if l else None
     def filtres(s, k):
-        """regle des filtres : vidange simple, puis + filtre a huile, puis + filtres carburant et air, puis simple... (meme calcul que l'application)"""
+        """regle des filtres : vidange simple, puis + filtre a huile, puis + filtres carburant et air, puis + filtre a huile, puis simple... (meme calcul que l'application)"""
         l = sorted((r for r in s.mm if key(r.get('mat')) == k and not ispan(r)), key=lambda r: (r['date'], round(F(r.get('km'))), r.get('ts') or 0))
         vd = {r['date'] for r in l if isvid(r)}; o = (s.veh.get(k) or {}).get('pol'); fait = not o; n, f = None, []
         for r in l:
@@ -119,15 +119,15 @@ class Parc:
             if isvid(r):
                 if 'fc' in d or 'fa' in d:
                     mq = [x for x in ('fc', 'fa') if x not in d]
-                    n, f = (2, mq) if mq else (1, ['fh']) if n == 1 and 'fh' not in d else (0, [])
+                    n, f = (2, mq) if mq else (3, ['fh'])
                 elif n == 2: pass
-                elif 'fh' in d: n, f = 2, ['fc', 'fa']
-                else: n, f = 1, ['fh']
+                elif 'fh' in d: n = 0 if n == 3 else 2; f = list(ETAPES[n])
+                else: n, f = 3 if n == 3 else 1, ['fh']
             elif d and n is not None and f:
                 x = [y for y in f if y not in d]
                 if len(x) != len(f):
                     f = x
-                    if not f: n = (n + 1) % 3; f = list(ETAPES[n])
+                    if not f: n = (n + 1) % 4; f = list(ETAPES[n])
         if o and not fait: n, f = o['n'], list(ETAPES[o['n']])
         return n, f
     def afaire(s, k):
