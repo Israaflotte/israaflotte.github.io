@@ -1749,7 +1749,18 @@ km restants => كم باقية
 km de retard => كم تأخير
 Prochaine à # km · compteur # km => القادم عند $1 كم · العداد $2 كم
 Prévue à # km · compteur # km => كان عند $1 كم · العداد $2 كم
-Fiche de § => بطاقة $1`;
+Fiche de § => بطاقة $1
+Fiche rapide => البطاقة السريعة
+Ouvrir la fiche complète => فتح البطاقة الكاملة
+Dernière vidange le § => آخر تغيير زيت يوم $1
+Chauffeur : => السائق:
+Aucun chauffeur affecté => لا يوجد سائق مخصص
+Ajouter le chauffeur => إضافة السائق
+Appeler quel chauffeur ? => بأي سائق تتصل؟
+Enregistrez la dernière vidange pour suivre l'échéance. => سجّل آخر تغيير زيت لمتابعة الموعد.
+Prochaine à # km => القادم عند $1 كم
+Prochaine vidange le § => تغيير الزيت القادم يوم $1
+Sur la carte => على الخريطة`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;

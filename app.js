@@ -1095,7 +1095,7 @@ async function vhRender(){const m=vhCur,D=vhData(m),v=D.v,cs=D.cs;
   <h2>Historique <span>${D.f.length} plein${D.f.length>1?'s':''} · ${D.mt.length} intervention${D.mt.length>1?'s':''}</span></h2><div class="k_ l_">${hist.length?hist.map(x=>x.f?hrF(x.r,1):hrM(x.r,1)).join(''):'<p class="mu_" style="text-align:center;padding:12px 0">Aucune activité.</p>'}</div>`;
   try{const q=await qrOf(m);const el=$('#vhQr');if(el&&vhCur===m)el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){const el=$('#vhQr');if(el)el.innerHTML='<p class="sub">QR disponible en ligne</p>'}}
 function vhShow(){navSoon();const one=myMats&&myMats.size===1&&!vhCur?allMats()[0]:null;if(one)vhCur=one;$('#vhL').hidden=!!vhCur;$('#vhD').hidden=!vhCur;scn();if(vhCur)vhQr?scRender():vhRender();else vhList()}
-document.addEventListener('click',async e=>{const a=e.target.closest('[data-vh]');if(a){openVeh(a.dataset.vh);return}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-vh]');if(a){if(fqkIn(a))fqkOpen(a.dataset.vh);else openVeh(a.dataset.vh);return}
   if(e.target.closest('#vhBack')){if((myMats&&myMats.size===1)||vhQr){vhQr=false;go(vhPrev==='veh'?'home':vhPrev);return}vhCur=null;vhShow();scrollTo(0,0);return}
   if(e.target.closest('#hVeh')){openVeh(null);return}
   const b=e.target.closest('[data-va]');if(!b||!vhCur)return;const m=vhCur,k=b.dataset.va;
@@ -1877,7 +1877,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v7.6 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v7.7 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -2103,13 +2103,9 @@ function fRenderConso(){mfN('c');const cq=key($('#cQ').value),st=allMats().filte
     +(pa.length?`<h2>Pas encore assez de km<span>${pa.length}</span></h2><div class="k_ l_">${capL('cp',pa,s=>`<div class="q_ q1" style="cursor:default">${carS(s.m)}<div><div class="a_">${pM(s.m)}<b style="color:var(--mut)">${fmt(s.part.km)} km</b></div><div class="ba_"><i style="width:${Math.min(100,s.part.km/CKM*100).toFixed(0)}%;background:#8a86a0"></i></div><small style="margin:0">Mesure à partir de ${fmt(CKM)} km</small></div></div>`,6)}</div>`:'')
     +(no?`<p class="note">${no} véhicule${no>1?'s':''} sans mesure : au moins deux pleins avec montant sont nécessaires.</p>`:'')}
 /* =============== ENTRETIEN : ÉCHÉANCES =============== */
-function vMore(m,s,v){const lv=s.lv,P=polOn()&&!s.kmw?polF(m):null;
-  return`<div class="vm"><span>${esc(modF(v&&v.mod)||'Modèle à saisir')}${lv?' · dernière '+esc(lv.type.toLowerCase())+' le '+fd(lv.date):''}</span></div>
-   ${s.next!=null?`<div class="vm"><span>Prochaine à <strong>${fmt(s.next)} km</strong></span></div>`:''}<div class="vm"><span>Compteur : ${s.ka.km!=null?fmt(s.ka.km)+' km ('+fd(s.ka.date)+')':'—'}</span></div>${lv&&lv.pdate?`<div class="vm"><span>Échéance ${fd(lv.pdate)}</span></div>`:''}${s.kmw?`<div class="vm"><span><strong>Saisissez le km de la vidange du ${fd(lv.date)}</strong></span></div>`:''}${P&&P.rep?`<div class="vm"><span>Reporté : ${esc(P.rep)}</span></div>`:''}
-   <div class="va"><button type="button" data-ukm="${esc(m)}">Mettre à jour le km</button><button type="button" class="g" data-vid="${esc(m)}">Vidange faite</button></div><div class="va" style="margin-top:8px"><button type="button" data-vh="${esc(m)}">Ouvrir la fiche</button>${(()=>{if(!s.lvl||!v)return'';const l=drvL(v),r=rotAt(v,today()),d=l.length<2?l[0]:r?l.find(x=>x.i===r.w):null;return d&&telN(d.t)?`<button type="button" class="wab" style="flex:none" data-wa="${esc(m)}|${d.i}" aria-label="Prévenir ${esc(d.n)} par WhatsApp">${ICWA}</button>`:''})()}</div>`}
 function vRow({m,s,v}){const lv=s.lv,int=lv&&lv.km!=null&&s.next!=null?s.next-lv.km:null,done=int&&s.ka.km!=null?Math.max(0,Math.min(100,(s.ka.km-lv.km)/int*100)):0,P=polOn()&&!s.kmw?polF(m):{f:[]},c=s.lvl>=3?'#e23b4a':s.lvl?'#f59a23':'#1fa565';
   const t=s.kmw?'Km à saisir':s.rest!=null?(s.rest<0?'+'+fmt(-s.rest):fmt(s.rest))+' km':lv&&lv.pdate?fd(lv.pdate).slice(0,5):lv?'Km inconnu':'';
-  return qR('e|'+m,`${carS(m)}<div><div class="a_">${pM(m)}<b style="color:${t&&(lv||s.kmw)?cL(s.lvl):'var(--mut)'}">${t}</b></div>${s.next!=null?`<div class="ba_"><i class="gr_" style="width:${Math.max(3,done).toFixed(0)}%;background:${c}"></i></div>`:''}${lv?`<div class="tgs"${s.next!=null?'':' style="margin-top:7px"'}><span>Vidange</span>${P.f.map(k=>`<span>${FS_[k]}</span>`).join('')}</div>`:`<small>${esc(modF(v&&v.mod)||'Modèle à saisir')} · aucune vidange enregistrée</small>`}</div>`,vMore(m,s,v))}
+  return`<div class="q_"><button type="button" class="q1" data-vh="${esc(m)}">${carS(m)}<div><div class="a_">${pM(m)}<b style="color:${t&&(lv||s.kmw)?cL(s.lvl):'var(--mut)'}">${t}</b></div>${s.next!=null?`<div class="ba_"><i class="gr_" style="width:${Math.max(3,done).toFixed(0)}%;background:${c}"></i></div>`:''}${lv?`<div class="tgs"${s.next!=null?'':' style="margin-top:7px"'}><span>Vidange</span>${P.f.map(k=>`<span>${FS_[k]}</span>`).join('')}</div>`:`<small>${esc(modF(v&&v.mod)||'Modèle à saisir')} · aucune vidange enregistrée</small>`}</div></button></div>`}
 function mRenderEch(){mRenderKmA();mfN('e');const rows=ech(),c=l=>rows.filter(r=>r.s.lvl===l).length;
   $('#mLv').innerHTML=`<div class="l4"><b>${c(4)}</b><small>En retard</small></div><div class="l3"><b>${c(3)}</b><small>Échéance</small></div><div class="l2"><b>${c(2)}</b><small>Importante</small></div><div class="l1"><b>${c(1)}</b><small>Avertiss.</small></div>`;
   const eq=key($('#eQ').value),list=(mEF==='todo'&&!eq?rows.filter(r=>r.s.lvl>0):rows).filter(r=>(!eq||key(r.m).includes(eq))&&mfOk('e',r.m));$('#mPrep').innerHTML=prepCard();
@@ -2285,7 +2281,7 @@ function gpCarte(){const L=GP.filter(g=>g.lat!=null&&g.lon!=null&&(gpF==='v'||GP
   <div class="gmL">${D('#16935a',nr+' en route')}${D('#e23b4a',nx+' en excès')}${D('#3a3350',GP.length-nr-nm+' à l\'arrêt')}${D('#8b8699',nm+' muets')}</div>`}
 let gpZs=[];
 /* un rond : un seul véhicule ouvre sa fiche, plusieurs filtrent la liste */
-function gpTap(i){const c=gpZs[i];if(!c)return;if(c.l.length===1){openVeh(c.l[0].mat);return}if(gpF==='v')gpF='all';gpZ=new Set(c.l.map(g=>g.car_id));gpZn=c.n;gpP='';gpRender();const h=$('#gpZt');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-30,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function gpTap(i){const c=gpZs[i];if(!c)return;if(c.l.length===1){fqkOpen(c.l[0].mat);return}if(gpF==='v')gpF='all';gpZ=new Set(c.l.map(g=>g.car_id));gpZn=c.n;gpP='';gpRender();const h=$('#gpZt');if(h)scrollTo({top:h.getBoundingClientRect().top+scrollY-30,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 document.addEventListener('click',e=>{const z=e.target.closest('[data-gz]');if(z)gpTap(+z.dataset.gz);if(e.target.closest('#gpZx')){gpZ=null;gpRender()}if(e.target.closest('#hLv')){vhTab='g';openVeh(null)}});
 document.addEventListener('keydown',e=>{const z=(e.key==='Enter'||e.key===' ')&&e.target.closest&&e.target.closest('[data-gz]');if(z){e.preventDefault();gpTap(+z.dataset.gz)}});
 /* accueil : véhicules en route maintenant ; la route défile seulement si un véhicule roule */
@@ -2304,9 +2300,43 @@ function gauge(m,s){const it=s.next!=null&&s.lv&&s.lv.km!=null?s.next-s.lv.km:0;
   const k=m+'|'+s.rest+'|'+it,an=gaK!==k&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!document.hidden;gaK=k;if(an)setTimeout(()=>gaGo(s.rest,f,it),30);const lt=s.rest<0;
   return`<div class="ga_"><svg viewBox="0 0 300 160" aria-hidden="true"><g fill="none" stroke-width="17">${arc(0,t2-g,'#e23b4a')}${arc(t2>0?t2+g:0,t1-g,'#f59a23')}${arc(t1>0?t1+g:0,1,'#1fa565')}</g>${tk.map(v=>{const a=at(v/it),q=P(a,R-33).split(' ');return`<path d="M${P(a,R-15)}L${P(a,R-22)}" stroke="var(--mut)" stroke-width="2.200"/><text x="${q[0]}" y="${(+q[1]+4).toFixed(1)}">${qTx(v/1000)}</text>`}).join('')}<text x="${cx}" y="${cy-44}">milliers de km</text><g id="gaN" transform="rotate(${(-90+f*180).toFixed(1)} ${cx} ${cy})"><path d="M${cx-5} ${cy}L${cx-1.2} ${cy-R+20}h2.400L${cx+5} ${cy}z" fill="var(--ink)"/></g><circle cx="${cx}" cy="${cy}" r="10" fill="var(--ink)"/><circle cx="${cx}" cy="${cy}" r="3.500" fill="var(--sf)"/></svg>
   <p class="gaV"><b id="gaT" style="color:${s.lvl?cL(s.lvl):'var(--ink)'}">${fmt(Math.abs(s.rest))}</b><span>${lt?'km de retard':'km restants'}</span></p><p class="gaS">${lt?'Prévue':'Prochaine'} à ${fmt(s.next)} km · compteur ${fmt(s.ka.km)} km</p></div>`}
-function gaGo(rest,f,it){const n=$('#gaN'),t=$('#gaT');if(!n||!t)return;const t0=performance.now(),d=1300,go=x=>{if(!n.isConnected)return;const q=Math.min(1,Math.max(0,(x-t0)/d)),e=1-(1-q)**3,w=q<1?0:Math.sin((x-t0-d)/70)*Math.exp(-(x-t0-d)/250);
+function gaGo(rest,f,it){const b=document.querySelector('.fqk')||document,n=b.querySelector('#gaN'),t=b.querySelector('#gaT');if(!n||!t)return;const t0=performance.now(),d=1300,go=x=>{if(!n.isConnected)return;const q=Math.min(1,Math.max(0,(x-t0)/d)),e=1-(1-q)**3,w=q<1?0:Math.sin((x-t0-d)/70)*Math.exp(-(x-t0-d)/250);
     n.setAttribute('transform',`rotate(${(-90+(1-(1-f)*e)*180+w).toFixed(2)} 150 142)`);if(rest>=0)t.textContent=fmt(Math.round(it-(it-rest)*e));if(x-t0<d+900)requestAnimationFrame(go);else{n.setAttribute('transform',`rotate(${(-90+f*180).toFixed(1)} 150 142)`);t.textContent=fmt(Math.abs(rest))}};requestAnimationFrame(go)}
 {const b=$('#scB');if(b&&window.IntersectionObserver)new IntersectionObserver(l=>b.classList.toggle('off_',!l[l.length-1].isIntersecting)).observe(b)}
+/* =============== FICHE RAPIDE : monte du bas depuis les listes ; tirer vers le haut ouvre la fiche complète =============== */
+let fqkE=null,fqkF=null;
+const ICTL='<path d="M6 3.500h3l1.500 4.500-2 1.500a11 11 0 0 0 6 6l1.500-2 4.500 1.500v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5.500a2 2 0 0 1 2-2z"/>',fqkRm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function fqkDrv(v){const l=drvL(v),r=rotAt(v,today());return{l,d:l.length<2?l[0]||null:r?l.find(x=>x.i===r.w)||null:null}}
+function fqkHtml(m){const s=state(m),v=findVeh(m),k=kmAct(m),P=polOn()?polF(m):{n:null,f:[]},w=canWrite(),D=fqkDrv(v),d=D.d,t=d?telN(d.t):'',g=gpAdm()?gpOf(m):null,u=g?gpMap(g):'';gaK='';
+  const T=x=>`<span>${x}</span>`,tg=(panCur(m)?T('En panne'):'')+docAlerts().filter(x=>x.lvl>=3&&key(x.d.mat)===key(m)).slice(0,2).map(x=>T(`${esc(dLab(x.d))} : ${DST[x.lvl].toLowerCase()}`)).join('');
+  const ga=gauge(m,s),b=ga||`<p class="fqkN">${s.kmw?`Km à saisir pour la vidange du ${fd(s.lv.date)}`:!s.lv?'Aucune vidange enregistrée':s.lv.pdate&&s.next==null?`Prochaine vidange le ${fd(s.lv.pdate)}`:'Kilométrage actuel inconnu'}</p><p class="fqkS">${!s.lv?'Enregistrez la dernière vidange pour suivre l\'échéance.':s.next!=null?`Prochaine à ${fmt(s.next)} km`:k.km!=null?`Compteur : ${fmt(k.km)} km`:''}</p>`;
+  const ed=v&&canEdit(v)&&w,call=t?`<a href="tel:${esc(t)}" class="c">${IC6(ICTL,24)}Appeler</a>`:!d&&D.l.some(x=>telN(x.t))?`<button type="button" class="c" data-fqk="dr">${IC6(ICTL,24)}Appeler</button>`:ed?`<button type="button" data-eqe="${esc(m)}">${IC6(ICTL,24)}Ajouter le chauffeur</button>`:'';
+  return`<div class="fqkP" role="dialog" aria-modal="true" aria-label="Fiche rapide" tabindex="-1"><div class="fqkD"><i></i><div class="fqkT">${carH(carK(m),'','')}<div>${pM(m)}<small>${esc(modF(v&&v.mod)||'Modèle à saisir')}</small><small>${d?`Chauffeur : <bdi>${esc(d.n)}</bdi>`:D.l.length?D.l.map(x=>`<bdi>${esc(x.n)}</bdi>`).join(' / '):'Aucun chauffeur affecté'}</small></div></div></div>
+   ${tg?`<div class="fqkG">${tg}</div>`:''}<div class="fqkC">${b}${s.lv&&!s.kmw&&P.n!=null?`<p class="fqkO">${esc(polT(P))}</p>`:''}${s.lv?`<p class="fqkS" style="margin:3px 0 0">${[`Dernière vidange le ${fd(s.lv.date)}`,s.lv.pdate&&s.next!=null?`Échéance ${fd(s.lv.pdate)}`:'',P.rep?`Reporté : ${esc(P.rep)}`:''].filter(Boolean).join(' · ')}</p>`:''}</div>
+   ${g?`<div class="fqkL"><span>${gpMv(g)?'<em>En route</em> · ':''}${esc(gpPt(g))}<small>${esc(gpAg(g.vu_at))}</small></span>${u?`<a href="${u}" target="_blank" rel="noopener">Sur la carte</a>`:''}</div>`:''}
+   <div class="fqkB">${w?`<button type="button" class="p" data-vid="${esc(m)}" data-fs="${P.f.join(',')}">${IC6(I6.dr,24)}Vidange</button><button type="button" data-fqk="f">${IC6(I6.fu,24)}Plein</button>`:''}${call}</div>
+   <div class="fqkM">${w?`<button type="button" data-ukm="${esc(m)}">Mettre à jour le km</button>`:''}${t?`<button type="button" data-wa="${esc(m)}|${d.i}">WhatsApp</button>`:''}</div>
+   <button type="button" class="fqkF" data-fqk="x">${IC6('<path d="M5.500 14.500L12 8l6.500 6.500"/>',20)}Ouvrir la fiche complète</button></div>`}
+function fqkOpen(m){if(fqkE||!m)return;fqkF=document.activeElement;const o=document.createElement('div');o.className='fqk';o.dataset.m=m;o.innerHTML=fqkHtml(m);o._close=()=>fqkShut();document.body.appendChild(o);fqkE=o;navSoon();
+  const p=o.firstElementChild;setTimeout(()=>{if(p.isConnected)p.focus({preventScroll:true})},30);
+  o.addEventListener('click',e=>{if(e.target===o){fqkShut();return}const b=e.target.closest('[data-fqk]');if(b){const k=b.dataset.fqk;if(k==='x')fqkFull();
+      else if(k==='f'){NV.fw=true;fqkShut(1);fReset();go('fuel');fShow('saisie');FF.mat.value=m;fHints();FF.km.focus()}
+      else if(k==='dr'){fqkShut(1);const l=drvL(findVeh(m)).filter(x=>telN(x.t));ask('Appeler quel chauffeur ?',m,[...l.map((x,i)=>[x.n,'d'+i]),['Annuler','no']]).then(a=>{const x=l[+String(a.v).slice(1)];if(a.v!=='no'&&x)location.href='tel:'+telN(x.t)})}return}
+    /* ces boutons ouvrent leur propre écran : la fiche rapide s'efface d'abord */
+    if(e.target.closest('[data-vid],[data-ukm],[data-wa],[data-eqe]'))fqkShut(1)});
+  let y0=null,t0=0,dy=0;const Y=e=>e.touches[0].clientY;
+  p.addEventListener('touchstart',e=>{y0=e.touches.length===1&&(p.scrollHeight<=p.clientHeight+1||e.target.closest('.fqkD'))?Y(e):null;t0=Date.now();dy=0;p.style.transition='none'},{passive:true});
+  p.addEventListener('touchmove',e=>{if(y0==null)return;dy=Y(e)-y0;p.style.transform=`translateY(${dy<0?Math.max(-90,dy*.6):dy}px)`;if(e.cancelable&&Math.abs(dy)>6)e.preventDefault()},{passive:false});
+  const fin=c=>{if(y0==null)return;y0=null;p.style.transition='';const q=dy/Math.max(40,Date.now()-t0);if(!c&&(dy<-70||dy<-24&&q<-.4)){fqkFull();return}if(!c&&(dy>110||dy>30&&q>.5)){fqkShut();return}p.style.transform=''};
+  p.addEventListener('touchend',()=>fin());p.addEventListener('touchcancel',()=>fin(1))}
+/* now : sans animation, un autre écran s'ouvre */
+function fqkShut(now){const o=fqkE;if(!o)return;fqkE=null;const f=fqkF;fqkF=null;if(now||fqkRm())o.remove();else{o.classList.remove('fqk');o.classList.add('fqkZ');const p=o.firstElementChild;p.style.transform='translateY(105%)';setTimeout(()=>o.remove(),230)}navSoon();if(!now&&f&&f.isConnected)f.focus({preventScroll:true})}
+/* la fiche complète prolonge le mouvement : elle monte depuis le haut de la fiche rapide */
+function fqkFull(){const o=fqkE;if(!o)return;const m=o.dataset.m,y=Math.round(o.firstElementChild.getBoundingClientRect().top),d=document.documentElement,f=()=>{fqkShut(1);openVeh(m)};
+  if(!document.startViewTransition||fqkRm()){f();return}d.style.setProperty('--qy',y+'px');d.classList.add('fqkV');const v=document.startViewTransition(f),z=()=>d.classList.remove('fqkV');v.finished.then(z,z)}
+document.addEventListener('keydown',e=>{if(!fqkE)return;if(e.key==='Escape'){e.preventDefault();fqkShut()}else if(e.key==='Tab'){const l=[...fqkE.querySelectorAll('a,button')],a=document.activeElement;if(!fqkE.contains(a)||e.shiftKey&&(a===l[0]||a===fqkE.firstElementChild)||!e.shiftKey&&a===l[l.length-1]){e.preventDefault();(e.shiftKey?l[l.length-1]:l[0]).focus()}}});
+/* depuis une liste : fiche rapide ; après une recherche ou un scan : fiche complète */
+const fqkIn=a=>{const z=a.closest('#mEch,#vhList,#gpBx,#watch');return!!z&&(z.id==='mEch'||z.id==='watch'||!$('#vhQ').value.trim())};
 /* rapport GPS : journée, 7 jours ou mois (PDF A4) */
 async function gpHist(a,b){const o=[];for(let i=0;;i+=1000){const{data,error}=await sb.from('gps_jour').select('car_id,jour,km_jour,km_total').gte('jour',a).lte('jour',b).order('jour').order('car_id').range(i,i+999);if(error)throw error;o.push(...(data||[]));if(!data||data.length<1000)return o}}
 function grPer(t,d){if(t==='s')return{t,a:addD(d,-6),b:d,pa:addD(d,-13),pb:addD(d,-7)};if(t==='m'){const x=dObj(d),a=d.slice(0,7)+'-01',z=iso(new Date(x.getFullYear(),x.getMonth()+1,0)),b=z>today()?today():z,pa=iso(new Date(x.getFullYear(),x.getMonth()-1,1)),pz=addD(a,-1),n=Math.round((dObj(b)-dObj(a))/864e5),q=addD(pa,n),pb=b===z||q>pz?pz:q;return{t,a,b,pa,pb}}return{t:'j',a:d,b:d,pa:addD(d,-1),pb:addD(d,-1)}}
@@ -2362,7 +2392,7 @@ let cur='home';
 /* bouton retour du téléphone : fenêtre ouverte > écran précédent > accueil > quitter (2 appuis) */
 const NVR={fuel:'saisie',maint:'ech'};
 const NV={k:-1,a:[],y:{},ov:false,busy:false,pop:false,t:0};
-const nvOv=()=>document.querySelector('.phv,.scan,.dsc')||(!$('#modal').hidden&&$('#modal')),nvD=()=>({v:cur,s:cur==='fuel'?fSub:cur==='maint'?mSub:cur==='veh'?(vhCur?(vhQr?'!':'')+vhCur:'@'+vhTab):cur==='set'?setCur||'':'',e:(cur==='fuel'?fId:cur==='maint'?mId:null)||null}),nvEq=(a,b)=>!!a&&!!b&&a.v===b.v&&a.s===b.s&&a.e===b.e;
+const nvOv=()=>document.querySelector('.phv,.scan,.dsc,.fqk')||(!$('#modal').hidden&&$('#modal')),nvD=()=>({v:cur,s:cur==='fuel'?fSub:cur==='maint'?mSub:cur==='veh'?(vhCur?(vhQr?'!':'')+vhCur:'@'+vhTab):cur==='set'?setCur||'':'',e:(cur==='fuel'?fId:cur==='maint'?mId:null)||null}),nvEq=(a,b)=>!!a&&!!b&&a.v===b.v&&a.s===b.s&&a.e===b.e;
 function navSoon(){if(NV.k<0)return;if(!NV.t&&NV.k>0&&!NV.pop&&!NV.ov)NV.y[NV.k]=scrollY;clearTimeout(NV.t);NV.t=setTimeout(navSync,30)}
 function navPut(d,rep){if(!rep)NV.k++;NV.a[NV.k]=d;NV.a.length=NV.k+1;if(!rep)delete NV.y[NV.k];history[rep?'replaceState':'pushState']({k:NV.k,d},'')}
 function navSync(){NV.t=0;if(NV.k<1||NV.busy)return;const o=!!nvOv();
@@ -2383,7 +2413,7 @@ function navApply(d){NV.pop=true;if(fId&&fId!==d.e)fReset();if(mId&&mId!==d.e)mR
   scrollTo(0,NV.y[NV.k]||0)}
 addEventListener('popstate',e=>{const s=e.state||{},k=s.k??0;
   if(NV.k<0)return;
-  if(NV.busy){NV.busy=false;NV.ov=false;navSoon();return}
+  if(NV.busy){NV.busy=false;NV.ov=false;const y=NV.y[NV.k];navSoon();if(y!=null)NV.y[NV.k]=y;return}
   if(NV.ov){NV.ov=false;const o=nvOv();if(o){if(o.id==='modal')o._no();else if(o._close)o._close();else if(o.classList.contains('scan'))o.querySelector('button').click();else{o.remove();navSoon()}}return}
   if(k>NV.k){NV.busy=true;history.go(NV.k-k);return}
   if(k<1){NV.k=0;if(!$('#gate').hidden){history.back();return}toast('Appuyez encore une fois pour quitter');setTimeout(()=>{if(NV.k===0){NV.k=0;NV.a=[null];navPut(nvD(),false)}},2600);return}
