@@ -1877,7 +1877,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v7.4 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v7.5 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -1938,27 +1938,27 @@ const okFx=(t,s)=>{try{navigator.vibrate&&navigator.vibrate(45)}catch(e){}if(mat
 
 /* même paysage derrière la page de connexion */
 $('#gate').insertAdjacentHTML('afterbegin',`<div class="gsc" aria-hidden="true">${scSvg(844,786,{sx:326,sy:700,sr:22,rx:22}).replaceAll('ssk','gsk').replaceAll('ssu','gsu')}<div>${carH('hiace','go_','position:static;width:100%;display:block')}</div></div>`);
-/* =============== RÈGLE DES FILTRES : vidange simple > + filtre à huile > + filtres carburant et air > simple... =============== */
-const POL=[{t:'Vidange simple',f:[]},{t:'Vidange + filtre à huile',f:['fh']},{t:'Vidange + filtres carburant et air',f:['fc','fa']}],FN={fh:'Filtre à huile',fc:'Filtre à carburant',fa:'Filtre à air'},FS_={fh:'Huile',fc:'Carburant',fa:'Air'};
+/* =============== RÈGLE DES FILTRES : vidange simple > + filtre à huile > + filtres carburant et air > + filtre à huile > simple... =============== */
+const POL=[{t:'Vidange simple',f:[]},{t:'Vidange + filtre à huile',f:['fh']},{t:'Vidange + filtres carburant et air',f:['fc','fa']},{t:'Vidange + filtre à huile',f:['fh']}],FN={fh:'Filtre à huile',fc:'Filtre à carburant',fa:'Filtre à air'},FS_={fh:'Huile',fc:'Carburant',fa:'Air'};
 const polOn=()=>S.set.pol!==false,OILF=()=>S.set.hf==null?.5:+S.set.hf;
-/* étape à faire à la prochaine vidange. n : 0, 1, 2 ou null (aucune vidange connue) ; f : filtres à changer ; last : dernière vidange */
+/* étape à faire à la prochaine vidange. n : 0, 1, 2, 3 ou null (aucune vidange connue) ; f : filtres à changer ; last : dernière vidange */
 function polF(m,ex){let n=null,f=[],last=null,rep=[];const v=findVeh(m),o=v&&v.pol,k=key(m);let done=!o;
   const L=recsM(m,ex).filter(r=>!isPan(r)),vd=new Set(L.filter(r=>isVid(r.type)).map(r=>r.date));
   for(const r of L){if(!isVid(r.type)&&vd.has(r.date))continue;if(o&&!done&&(r.ts||0)>o.ts){n=o.n;f=[...POL[n].f];done=true}
     /* un filtre saisi à part le même jour compte avec la vidange */
     const d=['fh','fc','fa'].filter(x=>isVid(r.type)?L.some(y=>y.date===r.date&&y[x]):r[x]);
     if(isVid(r.type)){last=r;rep=[];const p=n,h=d.includes('fh'),ca=d.includes('fc')||d.includes('fa');
-      if(ca){const miss=['fc','fa'].filter(x=>!d.includes(x));if(miss.length){n=2;f=miss}else if(p===1&&!h){n=1;f=['fh']}else{n=0;f=[]}}
+      if(ca){const miss=['fc','fa'].filter(x=>!d.includes(x));if(miss.length){n=2;f=miss}else{n=3;f=['fh']}}
       else if(p===2){n=2}
-      else if(h){n=2;f=['fc','fa']}
-      else{n=1;f=['fh']}
+      else if(h){n=p===3?0:2;f=[...POL[n].f]}
+      else{n=p===3?3:1;f=['fh']}
       if(r.fno)rep.push(r.fno)}
     /* filtre changé seul, après la vidange : il n'est plus à faire */
-    else if(d.length&&n!=null&&f.length){const x=f.filter(y=>!d.includes(y));if(x.length!==f.length){f=x;if(!f.length)n=(n+1)%3;if(!f.length)f=[...POL[n].f]}}}
+    else if(d.length&&n!=null&&f.length){const x=f.filter(y=>!d.includes(y));if(x.length!==f.length){f=x;if(!f.length)n=(n+1)%4;if(!f.length)f=[...POL[n].f]}}}
   if(o&&!done){n=o.n;f=[...POL[n].f]}
   return{n,f,last,rep:rep[0]||''}}
 const polT=p=>p.n==null?'Vidange':p.f.length?'Vidange + '+p.f.map(x=>FN[x].replace(/^F/,'f')).join(' + '):'Vidange simple';
-const polS=n=>`<div class="sp_">${['Simple','+ Huile','+ Carb. et air'].map((t,k)=>`<div class="${n!=null&&k<n?'d':k===n?'n':''}"><i>${n!=null&&k<n?CK:k+1}</i>${t}</div>`).join('')}</div>`;
+const polS=n=>`<div class="sp_">${['Simple','+ Huile','+ Carb. et air','+ Huile'].map((t,k)=>`<div class="${n!=null&&k<n?'d':k===n?'n':''}"><i>${n!=null&&k<n?CK:k+1}</i>${t}</div>`).join('')}</div>`;
 const polG=p=>`<div class="tgs"><span>Vidange</span>${p.f.map(x=>`<span class="w">${FN[x]}</span>`).join('')}</div>`;
 /* carte de la saisie */
 let polC=null,polM=null;
@@ -1990,7 +1990,7 @@ async function prepDlg(){const l=prepL(),c=prepN(l),o=prepOil(l),t=prepT(c);
 document.addEventListener('click',e=>{if(e.target.closest('[data-prep]'))prepDlg();const p=e.target.closest('[data-pole]');if(p)polEd(p.dataset.pole)});
 /* le responsable corrige l'étape d'un véhicule */
 async function polEd(m){let v=findVeh(m);if(v&&!canEdit(v)||!canWrite()){toast('Seul le responsable peut modifier cette étape',true);return}const p=polF(m);
-  const a=await ask('Prochaine vidange',m,[['Enregistrer','ok','primary'],['Annuler','no']],`<div class="fld"><label for="poN">Étape de la règle des filtres</label><select id="poN">${POL.map((x,i)=>`<option value="${i}"${i===(p.n||0)?' selected':''}>${i+1}. ${x.t}</option>`).join('')}</select><div class="hint">Ensuite, l'étape avance seule à chaque vidange enregistrée.</div></div>`);
+  const a=await ask('Prochaine vidange',m,[['Enregistrer','ok','primary'],['Annuler','no']],`<div class="fld"><label for="poN">Étape de la règle des filtres</label><select id="poN">${POL.map((x,i)=>`<option value="${i}"${i===(p.n||0)?' selected':''}>${i+1}. ${x.t}${i===1?' (avant carb. et air)':i===3?' (après carb. et air)':''}</option>`).join('')}</select><div class="hint">Ensuite, l'étape avance seule à chaque vidange enregistrée.</div></div>`);
   if(a.v!=='ok')return;const sn=snapshot();if(!v){v={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(v)}v.pol={n:+a.poN,ts:Date.now()};save();renderAll();toast(`${m} : ${POL[+a.poN].t.toLowerCase()}`,false,()=>restore(sn))}
 /* =============== HISTORIQUES : jour, dates, filtres, PDF =============== */
 const IC6=(p,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
@@ -2116,7 +2116,7 @@ function mRenderEch(){mRenderKmA();mfN('e');const rows=ech(),c=l=>rows.filter(r=
   $('#mEch').innerHTML=!rows.length?'<div class="empty">Aucun véhicule pour l\'instant. Enregistrez une vidange pour suivre ses échéances.</div>':!list.length?'<div class="empty">Aucun véhicule pour ce filtre.</div>':[['En retard',r=>r.s.lvl>=3,99],['Bientôt',r=>r.s.lvl===1||r.s.lvl===2,99],['À jour',r=>!r.s.lvl&&(r.s.lv||r.s.kmw),8],['Sans vidange enregistrée',r=>!r.s.lvl&&!r.s.lv&&!r.s.kmw,4]].map(([t,f,n],i)=>{const g=list.filter(f);return g.length?`<h2>${t}<span>${g.length}</span></h2><div class="k_ l_">${eq?g.map(vRow).join(''):capL('e'+i,g,vRow,n)}</div>`:''}).join('')}
 /* carte de la fiche : prochaine vidange */
 function vdCard(m,s,v){const P=polF(m),on=polOn(),n=P.n==null?0:P.n,rt=s.kmw?`Km à saisir pour la vidange du ${fd(s.lv.date)}`:s.rest==null?(s.lv?'Kilométrage actuel inconnu':'Aucune vidange enregistrée'):s.rest>=0?`Dans ${fmt(s.rest)} km, à ${fmt(s.next)} km`:`Dépassée de ${fmt(-s.rest)} km, prévue à ${fmt(s.next)} km`;
-  return`<div class="vd_">${on?polS(n):''}<h3${on?'':' style="margin-top:0"'}>${esc(on&&P.n!=null?polT(P):'Vidange')}</h3><p style="${s.lvl?'color:'+cL(s.lvl)+';font-weight:650':''}">${esc(rt)}</p><p>${on?`Règle de la société, étape ${n+1} sur 3`:''}${P.rep?`${on?' · ':''}reporté : ${esc(P.rep)}`:''}</p>${on?P.f.map(k=>`<button type="button" class="fi_" data-vid="${esc(m)}" data-fs="${k}">${IC6(I6.dr,22)}${FN[k]}<u></u></button>`).join(''):''}<button type="button" class="primary" data-vid="${esc(m)}" data-fs="${on?P.f.join(','):''}">${on&&P.f.length?'Tout est fait':'Vidange faite'}</button><div class="ln2"><button type="button" data-ukm="${esc(m)}">Mettre à jour le km</button>${on?`<button type="button" data-pole="${esc(m)}">Corriger l'étape</button>`:''}</div></div>`}
+  return`<div class="vd_">${on?polS(n):''}<h3${on?'':' style="margin-top:0"'}>${esc(on&&P.n!=null?polT(P):'Vidange')}</h3><p style="${s.lvl?'color:'+cL(s.lvl)+';font-weight:650':''}">${esc(rt)}</p><p>${on?`Règle de la société, étape ${n+1} sur 4`:''}${P.rep?`${on?' · ':''}reporté : ${esc(P.rep)}`:''}</p>${on?P.f.map(k=>`<button type="button" class="fi_" data-vid="${esc(m)}" data-fs="${k}">${IC6(I6.dr,22)}${FN[k]}<u></u></button>`).join(''):''}<button type="button" class="primary" data-vid="${esc(m)}" data-fs="${on?P.f.join(','):''}">${on&&P.f.length?'Tout est fait':'Vidange faite'}</button><div class="ln2"><button type="button" data-ukm="${esc(m)}">Mettre à jour le km</button>${on?`<button type="button" data-pole="${esc(m)}">Corriger l'étape</button>`:''}</div></div>`}
 /* =============== DOCUMENTS, PANNES, STOCK =============== */
 function dRow({d,lvl,n},fi){const w=lvl>=0;return qR('d|'+d.id,`<span>${fi===true?`<strong style="font-size:15.5px">${esc(dLab(d))}</strong><small>${d.dexp?fd(d.dexp):'Sans date'}</small>`:`${pM(d.mat)}<small>${esc(dLab(d))}${d.dexp?' · '+fd(d.dexp):''}${w?'':' · remplacé'}</small>`}</span>${w&&n!=null?ringD(n,lvl):'<span></span>'}`,
   `<div class="vm"><span>${d.dexp?'Expire le <strong>'+fd(d.dexp)+'</strong>'+(w?' · '+esc(dTxt(n)):''):'Sans date d\'expiration'}</span></div>${d.org||d.ref?`<div class="vm"><span>${esc(d.org||'')}${d.ref?(d.org?' · ':'')+'n° '+esc(d.ref):''}</span></div>`:''}${d.dem||d.cout!=null||d.ph&&d.ph.length?`<div class="vm"><span>${[d.dem?'Émis le '+fd(d.dem):'',d.cout!=null?fmt(d.cout)+' DA':'',d.ph&&d.ph.length?ICP+' '+d.ph.length:''].filter(Boolean).join(' · ')}</span></div>`:''}<div class="va"><button type="button" data-ed="${esc(d.id)}">Ouvrir</button>${w?`<button type="button" class="g" data-rd="${esc(d.id)}">Renouveler</button>`:''}</div>`,1)}
@@ -2192,7 +2192,7 @@ const SPT={acct:'Compte et synchronisation',ntf:'Alertes et rappels',soc:'Socié
 function setPg(){const on=!!setCur;$('#setL').hidden=on;$('#spB').hidden=!on;$$('#v-set .sp6').forEach(x=>x.classList.toggle('on',x.dataset.sp===setCur));$('#spT').textContent=on?SPT[setCur]:'';if(setCur==='bk')rBk()}
 function setLs(){const adm=!user||role==='admin',L=(k,i,t,s)=>`<button type="button" class="ln_" data-sp6="${k}"><i>${IC6(i,21)}</i><span>${esc(t)}<small>${esc(s)}</small></span>${IC6(I6.r,18)}</button>`,us='<circle cx="12" cy="8" r="4"/><path d="M4.500 20a7.500 7.500 0 0 1 15 0"/>',s=S.set;
   $('#sL1').innerHTML=L('acct',us,user?S.myNom||(S.nms||{})[user.id]||user.email:'Non connecté',user?ROLES[role]||role||'':'Se connecter')+L('acct','<path d="M7 18a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10.500 3.800 3.800 0 0 1 17.500 18z"/>','Synchronisation',!user?'Non connecté':pending()?pl_(pending(),'modification')+' à envoyer':lastOk?`Dernière : ${pad(lastOk.getHours())}:${pad(lastOk.getMinutes())}`:'Tout est synchronisé')+L('ntf','<path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/>','Alertes et rappels','Vidange, documents, pannes, stock');
-  $('#sL2').innerHTML=L('soc','<path d="M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3"/>',s.soc||'Société',LIEU)+(user&&role==='admin'?L('usr',us,'Comptes et chauffeurs','Rôles, véhicules affectés'):'')+L('pol',I6.wr,'Règle des filtres',s.pol===false?'Désactivée':'Simple, puis huile, puis carburant et air')+L('carb',I6.fu,'Carburants et prix',`${s.carb||'Gasoil'} ${fmt(s.prix[s.carb]||0,(s.prix[s.carb]||0)%1?2:0)} DA/L`)+L('ent',I6.dr,'Huiles et intervalles','Alertes, intervalle par défaut, types')+L('pub',I6.qr,'Fiche par QR','Ce que voient les visiteurs')+L('veh','<path d="M4 16v-4l2-5h12l2 5v4M4 12h16M4 16h16M6 16v2.500M18 16v2.500"/>','Véhicules',pl_(S.veh.length,'véhicule'));
+  $('#sL2').innerHTML=L('soc','<path d="M5 20V5h9v15M14 10h5v10M3 20h18M8 9h3M8 13h3"/>',s.soc||'Société',LIEU)+(user&&role==='admin'?L('usr',us,'Comptes et chauffeurs','Rôles, véhicules affectés'):'')+L('pol',I6.wr,'Règle des filtres',s.pol===false?'Désactivée':'Simple, huile, carburant et air, huile')+L('carb',I6.fu,'Carburants et prix',`${s.carb||'Gasoil'} ${fmt(s.prix[s.carb]||0,(s.prix[s.carb]||0)%1?2:0)} DA/L`)+L('ent',I6.dr,'Huiles et intervalles','Alertes, intervalle par défaut, types')+L('pub',I6.qr,'Fiche par QR','Ce que voient les visiteurs')+L('veh','<path d="M4 16v-4l2-5h12l2 5v4M4 12h16M4 16h16M6 16v2.500M18 16v2.500"/>','Véhicules',pl_(S.veh.length,'véhicule'));
   $('#sL3').innerHTML=L('bk','<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>','Sauvegarder ou restaurer',S.bk?'Dernière : '+fd(S.bk):'Aucune sauvegarde sur ce téléphone')+L('dat','<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>','Corbeille et données','30 jours')+(user?L('!pw','<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>','Changer le mot de passe','Pour ce compte')+L('!out','<path d="M14 4h5v16h-5M4 12h10M10 8l4 4-4 4"/>','Se déconnecter',user.email):'');
   $('#sPs').innerHTML=[['a','A. Cadre simple'],['b','B. Numéro en grand'],['c','C. Gris doux'],['d','D. Noir']].map(([k,t])=>`<button type="button" data-ps6="${k}"${psP===k?' class="on"':''}>${pM('000570-424-16').replace('class="pl"',`class="pl fx fx${k}"`)}<span>${t}</span></button>`).join('');setPg()}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sp6]'),p=e.target.closest('[data-ps6]');

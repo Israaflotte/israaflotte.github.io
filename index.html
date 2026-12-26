@@ -444,7 +444,7 @@ input,select,textarea{background-color:var(--sf2);border-color:transparent;borde
 .al_{display:flex;gap:11px;align-items:center;border-radius:18px;padding:12px 14px;margin:0 0 14px;font-weight:650;font-size:14px;line-height:1.35;background:var(--warnS);color:var(--warn)}.al_.r{background:var(--redS);color:var(--red)}
 /* regle des filtres */
 .pol{background:var(--sf2);border-radius:20px;padding:15px 14px;margin:0 0 16px}.pol h4{font-size:17.5px;font-weight:730;letter-spacing:-.2px;margin:14px 0 2px}.pol p{margin:0;color:var(--mut);font-size:13.4px}.pol .primary{min-height:50px;font-size:15.5px;margin-top:12px;box-shadow:none}.pol .dn_{display:flex;gap:8px;align-items:center;color:var(--grn);font-weight:700;margin-top:12px}
-.sp_{display:grid;grid-template-columns:repeat(3,1fr)}.sp_ div{display:grid;justify-items:center;gap:6px;position:relative;font-size:12.4px;font-weight:650;color:var(--mut);text-align:center}.sp_ div+div::before{content:"";position:absolute;top:13px;inset-inline-end:calc(50% + 17px);width:calc(100% - 34px);height:4px;border-radius:4px;background:var(--line)}.sp_ .d::before,.sp_ .n::before{background:var(--grnB)!important}.sp_ i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:750;background:var(--sf);color:var(--mut)}.sp_ .d i{background:var(--grnB);color:#fff}.sp_ .n{color:var(--ink)}.sp_ .n i{box-shadow:inset 0 0 0 3px var(--grnB);color:var(--grn)}
+.sp_{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.sp_ div{display:grid;justify-items:center;gap:6px;position:relative;font-size:12.4px;font-weight:650;color:var(--mut);text-align:center}.sp_ div+div::before{content:"";position:absolute;top:13px;inset-inline-end:calc(50% + 17px);width:calc(100% - 34px);height:4px;border-radius:4px;background:var(--line)}.sp_ .d::before,.sp_ .n::before{background:var(--grnB)!important}.sp_ i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:750;background:var(--sf);color:var(--mut)}.sp_ .d i{background:var(--grnB);color:#fff}.sp_ .n{color:var(--ink)}.sp_ .n i{box-shadow:inset 0 0 0 3px var(--grnB);color:var(--grn)}
 .veh .sp_{margin-top:12px}.veh .sp_ i{background:var(--sf2)}
 .prep{background:light-dark(#1d1730,#23263f);color:#fff;border-radius:22px;padding:14px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.prep b{font-size:15.5px;display:block}.prep small{display:block;opacity:.82;font-size:13.4px;margin-top:2px}.prep button{flex:none;border:0;background:#ffc61a;color:#17130a;border-radius:14px;min-height:46px;padding:0 14px;font-weight:720;font-size:14px}
 /* historiques : jours, dates, filtres, PDF */
@@ -822,7 +822,7 @@ ul.k_{list-style:none;padding:2px 16px}ul.k_>li{margin:0}.list.k_{display:block;
 </div>
 <div class="sp6" data-sp="pol">  <div class="card maint">
     <div class="row2"><div class="fld"><label for="sPol">Règle des filtres</label><select id="sPol"><option value="1">Activée</option><option value="0">Désactivée</option></select></div><div class="fld"><label for="sHf">Huile en plus avec filtre</label><div class="unit"><input id="sHf" inputmode="decimal"><span>L</span></div></div></div>
-    <p class="note" style="margin:0 2px 14px">Règle : vidange simple, puis vidange + filtre à huile, puis vidange + filtres carburant et air, et on recommence.</p>
+    <p class="note" style="margin:0 2px 14px">Règle : vidange simple, puis vidange + filtre à huile, puis vidange + filtres carburant et air, puis vidange + filtre à huile, et on recommence.</p>
   </div>
 </div>
 <div class="sp6" data-sp="carb">  <div class="card fuel">
@@ -863,7 +863,7 @@ ul.k_{list-style:none;padding:2px 16px}ul.k_>li{margin:0}.list.k_{display:block;
 </div>
 <div class="sp6" data-sp="dat">  <div class="card"><p class="sub" id="dI" style="margin-bottom:12px"></p><button class="btn" type="button" id="trB" style="margin-bottom:10px">Corbeille (30 jours)</button><button class="btn red" type="button" id="wipe">Effacer toutes les données</button></div>
 </div>
-  <p class="foot">Fleet Control Mobile 7.4 · connexion obligatoire</p>
+  <p class="foot">Fleet Control Mobile 7.5 · connexion obligatoire</p>
   <p class="foot" id="diag" style="margin-top:4px;font-size:11px"></p>
 </section>
 </main>
