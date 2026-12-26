@@ -1689,7 +1689,19 @@ Constantine => قسنطينة
 Skikda => سكيكدة
 Annaba => عنابة
 Oran => وهران
-Compteur estimé indisponible : le boîtier ne répond plus. => العداد المقدّر غير متاح: الجهاز لا يستجيب.`;
+Compteur estimé indisponible : le boîtier ne répond plus. => العداد المقدّر غير متاح: الجهاز لا يستجيب.
+Rapport GPS => تقرير GPS
+Rapport GPS (PDF) => تقرير GPS (PDF)
+Jour, 7 jours ou mois => يوم أو 7 أيام أو شهر
+Télécharger le PDF => تحميل PDF
+Une journée => يوم واحد
+Un mois => شهر
+7 jours : la période se termine à cette date. Un mois : le mois de cette date. => 7 أيام: تنتهي الفترة في هذا التاريخ. شهر: شهر هذا التاريخ.
+Préparation du rapport GPS… => جار تحضير تقرير GPS…
+Rapport GPS téléchargé => تم تحميل تقرير GPS
+Le rapport GPS a besoin d'Internet. => يحتاج تقرير GPS إلى الإنترنت.
+Aucune donnée GPS pour cette période => لا توجد بيانات GPS لهذه الفترة
+Aucune donnée GPS pour cette période. => لا توجد بيانات GPS لهذه الفترة.`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;
