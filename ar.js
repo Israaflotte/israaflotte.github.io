@@ -1529,9 +1529,9 @@ Aucune échéance enregistrée => لا يوجد موعد مسجل
 Depuis => منذ
 en service jusqu'au => في الخدمة حتى
 en repos, reprise le => في راحة، يعود يوم
-à huile => الزيت
-à carburant => الوقود
-à air => الهواء
+à huile => للزيت
+à carburant => للوقود
+à air => للهواء
 Vidange + => تغيير الزيت +
 dépassée de => متأخر بـ
 Dépassée de => متأخر بـ
@@ -1628,7 +1628,7 @@ Suivi GPS indisponible : § => تتبع GPS غير متاح: $1
 Lecture des positions… => جار قراءة المواقع…
 Le suivi GPS a besoin d'Internet. => يحتاج تتبع GPS إلى الإنترنت.
 Distance parcourue aujourd'hui => المسافة المقطوعة اليوم
-Lu à § · positions toutes les 5 min => المسافة في $1 · المواقع كل 5 د
+Lu à § · positions toutes les 5 min => آخر قراءة $1 · المواقع كل 5 د
 Lu le § à § · positions toutes les 5 min => المسافة يوم $1 على $2 · المواقع كل 5 د
 Ont roulé => تحركت
 Pas bougé => لم تتحرك
@@ -1728,7 +1728,28 @@ Actualiser le GPS => تحديث GPS
 # véhicule~ · # km aujourd'hui · # excès => $1{véhicule} · $2 كم اليوم · $3 تجاوز
 # excès de vitesse en 30 jours, maximum # km/h => $1 تجاوز للسرعة في 30 يوما، أقصاها $2 كم/سا
 Excès de vitesse (tout de suite) => تجاوز السرعة (فورا)
-Boîtiers GPS muets => أجهزة GPS الصامتة`;
+Boîtiers GPS muets => أجهزة GPS الصامتة
+Filtre huile => فلتر زيت
+Filtre carburant => فلتر وقود
+Filtre air => فلتر هواء
+# filtre~ à huile => $1 فلتر زيت
+# filtre~ à carburant => $1 فلتر وقود
+# filtre~ à air => $1 فلتر هواء
+Carte des véhicules => خريطة المركبات
+# en route => $1 تسير
+# en excès => $1 مسرعة
+# à l'arrêt => $1 متوقفة
+# muets => $1 صامتة
+# en route maintenant => $1 في الطريق الآن
+Tous à l'arrêt => الكل متوقف الآن
+Toute la carte => كل الخريطة
+Zone choisie => المكان المختار
+milliers de km => بآلاف الكم
+km restants => كم باقية
+km de retard => كم تأخير
+Prochaine à # km · compteur # km => القادم عند $1 كم · العداد $2 كم
+Prévue à # km · compteur # km => كان عند $1 كم · العداد $2 كم
+Fiche de § => بطاقة $1`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;
@@ -1763,7 +1784,7 @@ W.FC_T=s=>{const n=nz(s);if(!n)return null;if(/\S[^\S\n]*\n\s*\S/.test(s)&&!X.ha
 if(!W.MutationObserver||!D.addEventListener)return;
 const AT=['placeholder','aria-label','title','alt'],DONE=new WeakMap(),SK='script,style,textarea,datalist,[translate="no"],.a4s,.a4e,.etv';
 function tx(n){const v=n.data;if(DONE.get(n)===v)return;const pe=n.parentElement,pi=pe&&(pe.id||pe.dataset&&pe.dataset.c&&'c'),r=pi&&X.get(nz(v)+'@'+pi)||FC_T(v);if(r==null){DONE.set(n,v);return}const o=(/^\s/.test(v)?' ':'')+r+(/\s$/.test(v)?' ':'');DONE.set(n,o);n.data=o}
-function at(e,a){const v=e.getAttribute(a);if(!v||AR.test(v))return;const r=FC_T(v);if(r!=null&&r!==v)e.setAttribute(a,r)}
+function at(e,a){const v=e.getAttribute(a);if(!v||AR.test(v)||v[0]==='\u2066')return;const r=FC_T(v);if(r!=null&&r!==v)e.setAttribute(a,r)}
 function go(n){if(n.nodeType===3){const p=n.parentElement;if(p&&!p.closest(SK))tx(n);return}if(n.nodeType!==1||n.closest(SK))return;walk(n)}
 function walk(e){if(e.matches(SK))return;if(e.tagName==='OPTION'&&!e.hasAttribute('value'))e.setAttribute('value',e.textContent);for(const a of AT)if(e.hasAttribute(a))at(e,a);for(let c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3)tx(c);else if(c.nodeType===1)walk(c)}
 new MutationObserver(l=>{for(const m of l){if(m.type==='childList')m.addedNodes.forEach(go);else if(m.type==='characterData')go(m.target);else if(!m.target.closest(SK))at(m.target,m.attributeName)}}).observe(D,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:AT});
