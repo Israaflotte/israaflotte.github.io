@@ -844,22 +844,23 @@ if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message
 let usrs=[],usrLoaded=false;
 async function usrLoad(){usrLoaded=true;const l=$('#usrL');if(!sb||!user){return}if(!navigator.onLine){l.innerHTML='<p class="sub" style="margin:0">Connexion Internet nécessaire.</p>';return}
   l.innerHTML='<p class="sub" style="margin:0">Chargement…</p>';
-  const{data,error}=await sb.from('profiles').select('id,email,nom,role,vehicules');if(error){l.innerHTML=`<p class="sub" style="margin:0">Liste indisponible : ${esc(error.message)}</p>`;usrLoaded=false;return}
+  const{data,error}=await sb.from('profiles').select('id,email,nom,role,vehicules,gps');if(error){l.innerHTML=`<p class="sub" style="margin:0">Liste indisponible : ${esc(error.message)}</p>`;usrLoaded=false;return}
   usrs=(Array.isArray(data)?data:[]).sort((a,b)=>(a.role==='bloque')-(b.role==='bloque')||String(a.nom||a.email).localeCompare(String(b.nom||b.email)));usrRender()}
 function usrRender(){const l=$('#usrL');const nm_=k=>{const v=S.veh.find(x=>key(x.mat)===k);return v?v.mat:k};
-  l.innerHTML=usrs.length?usrs.map(u=>`<div class="vrow"><span><b>${esc(u.nom||u.email||'')}</b><small>${esc(u.nom?u.email:'')}${u.nom?' · ':''}${esc(ROLES[u.role]||u.role)}${u.role==='chauffeur'?' · '+((u.vehicules||[]).length?(u.vehicules||[]).map(nm_).join(', '):'aucun véhicule'):''}</small></span><button class="ib" type="button" data-usr="${esc(u.id)}" aria-label="Modifier le compte"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`).join('')
+  l.innerHTML=usrs.length?usrs.map(u=>`<div class="vrow"><span><b>${esc(u.nom||u.email||'')}</b><small>${esc(u.nom?u.email:'')}${u.nom?' · ':''}${esc(ROLES[u.role]||u.role)}${u.role==='chauffeur'?' · '+((u.vehicules||[]).length?(u.vehicules||[]).map(nm_).join(', '):'aucun véhicule'):''}${u.gps&&(u.role==='saisie'||u.role==='lecture')?' · GPS':''}</small></span><button class="ib" type="button" data-usr="${esc(u.id)}" aria-label="Modifier le compte"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>`).join('')
     :'<p class="sub" style="margin:0">Aucun compte. Créez les comptes dans Supabase (Authentication), puis donnez-leur un rôle ici.</p>'}
 async function usrEdit(id){const u=usrs.find(x=>x.id===id);if(!u)return;const self=u.id===user.id,sel=new Set(u.vehicules||[]);
   const mats=[...new Set([...S.veh.map(v=>v.mat),...allMats()])].sort((a,b)=>a.localeCompare(b));
   const a=await ask(u.email||'Compte',self?'Votre propre compte : le rôle Responsable ne peut pas être retiré ici.':'Rôle et véhicules affectés.',[['Enregistrer','ok','primary'],['Annuler','no']],
    `<div class="fld"><label for="usNom">Nom du chauffeur / de l'agent</label><input id="usNom" value="${esc(u.nom||'')}"></div>
     <div class="fld"><label for="usRole">Rôle</label><select id="usRole"${self?' disabled':''}>${['admin','saisie','chauffeur','lecture','bloque'].map(r=>`<option value="${r}"${r===u.role?' selected':''}>${esc(ROLES[r])}</option>`).join('')}</select></div>
+    ${self?'':`<div class="ckl" style="margin:0 0 14px"><label><input type="checkbox" id="usGps"${u.gps?' checked':''}><span><b>Suivi GPS</b> <small style="color:var(--mut)">Carte, distances et vitesses. Pour les rôles Saisie et Lecture seule.</small></span></label></div>`}
     <span class="lab">Véhicules affectés (chauffeur)</span><div class="ckl">${mats.map(m=>{const v=findVeh(m);return`<label><input type="checkbox" data-ck="${esc(key(m))}"${sel.has(key(m))?' checked':''}><span><b>${pM(m)}</b> <small style="color:var(--mut)">${esc(modF(v&&v.mod))}${v&&v.cond?' · '+esc(v.cond):''}</small></span></label>`}).join('')||'<p class="sub">Aucun véhicule</p>'}</div>`);
-  if(a.v!=='ok')return;const ks=$$('#mdX input[data-ck]').filter(i=>i.checked).map(i=>i.dataset.ck),nom=(a.usNom||'').trim(),rl=self?u.role:a.usRole;
+  if(a.v!=='ok')return;const gx=$('#mdX #usGps'),gps=!self&&gx?gx.checked:!!u.gps;const ks=$$('#mdX input[data-ck]').filter(i=>i.checked).map(i=>i.dataset.ck),nom=(a.usNom||'').trim(),rl=self?u.role:a.usRole;
   if(rl==='chauffeur'&&!ks.length&&(await ask('Aucun véhicule','Ce chauffeur ne verra aucune donnée tant qu\'aucun véhicule ne lui est affecté.',[['Continuer','yes','primary'],['Corriger','no']])).v!=='yes')return usrEdit(id);
-  const{data,error}=await sb.from('profiles').update({nom:nom||null,role:rl,vehicules:rl==='chauffeur'?ks:[]}).eq('id',u.id).select('id');
+  const{data,error}=await sb.from('profiles').update({nom:nom||null,role:rl,vehicules:rl==='chauffeur'?ks:[],gps}).eq('id',u.id).select('id');
   if(error||!data||!data.length){toast('Modification refusée : '+(error?error.message:'droits insuffisants'),true);return}
-  Object.assign(u,{nom,role:rl,vehicules:rl==='chauffeur'?ks:[]});
+  Object.assign(u,{nom,role:rl,vehicules:rl==='chauffeur'?ks:[],gps});
   if(rl==='chauffeur'&&nom){let ch=0;for(const k of ks){let v=S.veh.find(x=>key(x.mat)===k);if(!v){const m=mats.find(x=>key(x)===k)||k;v={mat:m,mod:'',carb:carbOf(m),int:null};S.veh.push(v)}if(!v.drv&&v.cond!==nom){v.cond=nom;ch++}}if(ch)save()}
   usrRender();renderVeh();toast('Compte mis à jour')}
 $('#usrL').addEventListener('click',e=>{const b=e.target.closest('[data-usr]');if(b)usrEdit(b.dataset.usr)});$('#usrR').onclick=usrLoad;
@@ -1633,9 +1634,9 @@ async function login(e){e.preventDefault();const em=$('#lgE').value.trim(),pw=$(
   const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
   if(error){er.textContent=/invalid/i.test(error.message)?'E-mail ou mot de passe incorrect.':'Connexion impossible : '+error.message;er.hidden=false;return}
   await onUser(data.user,true)}
-async function onUser(u,fresh){user=u;if(fresh)vrS(null);let got=false;try{const{data}=await sb.from('profiles').select('role,nom,vehicules').eq('id',u.id).single();if(data&&data.role){role=data.role;got=true;S.myNom=data.nom||'';S.myMats=role==='chauffeur'?(data.vehicules||[]):null}}catch(e){}
+async function onUser(u,fresh){user=u;if(fresh)vrS(null);let got=false;try{const{data}=await sb.from('profiles').select('role,nom,vehicules,gps').eq('id',u.id).single();if(data&&data.role){role=data.role;got=true;S.gpsOk=!!data.gps;S.myNom=data.nom||'';S.myMats=role==='chauffeur'?(data.vehicules||[]):null}}catch(e){}
   if(!got&&S.roleFor===u.id&&S.role==='chauffeur')S.myMats=S.myMats||[];myMats=role==='chauffeur'||(!got&&S.role==='chauffeur'&&S.roleFor===u.id)?new Set(S.myMats||[]):null;
-  if(!role)role=(S.role&&S.roleFor===u.id)?S.role:'saisie';S.role=role;S.roleFor=u.id;persist();
+  if(!got&&S.roleFor!==u.id)S.gpsOk=false;if(!role)role=(S.role&&S.roleFor===u.id)?S.role:'saisie';S.role=role;S.roleFor=u.id;persist();
   loadSet();if(myMats&&!fId&&!FF.km.value)fReset();if(myMats&&!mId&&!MF.km.value)mReset();renderAll();gate(role==='bloque'?'wait':null);if(role==='bloque')return;startRealtime();syncNow();setTimeout(ntKeep,8000);if(goQ){const g=goQ;goQ='';goTo(g)}
   try{const{data}=await sb.from('profiles').select('id,email,nom,role');if(Array.isArray(data)&&data.length){S.nms=Object.fromEntries(data.filter(p=>p.role!=='bloque').map(p=>[p.id,p.nom||p.email]));persist();if(cur==='rep')renderRep()}}catch(e){}}
 async function logout(){if(navigator.onLine&&pending())await syncNow();const n=pending();
@@ -1865,7 +1866,7 @@ $('#gRe').onclick=async()=>{if(!navigator.onLine){toast('Connexion Internet néc
 $('#gOut').onclick=()=>signOutWipe();
 async function signOutWipe(){vrS(null);if(user)await ntDrop();const u=user;user=null;role=null;pulledOnce=false;myMats=null;clearTimeout(tSync);
   try{if(chan)sb.removeChannel(chan)}catch(e){}chan=null;try{if(sb&&u)await sb.auth.signOut({scope:'local'})}catch(e){}
-  S.fuel=[];S.maint=[];S.veh=[];S.docs=[];S.stock=[];S.rqD=null;rqD=null;S.base=null;S.myMats=null;S.myNom='';S.role=null;S.roleFor=null;lastOk=null;try{localStorage.removeItem('fleetMobile.lok')}catch(e){}persist();
+  S.fuel=[];S.maint=[];S.veh=[];S.docs=[];S.stock=[];S.rqD=null;rqD=null;S.base=null;S.myMats=null;S.myNom='';S.role=null;S.roleFor=null;S.gpsOk=false;lastOk=null;try{localStorage.removeItem('fleetMobile.lok')}catch(e){}persist();
   try{await PH.clear()}catch(e){}phU.clear();usrs=[];usrLoaded=false;
   fReset();mReset();loadSet();renderAll();setPill();go('home');gate('login')}
 
@@ -1877,7 +1878,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v7.9 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v8.0 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -2208,7 +2209,7 @@ const tabV=id=>{const w=$(id),b=w&&w.querySelector('.on');if(b)w.scrollLeft=b.of
 /* =============== SUIVI GPS (WhatsGPS, lecture seule, responsable uniquement) =============== */
 const GPV=[['Hassi Messaoud',31.68,6.07],['Ouargla',31.95,5.33],['Touggourt',33.1,6.07],['El Oued',33.37,6.85],['El M\'Ghair',33.95,5.92],['Ghardaïa',32.49,3.67],['Zelfana',32.4,4.22],['Hassi R\'Mel',32.93,3.27],['Laghouat',33.8,2.88],['El Menia',30.58,2.88],['In Amenas',28.04,9.56],['Illizi',26.51,8.48],['Djanet',24.55,9.48],['Bordj Omar Driss',28.15,6.83],['El Borma',31.68,9.25],['In Salah',27.2,2.48],['Adrar',27.87,-.29],['Reggane',26.72,.17],['Timimoun',29.26,.23],['Tamanrasset',22.79,5.53],['Béchar',31.62,-2.22],['Tindouf',27.67,-8.15],['Biskra',34.85,5.73],['Bir El Ater',34.74,8.06],['Tébessa',35.4,8.12],['Khenchela',35.43,7.14],['Batna',35.56,6.17],['Sétif',36.19,5.41],['M\'Sila',35.7,4.54],['Djelfa',34.67,3.26],['Bouira',36.37,3.9],['Sour El Ghozlane',36.15,3.69],['Médéa',36.26,2.75],['Blida',36.47,2.83],['Alger',36.75,3.06],['Boumerdès',36.76,3.47],['Tizi Ouzou',36.71,4.05],['Béjaïa',36.75,5.06],['Constantine',36.36,6.61],['Skikda',36.87,6.91],['Annaba',36.9,7.76],['Oran',35.7,-.64]];
 let GP=[],GPJ=new Map(),gpT=0,gpE='',gpF='all',gpP='',gpB=false;
-const gpAdm=()=>!!user&&role==='admin',gpOf=m=>GP.find(g=>key(g.mat)===key(m));
+const gpAdm=()=>!!user&&(role==='admin'||!!S.gpsOk&&(role==='saisie'||role==='lecture')),gpBoss=()=>!!user&&role==='admin',gpOf=m=>GP.find(g=>key(g.mat)===key(m));
 const gpDist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const gpPl=g=>{if(g.lat==null)return null;let b=null;for(const[n,a,o]of GPV){const d=gpDist(g.lat,g.lon,a,o);if(!b||d<b.d)b={n,d}}return b};
 const gpPt=g=>{const p=g.p;return!p?'Position inconnue':p.d<8?'près de '+p.n:`à ${fmt(p.d)} km de ${p.n}`};
@@ -2244,7 +2245,7 @@ function gpCard(m){const g=gpOf(m);if(!g)return'';const s=gpSt(g),e=gpEst(m),u=g
   <p class="gpl_">${IC6(GPIN,20)}<span>${esc(gpPt(g))}<small>Dernier signal : ${esc(gpAg(g.vu_at).replace('jamais de signal','jamais reçu'))}</small></span></p>
   ${(x=>x.length?`<p class="mu_" style="margin:0 0 8px;color:var(--red);font-weight:650">${pl_(x.length,'excès de vitesse','excès de vitesse')} en 30 jours, maximum ${fmt(Math.max(...x.map(e=>+e.vitesse)))} km/h</p>`:'')(GPX.filter(x=>key(x.mat)===key(m)&&Date.now()-Date.parse(x.at)<2592e6))}<p class="mu_" style="margin:0 0 12px">${e?`Compteur estimé : relevé du ${fd(e.date)} + ${fmt(e.d)} km GPS.`:mu?'Compteur estimé indisponible : le boîtier ne répond plus.':'Compteur estimé : disponible après le prochain relevé réel du compteur.'}</p>${u?`<a class="btn" href="${u}" target="_blank" rel="noopener" style="text-decoration:none;display:grid;place-items:center">Voir sur la carte</a>`:''}</div>`}
 /* un matricule changé dans l'application suit son boîtier */
-async function gpMat(a,b){const g=gpOf(a);if(!g||!gpAdm()||!navigator.onLine)return;try{const{error}=await sb.from('gps_boitier').update({mat:b}).eq('car_id',g.car_id);if(!error)g.mat=b}catch(e){}}
+async function gpMat(a,b){const g=gpOf(a);if(!g||!gpBoss()||!navigator.onLine)return;try{const{error}=await sb.from('gps_boitier').update({mat:b}).eq('car_id',g.car_id);if(!error)g.mat=b}catch(e){}}
 document.addEventListener('click',e=>{const f=e.target.closest('[data-gpf]'),p=e.target.closest('[data-gpp]');if(f){gpF=gpF===f.dataset.gpf?'all':f.dataset.gpf;gpP='';gpZ=null;gpRender()}if(p){gpP=p.dataset.gpp;gpZ=null;const x=$('#gpPl').scrollLeft;gpRender();const w=$('#gpPl');if(w)w.scrollLeft=x}
   if(e.target.closest('#hGps')){vhTab='g';openVeh(null)}});
 /* exces de vitesse releves par le GPS (lecture toutes les 5 minutes) */
@@ -2252,13 +2253,14 @@ let GPX=[];const GPBUS=/coaster|hiace|higer|\bbus\b/i,gpLim=()=>({v1:S.set.v1||1
 const gpHm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())},gpXd=e=>iso(new Date(e.at)),gpXj=()=>GPX.filter(e=>gpXd(e)===today());
 async function gpsVit(){try{const{data,error}=await sb.from('gps_vitesse').select('*').gte('at',new Date(Date.now()-35*864e5).toISOString()).order('at',{ascending:false}).limit(500);if(!error)GPX=(data||[]).map(e=>({...e,p:gpPl(e)})).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))}catch(e){}}
 function gpVit(q){const L=gpLim(),l=GPX.filter(e=>!q||key(e.mat).includes(q)||key(modOf(e.mat)||'').includes(q)),D=new Map();for(const e of l){const d=gpXd(e);(D.get(d)||D.set(d,[]).get(d)).push(e)}
-  return`<h2 class="f_">Excès de vitesse<span>${l.length}</span></h2><button type="button" class="k_ gpli_" id="gpLi"><span>Limites<small>${L.v1} km/h · Coaster et Hiace ${L.v2}</small></span><b>Modifier</b></button>
+  return`<h2 class="f_">Excès de vitesse<span>${l.length}</span></h2><button type="button" class="k_ gpli_" id="gpLi"${gpBoss()?'':' disabled'}><span>Limites<small>${L.v1} km/h · Coaster et Hiace ${L.v2}</small></span>${gpBoss()?'<b>Modifier</b>':''}</button>
   ${l.length?[...D].map(([d,x])=>`<div class="h4_">${d===today()?'Aujourd\'hui':d===addD(today(),-1)?'Hier':fd(d)}</div><div class="k_ l_">${x.map(e=>`<div class="gpr_"><button type="button" data-vh="${esc(e.mat)}">${carS(e.mat)}<span>${pM(e.mat)}<small>${esc(gpPt(e))}</small><small>${gpHm(e.at)} · limite ${+e.limite} km/h</small></span><b class="gpv_">${fmt(e.vitesse)}<small>km/h</small></b></button>${e.lat!=null?`<a href="${gpMap(e)}" target="_blank" rel="noopener" aria-label="Voir ${esc(e.mat)} sur la carte">${IC6(GPIN,21)}</a>`:''}</div>`).join('')}</div>`).join(''):'<div class="empty">Aucun excès de vitesse relevé.</div>'}
   <p class="note">La vitesse est lue toutes les 5 minutes : un excès très court peut ne pas apparaître. À vérifier avant toute décision.</p>`}
 async function gpLimD(){const L=gpLim(),a=await ask('Limites de vitesse','',[['Enregistrer','ok','primary'],['Annuler','no']],`<div class="fld"><label for="gpL1">Tous les véhicules</label><div class="unit"><input id="gpL1" inputmode="numeric" value="${L.v1}"><span>km/h</span></div></div><div class="fld"><label for="gpL2">Coaster et Hiace</label><div class="unit"><input id="gpL2" inputmode="numeric" value="${L.v2}"><span>km/h</span></div></div>`);
   if(a.v!=='ok')return;const x=pn(a.gpL1),y=pn(a.gpL2);if([x,y].some(v=>v==null||isNaN(v)||v<40||v>180)){toast('Limite entre 40 et 180 km/h',true);return}S.set.v1=Math.round(x);S.set.v2=Math.round(y);save();gpRender();toast('Limites enregistrées')}
 let gpMj=false;
 async function gpMaj(b){if(gpMj)return;if(!navigator.onLine){toast('Le suivi GPS a besoin d\'Internet.',true);return}gpMj=true;b.classList.add('on');
+  if(!gpBoss()){try{await gpsLoad(true);toast(gpE?'Lecture GPS impossible pour le moment':'Positions à jour',!!gpE)}catch(e){}gpMj=false;b.classList.remove('on');return}
   try{const r=await Promise.all(['gps','webgps'].map(async n=>{const{data,error}=await sb.functions.invoke(n,{body:{a:'maj'}});return!error&&data&&!data.error&&data.ok!==false}));await gpsLoad(true);toast(r.every(Boolean)?'Positions à jour':r.some(Boolean)?'Une des deux plateformes ne répond pas':'Lecture GPS impossible pour le moment',!r.every(Boolean))}catch(e){toast('Lecture GPS impossible pour le moment',true)}gpMj=false;b.classList.remove('on')}
 document.addEventListener('click',e=>{if(e.target.closest('#gpLi'))gpLimD();const b=e.target.closest('#gpMj');if(b)gpMaj(b)});
 /* =============== CARTE DES VÉHICULES ET ACCUEIL VIVANT (GPS, responsable) ; contour : Natural Earth, domaine public =============== */

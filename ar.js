@@ -1821,7 +1821,9 @@ Terminez ou videz la ligne commencée => أكمل السطر الذي بدأته
 # véhicule~ sans date de relève à indiquer => $1 مركبة بلا تاريخ مناوبة
 Filtres changés => الفلاتر المغيّرة
 Même modèle => نفس الموديل
-· seul chauffeur => · سائق وحيد`;
+· seul chauffeur => · سائق وحيد
+
+Carte, distances et vitesses. Pour les rôles Saisie et Lecture seule. => الخريطة والمسافات والسرعات. لدوري الإدخال والاطلاع فقط.`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;
