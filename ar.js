@@ -1850,7 +1850,18 @@ Filtres enregistrés => تم تسجيل الفلاتر
 hors règle : § => خارج الدور: $1
 Choisir… => اختر…
 Fiche => البطاقة
-Ouvrir la fiche de § => فتح بطاقة $1`;
+Ouvrir la fiche de § => فتح بطاقة $1
+Moteur => المحرك
+Moteur de ce véhicule => محرك هذه المركبة
+4 cylindres => 4 سيلندر
+6 cylindres => 6 سيلندر
+§ : 4 cylindres => $1: 4 سيلندر
+§ : 6 cylindres => $1: 6 سيلندر
+selon le moteur => حسب المحرك
+Moteur de ce Coaster ? => ما محرك هذه الـ Coaster؟
+§ La quantité d'huile en dépend. => $1 كمية الزيت تتعلق به.
+Je ne sais pas => لا أعرف
+§ ou § L => $1 أو $2 ل`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;
