@@ -1848,7 +1848,9 @@ Cochez au moins un filtre. => اختر فلترا واحدا على الأقل.
 Filtre enregistré => تم تسجيل الفلتر
 Filtres enregistrés => تم تسجيل الفلاتر
 hors règle : § => خارج الدور: $1
-Choisir… => اختر…`;
+Choisir… => اختر…
+Fiche => البطاقة
+Ouvrir la fiche de § => فتح بطاقة $1`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;
