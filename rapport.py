@@ -66,7 +66,9 @@ def oper(r): return r['op'] if r.get('type') == 'Autre' and r.get('op') else ('P
 ordre = lambda r: (r.get('date') or '', r.get('heure') or '99', r.get('ts') or 0)
 def modele(t): return ' '.join(w.upper() if re.search(r'\d', w) else w[:1].upper() + w[1:].lower() for w in str(t or '').split())
 
-ETAPES = [[], ['fh'], ['fc', 'fa'], ['fh']]; FILTRE = {'fh': 'filtre à huile', 'fc': 'filtre à carburant', 'fa': 'filtre à air'}; PREP = 1500
+VIE = {'fh': 2, 'fc': 4, 'fa': 4}; TYPF = {'filtre à huile': 'fh', 'filtre à carburant': 'fc', 'filtre à air': 'fa'}
+DEP = [{'fh': 0, 'fc': 1, 'fa': 1}, {'fh': 1, 'fc': 2, 'fa': 2}, {'fh': 0, 'fc': 3, 'fa': 3}, {'fh': 1, 'fc': 0, 'fa': 0}]
+FILTRE = {'fh': 'filtre à huile', 'fc': 'filtre à carburant', 'fa': 'filtre à air'}; PREP = 1500
 class Parc:
     def __init__(s, o, avant=None):
         """avant=(ts_ms, date) : etat connu a ce moment-la"""
@@ -109,27 +111,22 @@ class Parc:
         if num(v.get('km')): l.append(F(v['km']))
         return max(l) if l else None
     def filtres(s, k):
-        """regle des filtres : vidange simple, puis + filtre a huile, puis + filtres carburant et air, puis + filtre a huile, puis simple... (meme calcul que l'application)"""
+        """un compteur par filtre : huile toutes les 2 vidanges, carburant et air toutes les 4 (meme calcul que l'application)"""
         l = sorted((r for r in s.mm if key(r.get('mat')) == k and not ispan(r)), key=lambda r: (r['date'], round(F(r.get('km'))), r.get('ts') or 0))
-        vd = {r['date'] for r in l if isvid(r)}; o = (s.veh.get(k) or {}).get('pol'); fait = not o; n, f = None, []
+        vd = {r['date'] for r in l if isvid(r)}; o = (s.veh.get(k) or {}).get('pol'); fait = not o; c, vu = {}, False
+        a = lambda r, x: bool(r.get(x)) or TYPF.get(str(r.get('type') or '').lower()) == x
         for r in l:
-            if not isvid(r) and r['date'] in vd: continue
-            if o and not fait and (r.get('ts') or 0) > o['ts']: n, f, fait = o['n'], list(ETAPES[o['n']]), True
-            d = [x for x in ('fh', 'fc', 'fa') if (any(y.get(x) for y in l if y['date'] == r['date']) if isvid(r) else r.get(x))]
-            if isvid(r):
-                if 'fc' in d or 'fa' in d:
-                    mq = [x for x in ('fc', 'fa') if x not in d]
-                    n, f = (2, mq) if mq else (3, ['fh'])
-                elif n == 2: pass
-                elif 'fh' in d: n = 0 if n == 3 else 2; f = list(ETAPES[n])
-                else: n, f = 3 if n == 3 else 1, ['fh']
-            elif d and n is not None and f:
-                x = [y for y in f if y not in d]
-                if len(x) != len(f):
-                    f = x
-                    if not f: n = (n + 1) % 4; f = list(ETAPES[n])
-        if o and not fait: n, f = o['n'], list(ETAPES[o['n']])
-        return n, f
+            v = isvid(r)
+            if not v and r['date'] in vd: continue
+            if o and not fait and (r.get('ts') or 0) > o['ts']: c, vu, fait = dict(DEP[o['n']]), True, True
+            d = [x for x in VIE if any(a(y, x) for y in ([y for y in l if y['date'] == r['date']] if v else [r]))]
+            if v:
+                ca, h = 'fc' in d or 'fa' in d, 'fh' in d
+                c = {x: 0 if x in d else c[x] + 1 if x in c else 1 if x == 'fh' else 3 if h or ca else 2 for x in VIE}; vu = True
+            else: c.update({x: 0 for x in d})
+        if o and not fait: c, vu = dict(DEP[o['n']]), True
+        if not vu: return None, []
+        return next((i for i, z in enumerate(DEP) if z == c), -1), [x for x in VIE if c[x] + 1 >= VIE[x]]
     def afaire(s, k):
         if s.set.get('pol') is False: return 'Faire la vidange'
         n, f = s.filtres(k); return 'Vidange' if n is None else 'Vidange + ' + ' + '.join(FILTRE[x] for x in f) if f else 'Vidange simple'
