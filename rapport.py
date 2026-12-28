@@ -66,8 +66,7 @@ def oper(r): return r['op'] if r.get('type') == 'Autre' and r.get('op') else ('P
 ordre = lambda r: (r.get('date') or '', r.get('heure') or '99', r.get('ts') or 0)
 def modele(t): return ' '.join(w.upper() if re.search(r'\d', w) else w[:1].upper() + w[1:].lower() for w in str(t or '').split())
 
-VIE = {'fh': 2, 'fc': 4, 'fa': 4}; TYPF = {'filtre à huile': 'fh', 'filtre à carburant': 'fc', 'filtre à air': 'fa'}
-DEP = [{'fh': 0, 'fc': 1, 'fa': 1}, {'fh': 1, 'fc': 2, 'fa': 2}, {'fh': 0, 'fc': 3, 'fa': 3}, {'fh': 1, 'fc': 0, 'fa': 0}]
+TYPF = {'filtre à huile': 'fh', 'filtre à carburant': 'fc', 'filtre à air': 'fa'}
 FILTRE = {'fh': 'filtre à huile', 'fc': 'filtre à carburant', 'fa': 'filtre à air'}; PREP = 1500
 class Parc:
     def __init__(s, o, avant=None):
@@ -111,22 +110,29 @@ class Parc:
         if num(v.get('km')): l.append(F(v['km']))
         return max(l) if l else None
     def filtres(s, k):
-        """un compteur par filtre : huile toutes les 2 vidanges, carburant et air toutes les 4 (meme calcul que l'application)"""
+        """huile une vidange sur deux ; carburant a 20 000 km (30 000 si excellent), demande a la vidange d'avant, 1 000 km de tolerance ; air controle a chaque vidange (meme calcul que l'application)"""
         l = sorted((r for r in s.mm if key(r.get('mat')) == k and not ispan(r)), key=lambda r: (r['date'], round(F(r.get('km'))), r.get('ts') or 0))
-        vd = {r['date'] for r in l if isvid(r)}; o = (s.veh.get(k) or {}).get('pol'); fait = not o; c, vu = {}, False
+        vd = {r['date'] for r in l if isvid(r)}; v = s.veh.get(k) or {}; o = v.get('pol'); fait = not o; c = der = fu = None
         a = lambda r, x: bool(r.get(x)) or TYPF.get(str(r.get('type') or '').lower()) == x
+        def au(j): q = [F(r['km']) for r in s.par[k] if num(r.get('km')) and (r.get('date') or '') <= j]; return max(q) if q else None
         for r in l:
-            v = isvid(r)
-            if not v and r['date'] in vd: continue
-            if o and not fait and (r.get('ts') or 0) > o['ts']: c, vu, fait = dict(DEP[o['n']]), True, True
-            d = [x for x in VIE if any(a(y, x) for y in ([y for y in l if y['date'] == r['date']] if v else [r]))]
-            if v:
-                ca, h = 'fc' in d or 'fa' in d, 'fh' in d
-                c = {x: 0 if x in d else c[x] + 1 if x in c else 1 if x == 'fh' else 3 if h or ca else 2 for x in VIE}; vu = True
-            else: c.update({x: 0 for x in d})
-        if o and not fait: c, vu = dict(DEP[o['n']]), True
-        if not vu: return None, []
-        return next((i for i, z in enumerate(DEP) if z == c), -1), [x for x in VIE if c[x] + 1 >= VIE[x]]
+            w = isvid(r)
+            if not w and r['date'] in vd: continue
+            if o and not fait and (r.get('ts') or 0) > o['ts']: c, fait = 1 if o['n'] else 0, True
+            J = [y for y in l if y['date'] == r['date']] if w else [r]; h = any(a(y, 'fh') for y in J); y = next((y for y in J if a(y, 'fc')), None)
+            if y: fu = [F(r['km']) if num(r.get('km')) else au(r['date']), y.get('fcq') == 'x', y.get('ts') or 0]
+            if w: der, c = r, 0 if h else 1
+            elif h: c = 0
+        if o and not fait: c = 1 if o['n'] else 0
+        z = v.get('fcr')
+        if z and num(z.get('km')) and F(z['km']) > 0 and (not fu or z['ts'] > fu[2]): fu = [F(z['km']), z.get('q') == 'x', z['ts']]
+        if not der and not o: return None, []
+        n = 1 if c else 0; f = ['fh'] if n else []
+        if fu and fu[0] is not None:
+            b = [x for x in (nextkm(der) if der else None, s.kmact(k)) if x is not None]
+            it = (F(der.get('int')) if der and num(der.get('int')) else 0) or (F(v['int']) if num(v.get('int')) else 0) or F(s.set.get('int') or 8000)
+            if b and fu[0] + (30000 if fu[1] else 20000) + 1000 < max(b) + it: f.append('fc')
+        return n, f
     def afaire(s, k):
         if s.set.get('pol') is False: return 'Faire la vidange'
         n, f = s.filtres(k); return 'Vidange' if n is None else 'Vidange + ' + ' + '.join(FILTRE[x] for x in f) if f else 'Vidange simple'
