@@ -30,6 +30,9 @@ const ordF=r=>sk(r)+' '+String(Math.round((+r.km||0)*10)).padStart(11,'0');
 const ordM=r=>r.date+' '+String(Math.round(+r.km||0)).padStart(9,'0')+' '+(r.ts||0);
 const lit=r=>r.lit!=null?r.lit:(r.mnt!=null&&r.prix?r.mnt/r.prix:null);
 const isVid=t=>String(t||'').toLowerCase()==='vidange';
+/* huile ajoutée entre deux vidanges : ne change jamais l'échéance */
+const APT="Appoint d'huile",isApt=t=>/^appoint/i.test(String(t||'')),oilR=r=>isVid(r.type)||isApt(r.type),typL=()=>{const l=S.set.types.filter(t=>t!=='Panne'&&!isApt(t)),i=l.findIndex(isVid);l.splice(i+1,0,APT);return l};
+const APC={n:'Baisse normale',f:'Fuite',r:'Après réparation',i:'Inconnue'};
 const isPan=r=>r.type==='Panne',panOpen=r=>isPan(r)&&!r.rem;
 const mLabT=r=>r.type==='Autre'&&r.op?r.op:isPan(r)&&r.op?'Panne : '+r.op:r.type;
 const kmA=r=>!!r.kmAtt&&r.km==null;
@@ -309,6 +312,13 @@ function lastF(m,ex){let b=null;for(const r of S.fuel)if(r.id!==ex&&key(r.mat)==
 function neighF(m,k,ex){let p=null,n=null;for(const r of S.fuel){if(r.id===ex||key(r.mat)!==key(m))continue;const s=ordF(r);if(s<=k){if(!p||s>ordF(p))p=r}else{if(!n||s<ordF(n))n=r}}return{prev:p,next:n}}
 const recsM=(m,ex)=>S.maint.filter(r=>r.id!==ex&&key(r.mat)===key(m)).sort((a,b)=>ordM(a).localeCompare(ordM(b)));
 function lastVid(m){const a=recsM(m).filter(r=>nextKm(r)!=null||r.pdate);return a.length?a[a.length-1]:null}
+/* huile ajoutée depuis la dernière vidange. Après une réparation, l'huile remplacée n'est pas une consommation. */
+const AP1=()=>S.set.ap1==null?.3:+S.set.ap1,AP2=()=>S.set.ap2==null?.5:+S.set.ap2;
+function aptOf(m,ex){const l=recsM(m,ex),i=l.map(r=>isVid(r.type)).lastIndexOf(true),lv=i>=0?l[i]:null,lim=addD(today(),-90),a=(lv?l.slice(i+1):l.filter(r=>r.date>=lim)).filter(r=>isApt(r.type)&&+r.qte>0),c=a.filter(r=>r.cau!=='r'),q=Math.round(sum(a,r=>+r.qte)*100)/100,qc=sum(c,r=>+r.qte),ks=c.map(r=>r.km!=null?+r.km:kmAt_(m,r.date)).filter(k=>k!=null),km=lv&&lv.km!=null&&ks.length?Math.max(...ks)-lv.km:null,rate=km!=null&&km>=1000?Math.round(qc/km*1e5)/100:null;
+  let lvl=0;if(rate!=null&&rate>=AP1())lvl=1;if(c.some(r=>r.cau==='f'))lvl=1;if(c.length>1||rate!=null&&rate>AP2())lvl=2;return{a,n:a.length,q,rate,km,lvl,lv,fu:c.some(r=>r.cau==='f')}}
+const aptTx=A=>[`+${qTx(A.q)} L en ${pl_(A.n,'appoint')}`,A.rate!=null?`${qTx(A.rate)} L pour 1 000 km`:'',A.fu?'fuite signalée':''].filter(Boolean).join(' · ');
+const aptAl=()=>[...new Set(S.maint.filter(r=>isApt(r.type)).map(r=>key(r.mat)))].map(k=>(S.maint.find(r=>key(r.mat)===k)||{}).mat).filter(m=>m&&isMine(m)).map(m=>({m,A:aptOf(m)})).filter(x=>x.A.lvl).sort((x,y)=>y.A.lvl-x.A.lvl||y.A.q-x.A.q);
+const aptLn=m=>{const A=aptOf(m);return A.n?`<div class="apl_${A.lvl>1?' r':A.lvl?' w':''}">${esc(aptTx(A))}<small>${A.lvl>1?'Faites contrôler les fuites et le moteur':A.lvl?'À surveiller':A.lv?"Huile ajoutée depuis la dernière vidange":"Huile ajoutée en 90 jours"}</small></div>`:''};
 function intOf(m){return vRef(m).int.x||S.set.int}
 function carbOf(m){const v=findVeh(m);if(v&&v.carb&&S.set.prix[v.carb]!=null)return v.carb;const l=lastF(m);return l&&S.set.prix[l.carb]!=null?l.carb:S.set.carb}
 function state(m){const lv=lastVid(m),ka=kmAct(m);let lvl=0,rest=null,next=null,why='';
@@ -492,14 +502,19 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-anf]'),c=e
 /* =============== ENTRETIEN =============== */
 const MF={mat:$('#mMat'),km:$('#mKm'),date:$('#mDate'),int:$('#mInt'),qte:$('#mQte'),hui:$('#mHui'),cout:$('#mCout'),op:$('#mOp'),ref:$('#mRef'),prest:$('#mPrest'),pkm:$('#mPkm'),pdate:$('#mPdate'),desc:$('#mDesc')};
 let mTyp='Vidange',mHui='',mId=null,mFl={fh:false,fc:false,fa:false,fx:false},mIntT=false,mSub='ech',mEF='all',mP='all',mHT='';
-function mRenderTypes(){$('#mTyp').innerHTML=S.set.types.filter(t=>t!=='Panne').map(t=>`<button type="button" data-v="${esc(t)}"${t===mTyp?' class="on"':''}>${esc(t)}</button>`).join('');
-  $('#mHT').innerHTML='<button type="button" data-t="" class="on">Tous types</button>'+[...S.set.types.filter(t=>t!=='Panne'),'Panne'].map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');mHT=''}
+function mRenderTypes(){$('#mTyp').innerHTML=typL().map(t=>`<button type="button" data-v="${esc(t)}"${t===mTyp?' class="on"':''}>${esc(t)}</button>`).join('');
+  $('#mHT').innerHTML='<button type="button" data-t="" class="on">Tous types</button>'+[...typL(),'Panne'].map(t=>`<button type="button" data-t="${esc(t)}">${esc(t)}</button>`).join('');mHT=''}
 function mRenderHuis(){$('#mHuis').innerHTML=S.set.huiles.map(h=>`<button type="button" data-v="${esc(h)}"${h===mHui?' class="on"':''}>${esc(h)}</button>`).join('')}
-function mSetTyp(t){mTyp=t;$$('#mTyp button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('#mVid').hidden=!isVid(t);$('#mOpW').hidden=t!=='Autre';
+function mSetTyp(t){const was=mTyp;mTyp=t;$$('#mTyp button').forEach(b=>b.classList.toggle('on',b.dataset.v===t));$('#mVid').hidden=!isVid(t)&&!isApt(t);
+  {const A=isApt(t);$('#mf').classList.toggle('apt_',A);$('#mVidT').textContent=A?'Huile ajoutée':'Huile moteur';$('#mAq').hidden=$('#mAc_').hidden=$('#mApI').hidden=!A;if(!mId)$('#mGo').textContent=A?"Enregistrer l'appoint":"Enregistrer l'intervention";
+    if(A&&!isApt(was)){for(const[k]of FL)mSetF(k,false);if(!mId){if(MF.qte.value===mAuto.q)MF.qte.value='';mQH('');mAuto.q=null}}else if(!A&&isApt(was)&&!mId){MF.qte.value='';mCau='';mAuto.m=null;if(isVid(t))mPrefill()}apUp()}$('#mOpW').hidden=t!=='Autre';
   if(t==='Autre'){$('#mOpL').innerHTML=[...new Set(S.maint.filter(r=>r.op).map(r=>r.op))].slice(-40).map(o=>`<option value="${esc(o)}">`).join('');if(!mId&&!MF.op.value)setTimeout(()=>MF.op.focus(),50)}
   if(!mId){if(t==='Filtre à huile'&&!mFl.fh){mSetF('fh',true);oilF(true)}if(t==='Filtre à carburant')mSetF('fc',true);if(t==='Filtre à air')mSetF('fa',true)}mHints()}
 function mSetHui(h){setTimeout(mStkUp,0);mHui=h;$$('#mHuis button').forEach(b=>b.classList.toggle('on',b.dataset.v===h));if(S.set.huiles.includes(h))MF.hui.value=''}
-let mAirS='',mFcq='';
+let mAirS='',mFcq='',mCau='';
+function apUp(){if(!isApt(mTyp))return;const q=pn(MF.qte.value);$('#mAq div').innerHTML=[.5,1,1.5,2].map(x=>`<button type="button" data-aq="${x}"${q===x?' class="on"':''}>${qTx(x)} L</button>`).join('');$('#mAc_ div').innerHTML=Object.entries(APC).map(([k,l])=>`<button type="button" data-ac="${k}"${mCau===k?' class="on"':''}>${l}</button>`).join('');
+  const m=nm(MF.mat.value),e=$('#mApI');let t='',c='';if(m&&allMats().some(x=>key(x)===key(m))){const o=vRef(m).huile.x,h=(MF.hui.value.trim()||mHui||'');if(o&&h&&nOil(h)!==nOil(o)){t=`Attention : le moteur contient de la ${o}. Évitez de mélanger.`;c='warn'}else{const A=aptOf(m,mId);t=A.n?`Déjà ${qTx(A.q)} L ajoutés ${A.lv?'depuis la dernière vidange':'en 90 jours'}`:"La prochaine vidange ne change pas";}}hint('#mApI',t,c);if(c==='warn')hint('#mRefH','')}
+$('#mVid').addEventListener('click',e=>{const a=e.target.closest('[data-aq]'),c=e.target.closest('[data-ac]');if(a){MF.qte.value=qTx(+a.dataset.aq);mStkUp()}if(c)mCau=mCau===c.dataset.ac?'':c.dataset.ac;if(a||c||isApt(mTyp))setTimeout(apUp,0)});
 function faUp(){const V=isVid(mTyp)&&polOn(),A=$('#mAir'),Q=$('#mFq'),st=mFl.fa?'c':mAirS;$('#mFilt').classList.toggle('noa_',V);A.hidden=!V;A.innerHTML=V?`<b>Filtre à air, contrôlé ?</b><div>${[['b','Bon'],['n','Nettoyé'],['c','Changé']].map(([k,t])=>`<button type="button" data-air="${k}"${st===k?' class="on"':''}>${t}</button>`).join('')}</div>`:'';
   Q.hidden=!mFl.fc;const m=nm(MF.mat.value);let q=mFcq;if(!q&&mFl.fc&&m&&!mId){const f=polF(m).fu;q=f?f.q:'n'}Q.innerHTML=mFl.fc?`<b>Qualité du filtre à carburant</b><div style="grid-template-columns:1fr 1fr!important">${['n','x'].map(k=>`<button type="button" data-fcq="${k}"${(q||'n')===k?' class="on"':''}>${k==='n'?'Ordinaire':'Excellente'}<br><small>${fmt(FCK_[k])} km</small></button>`).join('')}</div>`:''}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-air]'),q=e.target.closest('[data-fcq]');if(a){const k=a.dataset.air;if(k==='c'){mAirS='';mSetF('fa',!mFl.fa)}else{const o=mAirS===k&&!mFl.fa;mAirS=o?'':k;if(mFl.fa)mSetF('fa',false)}faUp()}if(q){mFcq=q.dataset.fcq;faUp()}});
@@ -522,7 +537,7 @@ function mPrefill(){const m=nm(MF.mat.value);if(!m||mId)return;const R=vRef(m);i
   /* filtres cochés pour un autre véhicule : on ne les garde pas */
   if(polM&&polM!==key(m)&&allMats().some(x=>key(x)===key(m))){for(const k of['fh','fc','fa'])mSetF(k,false);polM=null}
   if(!mHui||mHui===mAuto.h){const h=R.huile.x||'';mSetHui(h);MF.hui.value=h&&!S.set.huiles.includes(h)?h:'';mAuto.h=h}
-  if(!MF.qte.value||MF.qte.value===mAuto.q){const q=R.qte.x!=null?qTx(R.qte.x+(mFl.fh?OILF():0)):'';MF.qte.value=q;mAuto.q=q;mQH(q&&!mFl.fh&&OILF()?`+${qTx(OILF())} L si filtre à huile`:'')}
+  if(!isApt(mTyp)&&(!MF.qte.value||MF.qte.value===mAuto.q)){const q=R.qte.x!=null?qTx(R.qte.x+(mFl.fh?OILF():0)):'';MF.qte.value=q;mAuto.q=q;mQH(q&&!mFl.fh&&OILF()?`+${qTx(OILF())} L si filtre à huile`:'')}
   mAuto.m=key(m);mRefHint(R)}
 function mRefHint(R){if(!R)return hint('#mRefH','');const c=l=>l.map(([x,n])=>`${typeof x==='number'?fmt(x,x%1?1:0)+' L':x} (${n} véh.)`).join(' ou '),mr=R.mr;
   if(R.huile.s==='v')hint('#mRefH','Huile de la fiche de ce véhicule','ok');
@@ -530,10 +545,10 @@ function mRefHint(R){if(!R)return hint('#mRefH','');const c=l=>l.map(([x,n])=>`$
   else if(R.huile.s==='m')hint('#mRefH',`Proposé d'après ${mr.n} autre${mr.n>1?'s':''} ${mr.mod} : à vérifier${R.qte.s==='?'?' · quantités : '+c(mr.qte):''}`,'warn');
   else if(R.huile.s==='?')hint('#mRefH',`Huile variable chez les ${mr.mod} : ${c(mr.huile)}. Choisissez celle de ce véhicule.`,'warn');
   else hint('#mRefH','Aucune huile connue pour ce véhicule')}
-function mReset(){navSoon();mId=null;mHr=null;mCyl=null;mAirS='';mFcq='';polM=null;mQH('');mIntT=false;mAuto={};$('#mNst').checked=true;hint('#mRefH','');$('#mEdit').hidden=true;$('#mGo').textContent="Enregistrer l'intervention";
+function mReset(){navSoon();mId=null;mHr=null;mCyl=null;mAirS='';mFcq='';mCau='';polM=null;mQH('');mIntT=false;mAuto={};$('#mNst').checked=true;hint('#mRefH','');$('#mEdit').hidden=true;$('#mGo').textContent="Enregistrer l'intervention";
   for(const k of['mat','km','qte','hui','cout','op','ref','pkm','pdate','desc'])MF[k].value='';MF.date.value=today();MF.prest.value=S.set.prest||'';MF.int.value=S.set.int||'';
   mHui='';mRenderHuis();for(const[k]of FL)mSetF(k,false);mSetTyp('Vidange');if(myMats&&myMats.size===1){MF.mat.value=allMats()[0]||'';mPrefill()}$('#mMore').open=false;$('#mErr').hidden=true;phDiscard($('#mPh'));phSet($('#mPh'),'mm',null,[]);mHints()}
-function mHints(){cyUp();mStkUp();const m=nm(MF.mat.value),km=pn(MF.km.value);
+function mHints(){cyUp();mStkUp();apUp();const m=nm(MF.mat.value),km=pn(MF.km.value);
   if(!m){hint('#mMatH','');hint('#mKmH','')}else{const v=findVeh(m),s=state(m);
     if(s.lv)hint('#mMatH',`${v&&v.mod?modF(v.mod)+' · ':''}dernière intervention le ${fd(s.lv.date)} à ${fmt(s.lv.km)} km`);
     else if(v||allMats().some(x=>key(x)===key(m)))hint('#mMatH',`${v&&v.mod?modF(v.mod)+' · ':''}aucune vidange enregistrée`);
@@ -551,8 +566,8 @@ MF.mat.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('
 for(const k of['km','pkm','date'])MF[k].addEventListener('input',mHints);
 $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidden=true;$('#mAc').hidden=true;
   const old=mId?S.maint.find(x=>x.id===mId):null,huile=(MF.hui.value.trim()||mHui||'').toUpperCase();
-  const r={id:mId||uid(),date:MF.date.value||today(),mat:cM(MF.mat.value),type:mTyp,km:pn(MF.km.value),int:isVid(mTyp)?pn(MF.int.value):null,pkm:pn(MF.pkm.value),pdate:MF.pdate.value||'',
-    huile:isVid(mTyp)?huile:'',qte:isVid(mTyp)?pn(MF.qte.value):null,fh:mFl.fh,fc:mFl.fc,fa:mFl.fa,fx:mFl.fx,cout:pn(MF.cout.value),prest:MF.prest.value.trim(),ref:MF.ref.value.trim(),desc:MF.desc.value.trim(),op:mTyp==='Autre'?MF.op.value.trim():''};if(!r.op)delete r.op;if(!$('#mStk').hidden?!$('#mNst').checked:old&&old.nst)r.nst=true;
+  const r={id:mId||uid(),date:MF.date.value||today(),mat:cM(MF.mat.value),type:mTyp,km:pn(MF.km.value),int:isVid(mTyp)?pn(MF.int.value):null,pkm:isApt(mTyp)?null:pn(MF.pkm.value),pdate:isApt(mTyp)?'':MF.pdate.value||'',
+    huile:oilR({type:mTyp})?huile:'',qte:oilR({type:mTyp})?pn(MF.qte.value):null,fh:mFl.fh,fc:mFl.fc,fa:mFl.fa,fx:mFl.fx,cout:pn(MF.cout.value),prest:MF.prest.value.trim(),ref:MF.ref.value.trim(),desc:MF.desc.value.trim(),op:mTyp==='Autre'?MF.op.value.trim():''};if(!r.op)delete r.op;if(isApt(mTyp)&&mCau)r.cau=mCau;if(!$('#mStk').hidden?!$('#mNst').checked:old&&old.nst)r.nst=true;
   if(!canWrite())return err('#mErr','Votre compte est en lecture seule.');
   if(old&&!canEdit(old))return err('#mErr','Cette intervention a été saisie par un autre utilisateur : seul le responsable peut la modifier.');
   if(!r.mat)return err('#mErr','Saisissez le matricule.',MF.mat);
@@ -561,6 +576,7 @@ $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidde
   if(r.km!=null&&(isNaN(r.km)||r.km<0))return err('#mErr','Kilométrage invalide.',MF.km);
   if(r.int!=null&&(isNaN(r.int)||r.int<=0))return err('#mErr','Intervalle invalide.',MF.int);
   if(r.qte!=null&&(isNaN(r.qte)||r.qte<=0))return err('#mErr',"Quantité d'huile invalide.",MF.qte);
+  if(isApt(r.type)){if(r.qte==null)return err('#mErr',"Saisissez la quantité d'huile ajoutée.",MF.qte);if(!r.huile)return err('#mErr',"Choisissez l'huile ajoutée.",MF.hui)}
   if(r.cout!=null&&(isNaN(r.cout)||r.cout<0))return err('#mErr','Coût invalide.',MF.cout);
   if(r.pkm!=null&&(isNaN(r.pkm)||(r.km!=null&&r.pkm<=r.km)))return err('#mErr','Le prochain km doit être supérieur au kilométrage.',MF.pkm,'#mMore');
   if(r.date>today())return err('#mErr','La date ne peut pas être dans le futur.',MF.date);
@@ -569,6 +585,7 @@ $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidde
   if(!old&&!kk.ok&&r.km!=null&&ka.km!=null&&r.km<ka.km)w.push(`Kilométrage inférieur au dernier connu (${fmt(ka.km)} km le ${fd(ka.date)}).`);
   if(S.maint.some(x=>x.id!==r.id&&key(x.mat)===key(r.mat)&&x.date===r.date&&x.type===r.type&&(x.op||'')===(r.op||'')))w.push(`Une intervention « ${mLabT(r)} » existe déjà pour ce véhicule à cette date.`);
   {const vo=findVeh(r.mat);if(isVid(r.type)&&r.huile&&vo&&vo.huile&&nOil(vo.huile)!==nOil(r.huile))w.push(`Huile ${r.huile} différente de celle de la fiche du véhicule (${vo.huile}).`)}
+  if(isApt(r.type)){const o=vRef(r.mat).huile.x;if(o&&nOil(o)!==nOil(r.huile))w.push(`Le moteur contient de la ${o} et vous ajoutez de la ${r.huile}.`);if(r.qte>4)w.push(`${qTx(r.qte)} L ajoutés : c'est beaucoup pour un appoint. Vérifiez la quantité, ou enregistrez une vidange.`)}
   if(r.km==null&&(!old||old.kmAtt)&&!old)w.push(isVid(r.type)?'Kilométrage non saisi : la vidange sera enregistrée « km en attente ». La prochaine vidange sera calculée quand vous le compléterez (Entretien › Échéances).':'Kilométrage non saisi : il restera « en attente » dans Entretien › Échéances.');
   if(w.length&&(await ask('À vérifier',w.join('\n'),[['Enregistrer quand même','yes','primary'],['Corriger','no']])).v!=='yes')return;
   if(r.fc)r.fcq=($('#mFq .on')||{dataset:{fcq:'n'}}).dataset.fcq;
@@ -581,13 +598,14 @@ $('#mf').addEventListener('submit',async e=>{e.preventDefault();$('#mErr').hidde
     const v=findVeh(r.mat);if(v&&r.int&&r.int!==S.set.int)v.int=r.int}
   {const v=findVeh(r.mat);if(!old&&r.cyl&&v&&v.cyl!==r.cyl&&canEdit(v))v.cyl=r.cyl}
   r.ts=old?old.ts:Date.now();if(r.km==null&&(old?old.kmAtt:true))r.kmAtt=true;r.ph=phTake($('#mPh'));if(old)putR(S.maint,old,r);else S.maint.push(r);
-  save();const wasEdit=!!old;mReset();renderAll();scrollTo(0,0);const n=nextKm(r);if(!wasEdit)okFx(isVid(r.type)?'Vidange enregistrée':'Intervention enregistrée',n&&r.km!=null?'Prochaine à '+fmt(n)+' km':r.mat);
+  save();const wasEdit=!!old;mReset();renderAll();scrollTo(0,0);const n=nextKm(r);if(!wasEdit)okFx(isVid(r.type)?'Vidange enregistrée':isApt(r.type)?'Appoint enregistré':'Intervention enregistrée',n&&r.km!=null?'Prochaine à '+fmt(n)+' km':r.mat);
+  if(!wasEdit&&isApt(r.type)){const A=aptOf(r.mat);if(A.lvl)setTimeout(()=>ask(A.lvl>1?"Consommation d'huile anormale":"Consommation d'huile à surveiller",`${r.mat}\n${aptTx(A)}\n${A.lvl>1?'Faites contrôler les fuites et le moteur.':'Contrôlez le niveau plus souvent.'}`,[['Compris','no','primary']]),1500)}
   toast(wasEdit?'Modification enregistrée':`Enregistré · ${r.mat}${kmA(r)?' · km en attente':n?' · prochaine à '+fmt(n)+' km':''}`,false,()=>restore(snap));if(wasEdit)mShow('hist')});
 function editM(id){const r=S.maint.find(x=>x.id===id);if(!r)return;if(isPan(r)){panDialog(r);return}hint('#mRefH','');$('#mNst').checked=!r.nst;go('maint');mShow('saisie');mId=id;
   MF.mat.value=r.mat;MF.km.value=r.km??'';MF.date.value=r.date;MF.int.value=r.int??'';MF.qte.value=r.qte!=null?String(r.qte).replace('.',','):'';MF.cout.value=r.cout??'';MF.ref.value=r.ref||'';
   MF.prest.value=r.prest||'';MF.op.value=r.op||'';MF.pkm.value=r.pkm??'';MF.pdate.value=r.pdate||'';MF.desc.value=r.desc||'';
-  if(!S.set.types.includes(r.type)){S.set.types.push(r.type);mRenderTypes()}mSetTyp(r.type);mHui=r.huile||'';mRenderHuis();MF.hui.value=S.set.huiles.includes(mHui)?'':mHui;
-  mAirS=r.fan||'';mFcq=r.fcq||'';for(const[k]of FL)mSetF(k,!!r[k]);$('#mMore').open=!!(r.pkm!=null||r.pdate||r.desc);phDiscard($('#mPh'));phSet($('#mPh'),'mm',r.id,r.ph);
+  if(!typL().includes(r.type)){S.set.types.push(r.type);mRenderTypes()}mSetTyp(r.type);mHui=r.huile||'';mRenderHuis();MF.hui.value=S.set.huiles.includes(mHui)?'':mHui;
+  mCau=r.cau||'';apUp();mAirS=r.fan||'';mFcq=r.fcq||'';for(const[k]of FL)mSetF(k,!!r[k]);$('#mMore').open=!!(r.pkm!=null||r.pdate||r.desc);phDiscard($('#mPh'));phSet($('#mPh'),'mm',r.id,r.ph);
   $('#mEditT').textContent=`Modification · ${r.mat} du ${fd(r.date)}`;$('#mEdit').hidden=false;$('#mGo').textContent='Enregistrer la modification';$('#mErr').hidden=true;mHints();scrollTo(0,0)}
 $('#mCancel').onclick=()=>{mReset();mShow('hist')};
 $('#mDel').onclick=async()=>{const r=S.maint.find(x=>x.id===mId);if(!r)return;if(!canEdit(r)){toast('Seul le responsable peut supprimer cette intervention',true);return}
@@ -799,7 +817,7 @@ function stkCalc(mk,mm){const arts=mk.filter(x=>x.t==='a');
     let q=b?+b.q:0,u=[];for(const x of mv)if(!x.inv&&(!b||af(x)))q+=+x.q;
     for(const r of mm){if(r.nst||isPan(r)||!af(r))continue;const n=skUse(a,arts,r);if(n){q-=n;u.push({r,n})}}
     q=Math.round(q*100)/100;return{a,q,b,mv,u,lvl:!b?0:q<=0?2:a.min!=null&&q<=a.min?1:0}})}
-function skUse(a,arts,r){if(a.cat==='huile')return isVid(r.type)&&r.qte&&nOil(r.huile)===nOil(a.hu)?+r.qte:0;
+function skUse(a,arts,r){if(a.cat==='huile')return oilR(r)&&r.qte&&nOil(r.huile)===nOil(a.hu)?+r.qte:0;
   if(a.cat!=='filtre'||!r[a.ft])return 0;const c=arts.filter(x=>x.cat==='filtre'&&x.ft===a.ft),m=modOf(r.mat),p=c.find(x=>x.mod&&modF(x.mod)===m)||c.find(x=>!x.mod);return p&&p.id===a.id?1:0}
 const stkAll=()=>stkCalc(S.stock,S.maint),stkAl=()=>myMats?[]:stkAll().filter(x=>x.lvl).sort((a,b)=>b.lvl-a.lvl);
 function skArt(a,e){return`${e?`<p class="err">${esc(e)}</p>`:''}<div class="row2"><div class="fld"><label for="saC">Catégorie</label><select id="saC">${Object.entries(skCat).map(([k,l])=>`<option value="${k}"${a.cat===k?' selected':''}>${l}</option>`).join('')}</select></div><div class="fld" data-c="huile"><label for="saH">Huile</label><input id="saH" list="saHl" autocapitalize="characters" value="${esc(a.hu||'')}" placeholder="ex. 10W40"><datalist id="saHl">${S.set.huiles.map(h=>`<option value="${esc(h)}">`).join('')}</datalist></div><div class="fld" data-c="filtre"><label for="saF">Type de filtre</label><select id="saF">${FL.map(([k,l])=>`<option value="${k}"${a.ft===k?' selected':''}>${l}</option>`).join('')}</select></div></div>
@@ -807,7 +825,7 @@ function skArt(a,e){return`${e?`<p class="err">${esc(e)}</p>`:''}<div class="row
    <div class="fld"><label for="saN">Nom (vide = automatique)</label><input id="saN" dir="auto" value="${esc(a.nom||'')}"></div>
    <div class="row2"><div class="fld"><label for="saMin">Alerte sous</label><input id="saMin" inputmode="decimal" value="${esc(a.min??'')}" placeholder="ex. 20"></div>${a.id?'<div></div>':`<div class="fld"><label for="saQ">Quantité présente</label><input id="saQ" inputmode="decimal" value="${esc(a.q0??'')}"></div>`}</div>`}
 async function skArtD(a){let v=a?{...a}:{t:'a',cat:'huile',hu:'',ft:'fh',mod:'',nom:'',min:null},e='';
-  for(;;){const p=ask(a?a.nom:'Nouvel article',a?'':'Le stock baisse tout seul à chaque vidange.',a?[['Enregistrer','ok','primary'],['Supprimer','del','red'],['Annuler','no']]:[['Ajouter','ok','primary'],['Annuler','no']],skArt(v,e)),sh=()=>$$('#mdX [data-c]').forEach(x=>x.hidden=x.dataset.c!==$('#saC').value);$('#saC').onchange=sh;sh();
+  for(;;){const p=ask(a?a.nom:'Nouvel article',a?'':'Le stock baisse tout seul à chaque vidange et à chaque appoint.',a?[['Enregistrer','ok','primary'],['Supprimer','del','red'],['Annuler','no']]:[['Ajouter','ok','primary'],['Annuler','no']],skArt(v,e)),sh=()=>$$('#mdX [data-c]').forEach(x=>x.hidden=x.dataset.c!==$('#saC').value);$('#saC').onchange=sh;sh();
     const r=await p;if(r.v==='no')return;
     if(r.v==='del'){if((await ask('Supprimer cet article ?',`${a.nom}\nSes mouvements seront aussi supprimés. Les vidanges ne changent pas.`,[['Supprimer','yes','red'],['Garder','no']])).v!=='yes')return;const sn=snapshot();S.stock=S.stock.filter(x=>x.id!==a.id&&x.art!==a.id);save();renderAll();toast('Article supprimé',false,()=>restore(sn));return}
     const c=r.saC,hu=nOil(r.saH),mo=modF(r.saM),q=pn(r.saQ),mi=pn(r.saMin);v={...v,cat:c,hu:c==='huile'?hu:'',ft:c==='filtre'?r.saF:'',mod:c==='filtre'?mo:'',u:c==='huile'?'L':'pièce(s)',min:mi,q0:q,nom:(r.saN||'').trim()||(c==='huile'&&hu?'Huile '+hu:c==='filtre'?FL.find(f=>f[0]===r.saF)[1]+(mo?' '+mo:''):'')};
@@ -835,7 +853,7 @@ $('#m-stk').addEventListener('click',e=>{const m=e.target.closest('[data-skm]'),
 /* effet de l'intervention en cours de saisie */
 function mStkUp(){const w=$('#mStk');if(!S.stock.length||myMats){w.hidden=true;return}const r={id:'_',mat:nm(MF.mat.value),type:mTyp,huile:(MF.hui.value.trim()||mHui||''),qte:pn(MF.qte.value)||0,...mFl},arts=S.stock.filter(x=>x.t==='a'),cur=stkCalc(S.stock,S.maint.filter(x=>x.id!==mId)),l=cur.filter(x=>x.b).map(x=>({x,n:skUse(x.a,arts,r)})).filter(z=>z.n);
   w.hidden=!l.length;if(!l.length)return;$('#mStkT').innerHTML=$('#mNst').checked?l.map(({x,n})=>`${esc(x.a.nom)} : ${skQ(x)} → <strong style="color:${x.q-n<0?'var(--red)':'var(--ink)'}">${fmt(x.q-n,(x.q-n)%1?1:0)} ${esc(x.a.u)}</strong>`).join('<br>'):'Fourni par le garage : le stock ne change pas.'}
-$('#mNst').onchange=mStkUp;MF.qte.addEventListener('input',mStkUp);MF.hui.addEventListener('input',mStkUp);
+MF.qte.addEventListener('input',apUp);MF.hui.addEventListener('input',apUp);$('#mNst').onchange=mStkUp;MF.qte.addEventListener('input',mStkUp);MF.hui.addEventListener('input',mStkUp);
 
 /* =============== NOTIFICATIONS =============== */
 const NTC={vid:'Vidanges à prévoir',doc:'Documents à renouveler',rel:'Relèves des chauffeurs',pan:'Pannes en cours',stk:'Stock bas',vit:'Excès de vitesse (tout de suite)',gps:'Boîtiers GPS muets'};
@@ -1102,9 +1120,9 @@ async function vhRender(){const m=vhCur,D=vhData(m),v=D.v,cs=D.cs;
   <div class="cen_">${pM(m)}${v&&v.mod?'':'<small>Fiche à compléter</small>'}${v&&v.anc?`<small>Ancien matricule : ${esc(ancTx(v))}</small>`:''}</div>
   <div class="st3_"><div><b>${D.ka.km!=null?fmt(D.ka.km):'—'}</b><small>km</small></div><div><b>${cs.avg!=null?fmt(cs.avg,1):'—'}</b><small>L/100 km</small></div><div><b>${D.f.length}</b><small>plein${D.f.length>1?'s':''}</small></div></div>
   <div class="f4_"><button type="button" data-va="a4">${IC6(I6.pd,22)}PDF A4</button><button type="button" data-va="q">${IC6(I6.qr,22)}Étiquette</button><button type="button" data-va="p">${IC6(I6.hi,22)}Historique</button><button type="button" data-va="e">${IC6(I6.ed,22)}Modifier</button></div>
-  <div class="f4_" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button type="button" data-va="f">${IC6(I6.fu,22)}Plein</button><button type="button" data-va="m">${IC6(I6.wr,22)}Entretien</button><button type="button" data-va="d">${IC6(I6.dc,22)}Document</button></div>
+  <div class="f4_"><button type="button" data-va="o">${IC6(I6.dr,22)}Appoint</button><button type="button" data-va="f">${IC6(I6.fu,22)}Plein</button><button type="button" data-va="m">${IC6(I6.wr,22)}Entretien</button><button type="button" data-va="d">${IC6(I6.dc,22)}Document</button></div>
   ${mdCard(m,v)}${panCur(m)?`<h2>Panne en cours</h2>${pBig(panCur(m))}`:''}
-  <h2>Prochaine vidange</h2>${vdCard(m,D.st,v)}
+  <h2>Prochaine vidange</h2>${aptLn(m)}${vdCard(m,D.st,v)}
   <div id="gpC">${gpAdm()?gpCard(m):''}</div>
   <h2>Équipe 28/28</h2>${teamCard(v||{mat:m},true)}
   <h2>Documents</h2>${D.docs.length?`<div class="k_ l_">${D.docs.map(x=>dRow(x,true)).join('')}</div>`:'<div class="k_"><p class="mu_" style="margin:0">Aucun document pour ce véhicule.</p></div>'}
@@ -1125,6 +1143,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-vh]'
   const b=e.target.closest('[data-va]');if(!b||!vhCur)return;const m=vhCur,k=b.dataset.va;
   if(k==='f'){fReset();go('fuel');fShow('saisie');FF.mat.value=m;fHints();FF.km.focus()}
   else if(k==='m'){mReset();go('maint');mShow('saisie');MF.mat.value=m;mPrefill();mHints();MF.km.focus()}
+  else if(k==='o'){mReset();go('maint');mShow('saisie');MF.mat.value=m;mPrefill();mSetTyp(APT);mHints();MF.km.focus()}
   else if(k==='v'){mReset();go('maint');mShow('saisie');mSetTyp('Vidange');MF.mat.value=m;mPrefill();mHints();MF.km.focus()}
   else if(k==='full')openVeh(m);
   else if(k==='d')docDialog(null,false,m);
@@ -1164,7 +1183,7 @@ async function makeA4(m){const{doc,W,X,CW,G,F,T,ttl,nx,K,obs,sig,end}=await a4Ki
   if(I.g){F(0,7,G);doc.text("* D'après le matricule : vérifier sur la carte grise.",X,doc.lastAutoTable.finalY+3.2)}
   y=ttl('2. Chauffeurs affectés',nx()+3.2);{const l=drvL(v),r=l.length>1?rotAt(v,today()):null;
    T({startY:y,head:[['Équipe','Nom et prénom','Téléphone','Situation']],body:l.length?l.map(d=>[l.length>1?'AB'[d.i]:'A',d.n,telF(telN(d.t))||no,r?(d.i===r.w?'En service jusqu\'au '+fd(r.next):'En repos, reprise le '+fd(r.next)):l.length>1?'Relève non renseignée':'Affecté']):[['A','','',''],['B','','','']],columnStyles:{0:{cellWidth:18,halign:'center',fontStyle:'bold'},2:{cellWidth:34},3:{cellWidth:56}}})}
-  y=ttl('3. Entretien',nx());{const lv=st.lv,lm=D.mt.filter(r=>r.type!=='Panne'&&!isVid(r.type)).sort((a,b)=>ordM(b).localeCompare(ordM(a)))[0];
+  y=ttl('3. Entretien',nx());{const lv=st.lv,lm=D.mt.filter(r=>r.type!=='Panne'&&!oilR(r)).sort((a,b)=>ordM(b).localeCompare(ordM(a)))[0];
    T({startY:y,body:[['Dernière vidange',lv?fd(lv.date)+(lv.km!=null?' à '+fmt(lv.km)+' km':''):no,'Prochaine vidange',st.next!=null?fmt(st.next)+' km'+(st.rest!=null?(st.rest<0?' (dépassée de '+fmt(-st.rest)+' km)':' (reste '+fmt(st.rest)+' km)'):''):no],
     ['Huile moteur',[R.huile.x,R.qte.x!=null?fmt(R.qte.x,R.qte.x%1?1:0)+' L':''].filter(Boolean).join(' · ')||no,'Intervalle',R.int.x?fmt(R.int.x)+' km':no],...(lm?[['Autre intervention',{content:fd(lm.date)+' · '+mLabT(lm),colSpan:3}]]:[])],columnStyles:K})}
   y=ttl('4. Documents administratifs',nx());{const has=t=>D.docs.some(x=>x.d.type===t),rows=[];
@@ -1178,6 +1197,7 @@ const JRS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'],rj
 function rjPts(){const o=[],P=l=>l>=3?'Urgente':l===2?'Haute':'À prévoir',a=(r,m,t,x,l)=>o.push({r,m,t,x,l,p:P(l)});
   for(const r of pans().filter(panOpen).filter(r=>isMine(r.mat)).sort((x,y)=>x.date.localeCompare(y.date)))a('Panne',r.mat,`En panne depuis le ${fd(r.date)}${panJ(r)?' ('+jT(panJ(r))+')':''}${r.op?(AR.test(r.op)?'\n':' : ')+r.op:''}`,r.prest?'Suivre la réparation ('+r.prest+')':'Suivre la réparation',3);
   for(const {m,s} of ech().filter(r=>r.s.lvl>0))a('Vidange',m,s.kmw?s.why:s.rest!=null?(s.rest<0?'Dépassée de '+fmt(-s.rest)+' km':'Reste '+fmt(s.rest)+' km')+(s.next!=null?', prévue à '+fmt(s.next)+' km':''):s.why+(s.lv&&s.lv.pdate?' : '+fd(s.lv.pdate):''),s.kmw?'Saisir le kilométrage':polOn()?polT(polF(m)):'Faire la vidange',s.lvl);
+  for(const x of aptAl())a('Huile',x.m,aptTx(x.A),x.A.lvl>1?'Contrôler les fuites et le moteur':'Contrôler le niveau',x.A.lvl>1?3:1);
   for(const x of docAlerts().filter(x=>isMine(x.d.mat)))a('Document',x.d.mat,`${dLab(x.d)} : ${dTxt(x.n)} (${fd(x.d.dexp)})`,'Renouveler',x.lvl);
   for(const x of relevs(3))a('Relève',x.v.mat,`Le ${fd(x.r.next)}, prise de service :\n${x.v.drv[1-x.r.w].n}`,'Préparer la relève',x.r.left<=1?3:1);
   for(const x of stkAl())a('Stock',x.a.nom,x.q<=0?'Stock épuisé':'Reste '+skQ(x)+(x.a.min?', minimum '+fmt(x.a.min)+' '+x.a.u:''),'Réapprovisionner',x.lvl>1?3:1);
@@ -1220,7 +1240,7 @@ function makeFiche(m){if(!window.jspdf)throw new Error('Module PDF non chargé')
   if(cs.iv.length){y=ttl('Consommation de plein à plein',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Du','Au','Km parcourus','Litres','L/100 km']],body:cs.iv.slice(-12).reverse().map(x=>[fd(x.a.date),fd(x.b.date),fmt(x.km),fmt(x.L,1),fmt(x.c,1)]),columnStyles:{2:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}})}
   if(D.docs.length){y=ttl('Documents',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Document','N° / réf.','Organisme','Expiration','État']],body:D.docs.map(x=>[dLab(x.d),x.d.ref||'—',x.d.org||'—',fd(x.d.dexp),DST[x.lvl]])})}
   const mt=D.mt.filter(r=>r.date>=D.y0).sort((a,b)=>ordM(b).localeCompare(ordM(a)));
-  if(mt.length){y=ttl('Interventions (12 mois)',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Date','Type','Km','Filtres / huile','Coût (DA)','Prestataire']],body:mt.map(r=>[fd(r.date),mLabT(r),r.km!=null?fmt(r.km):'—',[r.huile,filtTxt(r)!=='—'?filtTxt(r):''].filter(Boolean).join(' · ')||'—',r.cout!=null?fmt(r.cout):'—',r.prest||'—']),foot:[['TOTAL','','','',fmt(sum(mt,r=>r.cout)),'']],columnStyles:{2:{halign:'right'},4:{halign:'right'}}})}
+  if(mt.length){y=ttl('Interventions (12 mois)',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Date','Type','Km','Filtres / huile','Coût (DA)','Prestataire']],body:mt.map(r=>[fd(r.date),mLabT(r),r.km!=null?fmt(r.km):'—',[isApt(r.type)&&r.qte?r.huile+' +'+qTx(r.qte)+' L':r.huile,filtTxt(r)!=='—'?filtTxt(r):''].filter(Boolean).join(' · ')||'—',r.cout!=null?fmt(r.cout):'—',r.prest||'—']),foot:[['TOTAL','','','',fmt(sum(mt,r=>r.cout)),'']],columnStyles:{2:{halign:'right'},4:{halign:'right'}}})}
   const fl=D.f.filter(r=>r.date>=D.y0).sort((a,b)=>ordF(b).localeCompare(ordF(a)));
   if(fl.length){y=ttl('Pleins (12 mois)',doc.lastAutoTable.finalY+9);aT(doc,{...base,startY:y,head:[['Date','Km','Type','Litres','Montant (DA)','N° de bon','Station']],body:fl.map(r=>[fd(r.date),fmt(r.km),r.type||'',lit(r)!=null?fmt(lit(r),1):'—',r.mnt!=null?fmt(r.mnt):'En attente',r.bon||'—',r.sta||'—']),foot:[['TOTAL','','',fmt(sum(fl,lit),1),fmt(sum(fl,r=>r.mnt)),'','']],columnStyles:{1:{halign:'right'},3:{halign:'right'},4:{halign:'right'}}})}
   return doc.output('blob')}
@@ -1263,6 +1283,7 @@ function renderHome(){gpHome();gpsLoad();hTop();$('#hRj').hidden=$('#rRj').hidde
   cv+=rv.slice(0,3).map(x=>cvC(x.v.mat,x.r.left<=0?"Relève aujourd'hui":'Relève : '+pl_(x.r.left,'jour'),x.r.left<=0?'r':'w',`<bdi>${esc(x.v.drv[1-x.r.w].n)}</bdi> prend le service`,'data-goeq="1"')).join('');
   {const ka=S.maint.filter(kmA);if(ka.length)cv+=cvI(I6.wr,pl_(ka.length,'intervention'),'Kilométrage à compléter','w',esc(ka.slice(0,3).map(r=>r.mat).join(', ')),'data-goech="1"')}
   if(att.length)cv+=cvI(I6.fu,pl_(att.length,'plein'),'Montant à compléter','w',esc(att.slice(0,3).map(r=>r.mat).join(', ')),'data-goatt="1"');
+  for(const x of aptAl().slice(0,4))cv+=cvC(x.m,x.A.lvl>1?"Consommation d'huile anormale":"Consommation d'huile à surveiller",x.A.lvl>1?'r':'w',esc(aptTx(x.A)));
   for(const x of stkAl().slice(0,3))cv+=cvI(I6.dr,esc(x.a.nom),x.q<=0?'Stock épuisé':'Stock bas : reste '+skQ(x),x.lvl>1?'r':'w',x.a.min?'Minimum '+fmt(x.a.min)+' '+esc(x.a.u):'Stock','data-gostk="1"');
   {const g=S.bkr??7,ag=S.bk?-daysTo(S.bk):null;if(g&&(!user||role==='admin')&&S.fuel.length+S.maint.length>0&&(ag==null||ag>=g))cv+=cvI('<path d="M12 4v11M8 11l4 4 4-4M5 19h14"/>','Sauvegarde','À faire','w',(ag==null?'Aucune sur ce téléphone':'Dernière il y a '+ag+' jours')+' · touchez pour l\'enregistrer','data-dobk="1"')}
   if(!w&&!cv)w=`<div class="wi ok"><i><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b>Tout est à jour</b><small>Aucune échéance, document à renouveler, anomalie ni montant en attente</small></span></div>`;
@@ -1306,7 +1327,7 @@ function rFT(){const o=[];if(rF.mods.size)o.push([[...rF.mods].join(', '),'mods'
   if(rM==='fuel'&&rF.bon)o.push([BON[rF.bon],'bon']);if(rM==='maint'&&rF.ops.size)o.push([[...rF.ops].join(', '),'ops']);if(rM==='pan'&&rF.st)o.push([PST[rF.st],'st']);if(rM!=='veh'&&rF.who)o.push(['saisi par '+whoN(rF.who),'who']);return o}
 const rFs=()=>[...rFT().map(x=>x[0]),$('#rMat').value.trim()?'matricule « '+nm($('#rMat').value)+' »':'',rGrp()&&!rSum()?'par '+GL[rGrp()].toLowerCase():''].filter(Boolean).join(' · ');
 async function rfDialog(){const ms=allMats().sort((a,b)=>a.localeCompare(b)),mods=[...new Set(ms.map(modL))].sort(),ck=(id,k,l,sm,on,ex)=>`<label${ex||''}><input type="checkbox" data-${id}="${esc(k)}"${on?' checked':''}><span><b>${esc(l)}</b> <small style="color:var(--mut)">${esc(sm)}</small></span></label>`;
-  const L=rM==='maint'?rList(true):[],ty=[...new Set([...S.set.types,...S.maint.map(r=>r.type)])].filter(t=>t!=='Panne'),sel=(id,o,v,all)=>`<select id="${id}"><option value="">${all}</option>${Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
+  const L=rM==='maint'?rList(true):[],ty=[...new Set([...typL(),...S.maint.map(r=>r.type)])].filter(t=>t!=='Panne'),sel=(id,o,v,all)=>`<select id="${id}"><option value="">${all}</option>${Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('')}</select>`;
   const whs=[...$('#rWho').options];const p=ask('Filtres','Rien de coché = tout est inclus.',[['Appliquer','ok','primary'],['Effacer les filtres','clr'],['Annuler','no']],
    `<div class="fld"><label for="rfM">Matricule</label><input id="rfM" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Tous les véhicules" value="${esc($('#rMat').value)}"></div>${rM!=='veh'&&whs.length>2?`<div class="fld"><label for="rfW">Saisi par</label><select id="rfW">${whs.map(o=>`<option value="${esc(o.value)}"${o.value===rF.who?' selected':''}>${esc(o.textContent)}</option>`).join('')}</select></div>`:''}${rM==='fuel'?`<div class="fld"><label for="rfBon">Bons de carburant</label>${sel('rfBon',BON,rF.bon,'Tous les pleins')}</div>`:''}${rM==='pan'?`<div class="fld"><label for="rfSt">État</label>${sel('rfSt',PST,rF.st,'Toutes les pannes')}</div>`:''}
     ${rM==='maint'?`<div class="rfh">Type d'intervention</div><div class="ckl" id="rfOps" style="max-height:none">${ty.map(t=>ck('op',t,t,'('+L.filter(r=>r.type===t).length+')',rF.ops.has(t))).join('')}</div>`:''}
@@ -1516,7 +1537,7 @@ $('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
 /* =============== RÉGLAGES =============== */
 function fillSel(){const o=carbs().map(c=>`<option>${esc(c)}</option>`).join('');FF.carb.innerHTML=o;$('#sCarb').innerHTML=o}
 function loadSet(){const s=S.set;{const p=s.pub||{};$('#sPub').value=p.on===false?'0':'1';$('#sPubD').value=p.drv?p.tel?'2':'1':'0';$('#sPubN').value=p.num?'1':'0';$('#sPubF').hidden=$('#sPubG').hidden=p.on===false}$('#sSoc').value=s.soc;$('#sSta').value=s.sta;$('#sPrest').value=s.prest;$('#sCarb').value=s.carb;$('#sSaut').value=s.saut;$('#sSeuil').value=s.seuilC;$('#sDj').value=s.dj;$('#sDu').value=s.du;
-  $('#sPol').value=s.pol===false?'0':'1';$('#sHf').value=qTx(OILF());$$('#scC button').forEach(b=>b.classList.toggle('on',b.dataset.c===scP));$('#scT').textContent=scP==='auto'?"Automatique : suit l'heure":'Toujours le même';setLs();$('#sInt').value=s.int;$('#sTol').value=s.tol;$('#sT1').value=s.t1;$('#sT2').value=s.t2;$('#sHui').value=s.huiles.join(', ');$('#sTyp').value=s.types.join(', ');
+  $('#sPol').value=s.pol===false?'0':'1';$('#sHf').value=qTx(OILF());$('#sAp1').value=qTx(AP1());$('#sAp2').value=qTx(AP2());$$('#scC button').forEach(b=>b.classList.toggle('on',b.dataset.c===scP));$('#scT').textContent=scP==='auto'?"Automatique : suit l'heure":'Toujours le même';setLs();$('#sInt').value=s.int;$('#sTol').value=s.tol;$('#sT1').value=s.t1;$('#sT2').value=s.t2;$('#sHui').value=s.huiles.join(', ');$('#sTyp').value=s.types.join(', ');
   $('#sPrix').innerHTML=carbs().map(c=>`<div class="fld"><label for="p_${esc(c)}">${esc(c)}</label><input id="p_${esc(c)}" data-c="${esc(c)}" inputmode="decimal" value="${esc(s.prix[c])}"></div>`).join('');
   $('#hSoc').textContent=(s.soc||'Gestion de flotte')+' · '+LIEU;renderVeh();renderAcct();ntRender();$('#trB').hidden=!user||!(role==='admin'||role==='saisie');
   const lock=!!user&&role!=='admin';$('#setFs').disabled=lock;$('#setNote').hidden=!lock;$('#usrW').hidden=!(user&&role==='admin');if(user&&role==='admin'&&!usrLoaded)usrLoad();
@@ -1549,10 +1570,11 @@ $('#v-set').addEventListener('change',e=>{const t=e.target,s=S.set;
   if(t.id==='sSoc')s.soc=t.value.trim();else if(t.id==='sSta')s.sta=t.value.trim();else if(t.id==='sPrest')s.prest=t.value.trim();else if(t.id==='sCarb')s.carb=t.value;
   else if(['sSaut','sInt','sTol','sT1','sT2','sSeuil','sDj','sDu'].includes(t.id)){const k={sSaut:'saut',sInt:'int',sTol:'tol',sT1:'t1',sT2:'t2',sSeuil:'seuilC',sDj:'dj',sDu:'du'}[t.id],v=pn(t.value);if(v==null||isNaN(v)||v<0){t.value=s[k];toast('Valeur invalide',true);return}s[k]=v}
   else if(t.id==='sPol')s.pol=t.value==='1';else if(t.id==='sHf'){const v=pn(t.value);if(v==null||isNaN(v)||v<0||v>3){t.value=qTx(OILF());toast('Valeur invalide',true);return}s.hf=v}
+  else if(t.id==='sAp1'||t.id==='sAp2'){const v=pn(t.value),A=t.id==='sAp1';if(v==null||isNaN(v)||v<=0||v>5||(A?v>AP2():v<AP1())){t.value=qTx(A?AP1():AP2());toast('Valeur invalide',true);return}s[A?'ap1':'ap2']=v}
   else if(t.id==='sPub'||t.id==='sPubD'||t.id==='sPubN'){const d=$('#sPubD').value;s.pub={on:$('#sPub').value==='1',drv:d!=='0',tel:d==='2',num:$('#sPubN').value==='1'}}
   else if(t.dataset.c){const v=pn(t.value);if(v==null||isNaN(v)||v<=0){t.value=s.prix[t.dataset.c];toast('Prix invalide',true);return}s.prix[t.dataset.c]=v}
   else if(t.id==='sHui'){const l=lst(t.value.toUpperCase());if(l.length)s.huiles=l;mRenderHuis()}
-  else if(t.id==='sTyp'){let l=lst(t.value);if(!l.some(isVid))l.unshift('Vidange');s.types=l;mRenderTypes();mSetTyp(l.includes(mTyp)?mTyp:'Vidange')}
+  else if(t.id==='sTyp'){let l=lst(t.value);if(!l.some(isVid))l.unshift('Vidange');s.types=l;mRenderTypes();mSetTyp(typL().includes(mTyp)?mTyp:'Vidange')}
   else return;save();loadSet();if(!fId&&!FF.sta.value)FF.sta.value=s.sta;if(!mId&&!MF.prest.value)MF.prest.value=s.prest;fHints();mHints();renderAll();toast('Réglage enregistré')});
 $('#wipe').onclick=async()=>{if(user){toast('Connecté au cloud : l\'effacement général est désactivé. Supprimez les éléments un par un.',true);return}if(!S.fuel.length&&!S.maint.length&&!S.docs.length){toast('Aucune donnée à effacer');return}
   if((await ask('Effacer toutes les données ?',`${S.fuel.length} plein(s), ${S.maint.length} intervention(s) et ${S.docs.length} document(s) seront supprimés de ce téléphone.\nFaites une sauvegarde avant.`,[['Annuler','no','primary'],['Effacer définitivement','yes','red']])).v!=='yes')return;
@@ -1612,7 +1634,7 @@ async function pull(){let all=[],from=0;
 async function syncNow(){if(!user||!sb)return;if(syncing){again=true;return}if(!navigator.onLine){setPill();return}
   syncing=true;setPill();
   try{const sc=await pull();pulledOnce=true;ancFix();await flush();renderAll();await phUpload();lastErr='';lastOk=new Date();try{localStorage.setItem('fleetMobile.lok',+lastOk)}catch(e){}
-    if(sc){fillSel();mRenderTypes();mRenderHuis();mSetTyp(S.set.types.includes(mTyp)?mTyp:'Vidange')}
+    if(sc){fillSel();mRenderTypes();mRenderHuis();mSetTyp(typL().includes(mTyp)?mTyp:'Vidange')}
     renderAll();if(!$('#v-set').hidden)loadSet();if(!fId&&!FF.mat.value)FF.sta.value=S.set.sta||'';
     if(myMats&&myMats.size===1){const m0=allMats()[0];if(m0&&!fId&&!FF.km.value&&FF.mat.value!==m0){FF.mat.value=m0;fHints()}if(m0&&!mId&&!MF.km.value&&MF.mat.value!==m0){MF.mat.value=m0;mPrefill();mHints()}}
   }catch(e){lastErr=String(e&&e.message||e)}
@@ -1910,7 +1932,7 @@ function applyTheme(c){const r=document.documentElement;let t=c;if(c!=='light'&&
   $$('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.t===(c||'auto')));setTimeout(diag,50)}
 function diag(){const d=$('#diag');if(!d)return;const ua=navigator.userAgent,cv=(ua.match(/Chrome\/(\d+)/)||[])[1]||'?',sb=(ua.match(/SamsungBrowser\/([\d.]+)/)||[])[1];
   const r=document.documentElement,cs=getComputedStyle(r).colorScheme,bg=getComputedStyle(document.body).backgroundColor,mm=matchMedia('(prefers-color-scheme: dark)').matches,ld=CSS.supports('color','light-dark(#fff,#000)');
-  d.textContent=`v8.4 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
+  d.textContent=`v8.5 · ${sb?'Samsung '+sb:'Chrome '+cv} · choix ${theme} · attr ${r.dataset.theme||'-'} · cs ${cs} · tel ${mm?'nuit':'jour'} · fond ${bg} · ld ${ld?'oui':'non'} · ${matchMedia('(display-mode: standalone)').matches?'appli':'navigateur'}`}
 let theme='auto';try{if(!localStorage.getItem('fleetMobile.v61')){localStorage.removeItem(THK);localStorage.setItem('fleetMobile.v61','1')}theme=localStorage.getItem(THK)||'auto'}catch(e){}
 setTimeout(()=>applyTheme(theme),0);
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(theme))}catch(e){}
@@ -2075,7 +2097,7 @@ function hxClr(k){const h=HX[k];h.d=null;h.mods.clear();h.who=h.t='';if(k==='f')
 function hxCal(ym,s,e,T){const y=+ym.slice(0,4),m=+ym.slice(5)-1,n=new Date(y,m+1,0).getDate(),w=new Date(y,m,1).getDay(),t=today();
   return`<div class="mh"><button type="button" data-cm="-1" aria-label="Mois précédent">${IC6(I6.l)}</button><span style="font-size:16.500px;color:var(--ink);padding:0">${MOIS[m].charAt(0).toUpperCase()+MOIS[m].slice(1)} ${y}</span><button type="button" data-cm="1" aria-label="Mois suivant"${ym>=t.slice(0,7)?' disabled':''}>${IC6(I6.r)}</button></div>${['D','L','M','M','J','V','S'].map(x=>`<span>${x}</span>`).join('')}${'<span></span>'.repeat(w)}${Array.from({length:n},(_,i)=>{const d=`${ym}-${pad(i+1)}`;return`<button type="button" data-cd="${d}"${d>t?' disabled':''} class="${T.has(d)?'p ':''}${d===s||d===e?'e':s&&e&&d>s&&d<e?'r':''}" aria-label="${fd(d)}">${i+1}</button>`}).join('')}`}
 async function hxFilt(k){const h=HX[k],mo=[...new Set(hxS(k).map(r=>modL(r.mat)))].sort(),ids=[...new Set([...hxS(k).map(r=>r.by).filter(Boolean),...(user?[user.id]:[])])],ch=(a,l,on)=>`<div class="chips" data-g="${a}" style="margin-bottom:6px">${l.map(([v,t])=>`<button type="button" data-v="${esc(v)}"${on(v)?' class="on"':''}>${esc(t)}</button>`).join('')}</div>`;
-  const p=ask('Filtres','',[['Afficher','ok','primary'],['Effacer','clr']],`${k==='m'?`<div class="rfh">Type</div>${ch('t',S.set.types.concat('Panne').filter((t,i,a)=>a.indexOf(t)===i&&S.maint.some(r=>r.type===t)).map(t=>[t,t]),v=>mHT===v)}`:''}<div class="rfh">Modèle</div>${ch('mods',mo.map(x=>[x,x]),v=>h.mods.has(v))}${ids.length>1?`<div class="rfh">Saisi par</div>${ch('who',ids.map(i=>[i,whoN(i)]),v=>h.who===v)}`:''}${k==='f'?`<div class="rfh">Type</div>${ch('t',[['Plein','Plein'],['Partiel','Partiel'],['x','Sans montant']],v=>h.t===v)}`:''}<div style="height:14px"></div>`);
+  const p=ask('Filtres','',[['Afficher','ok','primary'],['Effacer','clr']],`${k==='m'?`<div class="rfh">Type</div>${ch('t',typL().concat('Panne').filter((t,i,a)=>a.indexOf(t)===i&&S.maint.some(r=>r.type===t)).map(t=>[t,t]),v=>mHT===v)}`:''}<div class="rfh">Modèle</div>${ch('mods',mo.map(x=>[x,x]),v=>h.mods.has(v))}${ids.length>1?`<div class="rfh">Saisi par</div>${ch('who',ids.map(i=>[i,whoN(i)]),v=>h.who===v)}`:''}${k==='f'?`<div class="rfh">Type</div>${ch('t',[['Plein','Plein'],['Partiel','Partiel'],['x','Sans montant']],v=>h.t===v)}`:''}<div style="height:14px"></div>`);
   $('#modal')._c=-1;$$('#mdX .chips').forEach(c=>c.onclick=e=>{const b=e.target.closest('button');if(!b)return;const on=b.classList.contains('on');if(c.dataset.g!=='mods')c.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.toggle('on',!on)});
   const g=a=>$$(`#mdX [data-g=${a}] .on`).map(b=>b.dataset.v),a=await p;if(a.v==='no')return;const st=t=>{mHT=t;$$('#mHT button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))};if(a.v==='clr'){h.mods.clear();h.who=h.t='';if(k==='m')st('')}else{h.mods=new Set(g('mods'));h.who=g('who')[0]||'';if(k==='f')h.t=g('t')[0]||'';else st(g('t')[0]||'')}hxGo(k)}
 /* listes affichées à l'écran, dans l'ordre du rapport */
@@ -2148,7 +2170,7 @@ async function mfDlg(k){const mo=[...new Set(allMats().map(modL))].sort();const 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mf6]');if(b)mfDlg(b.dataset.mf6)});
 /* pastilles de l'historique */
 function hrF(r,d){const l=lit(r),t=r.type&&r.type!=='Plein'?` <span class="tag">${esc(r.type)}</span>`:'';return`<button type="button" class="it f hr_" data-f="${esc(r.id)}"><span>${pM(r.mat)}${t}<small>${d?`${fd(r.date)} · ${fmt(r.km)} km`:`${esc(mS(r.mat))} · ${esc(whoN(r.by).replace(/@.*/,''))}`}${r.ph&&r.ph.length?' · '+ICP:''}</small></span><b>${r.mnt==null?'<span class="tag">En attente</span>':fmt(r.mnt)+' DA'}<small>${[l?fmt(l,1)+' L':'',esc(r.heure||'')].filter(Boolean).join(' · ')}</small></b></button>`}
-function hrM(r,d){const f=['fh','fc','fa','fx'].filter(k=>r[k]&&!(k==='fh'&&/huile/i.test(r.type)||k==='fc'&&/carburant/i.test(r.type)||k==='fa'&&/air/i.test(r.type))),F={fh:'filtre à huile',fc:'filtre à carburant',fa:'filtre à air',fx:'autres filtres'},x=[r.huile?esc(r.huile)+(r.qte?' '+qTx(r.qte)+' L':''):'',r.prest?'<bdi>'+esc(r.prest)+'</bdi>':'',r.fan==='n'?'filtre à air nettoyé':r.fan==='b'?'filtre à air bon':'',r.fc&&r.fcq==='x'?'filtre à carburant de qualité excellente':'',r.hr?'hors règle : <bdi>'+esc(r.hr)+'</bdi>':''].filter(Boolean).join(' · ');
+function hrM(r,d){const f=['fh','fc','fa','fx'].filter(k=>r[k]&&!(k==='fh'&&/filtre.*huile/i.test(r.type)||k==='fc'&&/carburant/i.test(r.type)||k==='fa'&&/air/i.test(r.type))),F={fh:'filtre à huile',fc:'filtre à carburant',fa:'filtre à air',fx:'autres filtres'},x=[r.huile?esc(r.huile)+(r.qte?' '+(isApt(r.type)?'+':'')+qTx(r.qte)+' L':''):'',r.cau?`Raison : ${APC[r.cau]||''}`:'',r.prest?'<bdi>'+esc(r.prest)+'</bdi>':'',r.fan==='n'?'filtre à air nettoyé':r.fan==='b'?'filtre à air bon':'',r.fc&&r.fcq==='x'?'filtre à carburant de qualité excellente':'',r.hr?'hors règle : <bdi>'+esc(r.hr)+'</bdi>':''].filter(Boolean).join(' · ');
   return`<button type="button" class="it m hr_" data-m="${esc(r.id)}"><span>${pM(r.mat)}${kmA(r)?' <span class="tag b">Km</span>':''}<small>${d?fd(r.date):`${esc(mS(r.mat))} · ${esc(whoN(r.by).replace(/@.*/,''))}`}${r.ph&&r.ph.length?' · '+ICP:''}</small></span><b>${r.km!=null?fmt(r.km)+' km':'—'}${r.cout!=null?`<small>${fmt(r.cout)} DA</small>`:''}</b><span class="op_">${esc(mLabT(r))}${f.length?', '+(f.includes('fc')&&f.includes('fa')?[f.includes('fh')?F.fh:'','filtres carburant et air',f.includes('fx')?F.fx:''].filter(Boolean).join(', '):f.map(k=>F[k]).join(', ')):''}${x?`<small>${x}</small>`:''}</span></button>`}
 /* =============== CARBURANT =============== */
 function fRenderHist(){hxBar('f');const l=hxL('f').sort((x,y)=>ordF(y).localeCompare(ordF(x)));$('#fK').innerHTML=kF(l);
@@ -2199,7 +2221,19 @@ function skRender(){const l=stkAll().sort((a,b)=>a.a.cat.localeCompare(b.a.cat)*
   const al=l.filter(x=>x.lvl&&x.b).map(x=>{let t;if(x.q<0)t='quantité négative, une entrée manque';else if(!x.q)t='stock épuisé';else if(x.a.cat==='huile'){const u=S.maint.filter(r=>isVid(r.type)&&r.qte&&nOil(r.huile)===nOil(x.a.hu)).slice(-40).map(r=>+r.qte),n=Math.floor(x.q/(medN(u)||7));t=n?`il reste de quoi faire ${pl_(n,'vidange')}`:'pas assez pour une vidange'}else t='reste '+q(x);return`<button type="button" class="al_${x.lvl===2?' r':''}" style="width:100%;border:0;text-align:start" data-skz="${esc(x.a.id)}">${IC6(I6.dr,24)}<span>${esc(x.a.cat==='huile'?x.a.hu||x.a.nom:x.a.nom)} : ${t}</span></button>`}).join('');
   $('#skL').innerHTML=l.length?(H.length?`<div class="k_"><div class="brl_">${H.map(x=>{const mx=Math.max(x.q,(x.a.min||0)*3,1);return`<button type="button" data-skz="${esc(x.a.id)}">${barrel(x.q/mx,x.lvl?'#e23b4a':/15W/i.test(x.a.hu||'')?'#c07a2a':'#e0a021')}<b style="${x.lvl?'color:var(--red)':''}">${q(x)}</b><small>${esc(x.a.hu||x.a.nom)}</small></button>`}).join('')}</div></div>`:'')+al+(O.length?`<h2 class="f_">Filtres et autres<span>${O.length}</span></h2><div class="k_ l_">${O.map(x=>`<button type="button" class="it hr_" data-skz="${esc(x.a.id)}"><span><strong style="font-size:15.5px">${esc(x.a.nom)}</strong><small>${skCat[x.a.cat]}${x.a.mod?' · '+esc(modF(x.a.mod)):''}${x.a.min!=null?' · minimum '+fmt(x.a.min):''}</small></span><b style="${x.lvl?'color:var(--red)':''}">${x.b?q(x):'À compter'}</b></button>`).join('')}</div>`:'')
    :`<div class="empty">Aucun article en stock.${skAdm()?' Touchez « Mes huiles » pour démarrer avec les huiles que vous utilisez déjà : il suffit de saisir la quantité présente.':''}</div>`;
-  $('#skB').innerHTML=(canWrite()&&l.length?'<button class="primary" type="button" data-skm="">Ajouter une entrée</button>':skAdm()?'<button class="primary" type="button" data-skq="1">Mes huiles</button>':'')+(skAdm()?'<button class="gh_" type="button" data-ska="1">Nouvel article</button>':'')+(l.length?'<p class="note" style="margin:2px 2px 0">Touchez un article pour l\'inventaire et le détail. Chaque vidange retire automatiquement son huile et ses filtres.</p>':'')}
+  {const c=new Map(),d=addD(today(),-365);for(const r of S.maint)if(isApt(r.type)&&r.date>=d&&isMine(r.mat)){const k=key(r.mat),o=c.get(k)||{m:r.mat,q:0,n:0};o.q+=+r.qte||0;o.n++;c.set(k,o)}const L=[...c.values()].sort((a,b)=>b.q-a.q);
+    $('#skL').insertAdjacentHTML('beforeend',L.length?`<h2>Huile ajoutée en 12 mois<span>${qTx(sum(L,x=>x.q))} L</span></h2><div class="k_ l_">${capL('ap',L,x=>{const A=aptOf(x.m);return`<div class="q_"><button type="button" class="q1" data-vh="${esc(x.m)}">${carS(x.m)}<div><div class="a_">${pM(x.m)}<b style="color:${A.lvl?cL(A.lvl>1?3:1):'var(--ink)'}">${qTx(x.q)} L</b></div><small>${esc([pl_(x.n,'appoint'),A.rate!=null?qTx(A.rate)+' L pour 1 000 km':''].filter(Boolean).join(' · '))}</small></div></button></div>`},8)}</div>`:'')}
+  $('#skB').innerHTML='<button class="btn" type="button" data-fhu="1">Feuille d\'huile</button>'+(canWrite()&&l.length?'<button class="primary" type="button" data-skm="">Ajouter une entrée</button>':skAdm()?'<button class="primary" type="button" data-skq="1">Mes huiles</button>':'')+(skAdm()?'<button class="gh_" type="button" data-ska="1">Nouvel article</button>':'')+(l.length?'<p class="note" style="margin:2px 2px 0">Touchez un article pour l\'inventaire et le détail. Chaque vidange et chaque appoint retirent automatiquement leur huile et leurs filtres.</p>':'')}
+/* feuille d'huile : même papier que l'atelier, 35 lignes par page */
+const fhL=(a,b)=>S.maint.filter(r=>oilR(r)&&r.date>=a&&r.date<=b&&isMine(r.mat)).sort((x,y)=>x.date.localeCompare(y.date)||(x.ts||0)-(y.ts||0)||x.mat.localeCompare(y.mat));
+const fhR=r=>[fd(r.date),r.mat,r.km!=null?fmt(r.km):'',r.qte!=null?qTx(+r.qte):'',nOil(r.huile||''),isApt(r.type)?'Appoint':r.cout!=null?String(Math.round(r.cout))+',00':''],FHH=['Date','Matricule','Km','Litre',"Type d'huile",'Prix'];
+function fhPdf(t,l){if(!window.jspdf)throw new Error('Module PDF non chargé');const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),N=35;for(let p=0;p<Math.max(1,Math.ceil(l.length/N));p++){if(p)doc.addPage();doc.setTextColor(0,0,0);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(t,105,20,{align:'center'});const b=l.slice(p*N,p*N+N).map(fhR);while(b.length<N)b.push(['','','','','','']);
+    doc.autoTable({startY:27,margin:{left:16,right:16,bottom:5},theme:'grid',head:[FHH],body:b,pageBreak:'avoid',styles:{font:'helvetica',fontSize:10.5,halign:'center',valign:'middle',textColor:[0,0,0],lineColor:[0,0,0],lineWidth:.3,cellPadding:{top:.6,bottom:.6,left:1,right:1},minCellHeight:6.95},headStyles:{fillColor:false,textColor:[0,0,0],fontStyle:'bold',fontSize:11},columnStyles:{0:{cellWidth:30},1:{cellWidth:49},2:{cellWidth:30},3:{cellWidth:18},4:{cellWidth:28},5:{cellWidth:23}}})}return doc.output('blob')}
+function fhXls(t,l){if(!window.XLSX)throw new Error('Module Excel non chargé');const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([[t],FHH,...l.map(r=>[fd(r.date),r.mat,r.km??'',r.qte!=null?+r.qte:'',nOil(r.huile||''),isApt(r.type)?'Appoint':r.cout??''])]);ws['!cols']=[12,20,12,8,13,12].map(w=>({wch:w}));ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}}];XLSX.utils.book_append_sheet(wb,ws,'Huile');return new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-fhu]'))return;let a=today().slice(0,8)+'01',b=today(),t=S.fhT||"Le Premier Réservoir d'Huile",er='';
+  for(;;){const q=await ask("Feuille d'huile",'Vidanges et appoints de la période, sur la même feuille que l\'atelier.',[['Continuer','ok','primary'],['Annuler','no']],`${er?`<p class="err">${esc(er)}</p>`:''}<div class="fld"><label for="fhT">Titre</label><input id="fhT" value="${esc(t)}"></div><div class="row2"><div class="fld"><label for="fhA">Du</label><input type="date" id="fhA" value="${a}"></div><div class="fld"><label for="fhB">Au</label><input type="date" id="fhB" value="${b}"></div></div>`);
+    if(q.v!=='ok')return;a=q.fhA;b=q.fhB;t=(q.fhT||'').trim()||"Le Premier Réservoir d'Huile";er=!a||!b||a>b?'Dates invalides.':'';if(er)continue;S.fhT=t;persist();const l=fhL(a,b);if(!l.length){er='Aucune vidange ni appoint sur cette période.';continue}
+    return expDlg(t,`${fd(a)} au ${fd(b)}`,['Date','Matricule','L','Prix'],l.map(r=>{const x=fhR(r);return[x[0].slice(0,5),x[1],x[3],x[5]]}),[`${l.length} ligne${l.length>1?'s':''}`,`${fmt(sum(l,r=>isApt(r.type)?0:r.cout))} DA`],{p:()=>fhPdf(t,l),x:()=>fhXls(t,l)},'feuille_huile_'+dS(a)+'_'+dS(b))}});
 /* un article du stock */
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-skz]');if(!b)return;const x=stkAll().find(z=>z.a.id===b.dataset.skz);if(!x)return;const c=sum(x.u.filter(z=>z.r.date>=addD(today(),-30)),z=>z.n);
   const a=await ask(x.a.nom,`${!x.b?'Inventaire à faire':x.lvl===2?(x.q<0?'Quantité à vérifier':'Épuisé'):x.lvl?'Stock bas':'Stock suffisant'} : ${fmt(x.q,x.q%1?1:0)} ${x.a.u}${x.a.min!=null?'\nMinimum : '+fmt(x.a.min)+' '+x.a.u:''}\nUtilisé en 30 jours : ${fmt(c,c%1?1:0)} ${x.a.u}`,[...(canWrite()?[['Entrée','in','primary']]:[]),...(skAdm()?[['Inventaire','inv']]:[]),['Mouvements et réglages','det'],['Fermer','no']]);

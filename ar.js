@@ -1906,12 +1906,56 @@ filtre à air nettoyé => فلتر الهواء نُظّف
 filtre à air bon => فلتر الهواء جيد
 filtre à carburant de qualité excellente => فلتر وقود ممتاز
 Réglé par le responsable => ضبطه المسؤول
+Appoint d'huile => زيادة زيت
+Appoint => زيادة زيت
+appoint => زيادة زيت
+# appoint~ => $1{appoint}
++# L en # appoint~ => +$1 ل في $2{appoint}
+# L pour 1 000 km => $1 ل لكل 1000 كم
+fuite signalée => تسرب مُبلّغ عنه
+Huile ajoutée => الزيت المضاف
+Baisse normale => نقص عادي
+Fuite => تسرب
+Après réparation => بعد تصليح
+Inconnue => غير معروف
+Enregistrer l'appoint => حفظ زيادة الزيت
+Appoint enregistré => تم تسجيل زيادة الزيت
+La prochaine vidange ne change pas => موعد تغيير الزيت القادم لا يتغير
+Déjà # L ajoutés depuis la dernière vidange => أُضيف من قبل $1 ل منذ آخر تغيير زيت
+Déjà # L ajoutés en 90 jours => أُضيف من قبل $1 ل في 90 يوما
+Huile ajoutée en 90 jours => الزيت المضاف في 90 يوما
+Attention : le moteur contient de la §. Évitez de mélanger. => انتبه: المحرك فيه زيت $1. تجنب الخلط.
+Le moteur contient de la § et vous ajoutez de la §. => المحرك فيه زيت $1 وأنت تضيف $2.
+# L ajoutés : c'est beaucoup pour un appoint. Vérifiez la quantité, ou enregistrez une vidange. => $1 ل كمية كبيرة لزيادة زيت. تأكد من الكمية، أو سجّل تغيير زيت.
+Saisissez la quantité d'huile ajoutée. => أدخل كمية الزيت المضاف.
+Choisissez l'huile ajoutée. => اختر الزيت المضاف.
+Consommation d'huile anormale => استهلاك زيت غير عادي
+Consommation d'huile à surveiller => استهلاك زيت يحتاج مراقبة
+Faites contrôler les fuites et le moteur. => افحص التسرب والمحرك.
+Faites contrôler les fuites et le moteur => افحص التسرب والمحرك
+Contrôlez le niveau plus souvent. => راقب مستوى الزيت أكثر.
+Contrôler les fuites et le moteur => فحص التسرب والمحرك
+Contrôler le niveau => فحص مستوى الزيت
+À surveiller => يحتاج مراقبة
+Compris => فهمت
+Huile ajoutée depuis la dernière vidange => الزيت المضاف منذ آخر تغيير زيت
+Huile ajoutée en 12 mois => الزيت المضاف في 12 شهرا
+Le stock baisse tout seul à chaque vidange et à chaque appoint. => ينقص المخزون وحده عند كل تغيير زيت وكل زيادة.
+Touchez un article pour l'inventaire et le détail. Chaque vidange et chaque appoint retirent automatiquement leur huile et leurs filtres. => اضغط على مادة للجرد والتفاصيل. كل تغيير زيت وكل زيادة ينقصان الزيت والفلاتر من المخزون تلقائيا.
+Appoint : à surveiller dès => زيادة الزيت: مراقبة ابتداء من
+Appoint : anormal au-delà de => زيادة الزيت: غير عادي فوق
+L/1 000 km => ل/1000 كم
+Feuille d'huile => ورقة الزيت
+Vidanges et appoints de la période, sur la même feuille que l'atelier. => تغييرات الزيت والزيادات في الفترة، بنفس ورقة الورشة.
+Titre => العنوان
+Dates invalides. => تواريخ غير صحيحة.
+Aucune vidange ni appoint sur cette période. => لا يوجد تغيير زيت ولا زيادة في هذه الفترة.
 Ordinaire => عادية`;
 const K='fleetMobile.lang';let L='fr';try{if(localStorage.getItem(K)==='ar')L='ar'}catch(e){}
 W.FCL={lang:L,set(l){try{localStorage.setItem(K,l)}catch(e){}location.reload()}};
 if(L!=='ar')return;
 const D=W.document,R=D.documentElement;R.lang='ar';R.dir='rtl';
-const NN={'pièce':['قطعة واحدة','قطعتان','قطع','قطعة'],'huile':['زيت واحد','زيتان','زيوت','زيتا'],'relève':['مناوبة واحدة','مناوبتان','مناوبات','مناوبة'],ligne:['سطر واحد','سطران','أسطر','سطرا'],feuille:['ورقة واحدة','ورقتان','ورقات','ورقة'],page:['صفحة واحدة','صفحتان','صفحات','صفحة'],plein:['تعبئة واحدة','تعبئتان','تعبئات','تعبئة'],'véhicule':['مركبة واحدة','مركبتان','مركبات','مركبة'],intervention:['عملية واحدة','عمليتان','عمليات','عملية'],document:['وثيقة واحدة','وثيقتان','وثائق','وثيقة'],jour:['يوم واحد','يومان','أيام','يوما'],mois:['شهر واحد','شهران','أشهر','شهرا'],vidange:['تغيير زيت واحد','تغييرا زيت','تغييرات زيت','تغيير زيت'],chauffeur:['سائق واحد','سائقان','سائقين','سائقا'],panne:['عطل واحد','عطلان','أعطال','عطلا'],photo:['صورة واحدة','صورتان','صور','صورة'],point:['نقطة واحدة','نقطتان','نقاط','نقطة'],'étiquette':['ملصق واحد','ملصقان','ملصقات','ملصقا']};
+const NN={appoint:['زيادة واحدة','زيادتان','زيادات','زيادة'],'pièce':['قطعة واحدة','قطعتان','قطع','قطعة'],'huile':['زيت واحد','زيتان','زيوت','زيتا'],'relève':['مناوبة واحدة','مناوبتان','مناوبات','مناوبة'],ligne:['سطر واحد','سطران','أسطر','سطرا'],feuille:['ورقة واحدة','ورقتان','ورقات','ورقة'],page:['صفحة واحدة','صفحتان','صفحات','صفحة'],plein:['تعبئة واحدة','تعبئتان','تعبئات','تعبئة'],'véhicule':['مركبة واحدة','مركبتان','مركبات','مركبة'],intervention:['عملية واحدة','عمليتان','عمليات','عملية'],document:['وثيقة واحدة','وثيقتان','وثائق','وثيقة'],jour:['يوم واحد','يومان','أيام','يوما'],mois:['شهر واحد','شهران','أشهر','شهرا'],vidange:['تغيير زيت واحد','تغييرا زيت','تغييرات زيت','تغيير زيت'],chauffeur:['سائق واحد','سائقان','سائقين','سائقا'],panne:['عطل واحد','عطلان','أعطال','عطلا'],photo:['صورة واحدة','صورتان','صور','صورة'],point:['نقطة واحدة','نقطتان','نقاط','نقطة'],'étiquette':['ملصق واحد','ملصقان','ملصقات','ملصقا']};
 const nz=s=>s.replace(/[\u00a0\u202f\u2009\s]+/g,' ').replace(/’/g,"'").trim(),lri=s=>'\u2066'+s+'\u2069',fsi=s=>'\u2068'+s+'\u2069',AR=/[\u0600-\u06ff]/;
 const X=new Map(),P=[],NUM='([+−\\-≈<≤≥×]? ?\\d(?:[\\d.,:/ ]*\\d)?)';
 for(const l of AR_TXT().split('\n')){const i=l.indexOf(' => ');if(i<1)continue;const f=nz(l.slice(0,i)),a=l.slice(i+4).trim();
